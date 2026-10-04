@@ -8,6 +8,7 @@ import hashlib
 import edge_tts
 import textwrap
 import re
+
 from PIL import Image, ImageDraw, ImageFont
 
 from groq import Groq
@@ -30,7 +31,7 @@ from moviepy import (
 # 1. CONFIGURACIÓN DEL CEREBRO (GROQ)
 # ============================================================
 
-GROQ_API_KEY = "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"
+GROQ_API_KEY = "PEGA_AQUI_TU_API_KEY_ACTUAL"
 
 client = Groq(
     api_key=GROQ_API_KEY
@@ -40,16 +41,27 @@ MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
 
 # ============================================================
-# CREAR CARPETAS SI NO EXISTEN
+# CARPETAS
 # ============================================================
 
-os.makedirs("historial", exist_ok=True)
-os.makedirs("cache", exist_ok=True)
-os.makedirs("video", exist_ok=True)
+os.makedirs(
+    "historial",
+    exist_ok=True
+)
+
+os.makedirs(
+    "cache",
+    exist_ok=True
+)
+
+os.makedirs(
+    "video",
+    exist_ok=True
+)
 
 
 # ============================================================
-# 2. MOTOR DE MÚSICA
+# 2. MÚSICA
 # ============================================================
 
 def obtener_musica_friki():
@@ -73,29 +85,38 @@ def obtener_musica_friki():
 
         datos = r.json()
 
-        if datos.get("resultCount", 0) > 0:
+        if datos.get(
+            "resultCount",
+            0
+        ) > 0:
 
-            resultados = datos["results"]
+            resultados = datos[
+                "results"
+            ]
 
-            random.shuffle(resultados)
+            random.shuffle(
+                resultados
+            )
 
             for pista in resultados:
 
                 if "previewUrl" in pista:
 
-                    return pista["previewUrl"]
+                    return pista[
+                        "previewUrl"
+                    ]
 
     except Exception as e:
 
         print(
-            f"   [!] No se pudo obtener música: {e}"
+            f"   [!] Error buscando música: {e}"
         )
 
     return None
 
 
 # ============================================================
-# 3. SUBIDA A YOUTUBE
+# 3. YOUTUBE
 # ============================================================
 
 def subir_a_youtube(
@@ -107,17 +128,25 @@ def subir_a_youtube(
     try:
 
         import googleapiclient.discovery
-        from googleapiclient.http import MediaFileUpload
-        from google_auth_oauthlib.flow import InstalledAppFlow
-        from google.auth.transport.requests import Request
+
+        from googleapiclient.http import (
+            MediaFileUpload
+        )
+
+        from google_auth_oauthlib.flow import (
+            InstalledAppFlow
+        )
+
+        from google.auth.transport.requests import (
+            Request
+        )
+
         import pickle
 
     except ImportError:
 
         print(
-            "   [!] Faltan librerías. Ejecuta:"
-            " pip install google-api-python-client "
-            "google-auth-oauthlib"
+            "   [!] Faltan librerías de YouTube."
         )
 
         return False
@@ -154,13 +183,16 @@ def subir_a_youtube(
         except Exception as e:
 
             print(
-                f"   [!] No se pudo leer token_youtube.pickle: {e}"
+                f"   [!] Error leyendo token: {e}"
             )
 
             credentials = None
 
 
-    if not credentials or not credentials.valid:
+    if (
+        not credentials
+        or not credentials.valid
+    ):
 
         if (
             credentials
@@ -171,7 +203,7 @@ def subir_a_youtube(
             try:
 
                 print(
-                    "   [+] Renovando credenciales de YouTube..."
+                    "   [+] Renovando credenciales..."
                 )
 
                 credentials.refresh(
@@ -181,7 +213,7 @@ def subir_a_youtube(
             except Exception as e:
 
                 print(
-                    f"   [!] No se pudieron renovar las credenciales: {e}"
+                    f"   [!] Error renovando credenciales: {e}"
                 )
 
                 return False
@@ -193,7 +225,7 @@ def subir_a_youtube(
             ):
 
                 print(
-                    "   [!] ERROR: Falta client_secrets.json"
+                    "   [!] Falta client_secrets.json"
                 )
 
                 return False
@@ -218,7 +250,7 @@ def subir_a_youtube(
             except Exception as e:
 
                 print(
-                    f"   [!] Error durante la autenticación de YouTube: {e}"
+                    f"   [!] Error autenticando YouTube: {e}"
                 )
 
                 return False
@@ -256,7 +288,7 @@ def subir_a_youtube(
     except Exception as e:
 
         print(
-            f"   [!] No se pudo conectar con YouTube: {e}"
+            f"   [!] Error conectando con YouTube: {e}"
         )
 
         return False
@@ -308,12 +340,12 @@ def subir_a_youtube(
 
 
         print(
-            "🎉 ¡VÍDEO PUBLICADO EN YOUTUBE SHORTS!"
+            "\n🎉 ¡VÍDEO PUBLICADO EN YOUTUBE SHORTS!"
         )
 
         print(
-            "   https://youtube.com/shorts/"
-            f"{response['id']}"
+            "https://youtube.com/shorts/"
+            + response["id"]
         )
 
         return True
@@ -322,7 +354,7 @@ def subir_a_youtube(
     except Exception as e:
 
         print(
-            f"   [!] Error de la API de YouTube: {e}"
+            f"   [!] Error de YouTube: {e}"
         )
 
         return False
@@ -349,14 +381,14 @@ def adaptar_imagen_vertical(
             )
 
 
-        target_ratio = 720 / 1280
-
         w, h = img.size
 
         if w <= 0 or h <= 0:
 
             return False
 
+
+        target_ratio = 720 / 1280
 
         img_ratio = w / h
 
@@ -467,7 +499,119 @@ def obtener_hash_imagen(
 
 
 # ============================================================
-# 5. SUBTÍTULOS
+# RELEVANCIA DE RESULTADOS
+# ============================================================
+
+def palabras_clave(
+    texto
+):
+
+    texto = re.sub(
+        r"[^a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ ]",
+        " ",
+        texto
+    )
+
+    palabras = texto.lower().split()
+
+    ignorar = {
+        "the",
+        "and",
+        "for",
+        "with",
+        "from",
+        "comic",
+        "comics",
+        "art",
+        "panel",
+        "image",
+        "images",
+        "character",
+        "official",
+        "book",
+        "books",
+        "marvel",
+        "dc"
+    }
+
+    return [
+        p
+        for p in palabras
+        if len(p) >= 3
+        and p not in ignorar
+    ]
+
+
+def puntuacion_resultado(
+    resultado,
+    personaje,
+    consulta
+):
+
+    texto = " ".join(
+        str(resultado.get(campo, ""))
+        for campo in [
+            "title",
+            "url",
+            "source",
+            "thumbnail",
+            "image"
+        ]
+    ).lower()
+
+
+    claves_personaje = palabras_clave(
+        personaje
+    )
+
+    claves_consulta = palabras_clave(
+        consulta
+    )
+
+
+    puntuacion = 0
+
+
+    # El nombre del personaje pesa mucho.
+    for palabra in claves_personaje:
+
+        if palabra in texto:
+
+            puntuacion += 8
+
+
+    # Las palabras específicas de la escena
+    # también pesan.
+    for palabra in claves_consulta:
+
+        if palabra in texto:
+
+            puntuacion += 3
+
+
+    # Penalizar resultados claramente genéricos.
+    generico = [
+        "wallpaper",
+        "stock",
+        "nature",
+        "forest",
+        "landscape",
+        "background"
+    ]
+
+
+    for palabra in generico:
+
+        if palabra in texto:
+
+            puntuacion -= 3
+
+
+    return puntuacion
+
+
+# ============================================================
+# 5. FUENTES PARA SUBTÍTULOS
 # ============================================================
 
 def obtener_fuentes_subtitulo():
@@ -505,9 +649,12 @@ def cargar_fuente_subtitulo(
 
     for ruta in obtener_fuentes_subtitulo():
 
-        if not os.path.exists(ruta):
+        if not os.path.exists(
+            ruta
+        ):
 
             continue
+
 
         for tamano in range(
             76,
@@ -522,12 +669,14 @@ def cargar_fuente_subtitulo(
                     tamano
                 )
 
+
                 bbox = draw.textbbox(
                     (0, 0),
                     texto,
                     font=font,
                     stroke_width=4
                 )
+
 
                 ancho = (
                     bbox[2]
@@ -539,12 +688,12 @@ def cargar_fuente_subtitulo(
 
                     return font
 
+
             except Exception:
 
                 continue
 
 
-    # Último recurso.
     return ImageFont.load_default()
 
 
@@ -565,8 +714,6 @@ def crear_imagen_subtitulo(
     )
 
 
-    # Tres palabras aproximadamente,
-    # pero con líneas mucho más grandes.
     lineas = textwrap.wrap(
         texto,
         width=18
@@ -575,11 +722,11 @@ def crear_imagen_subtitulo(
 
     if not lineas:
 
-        lineas = [texto]
+        lineas = [
+            texto
+        ]
 
 
-    # Utilizamos la misma fuente
-    # para todas las líneas.
     texto_mas_largo = max(
         lineas,
         key=len
@@ -611,12 +758,16 @@ def crear_imagen_subtitulo(
 
     alto_total = (
         sum(alturas)
-        + ((len(lineas) - 1) * 14)
+        + (
+            (len(lineas) - 1)
+            * 14
+        )
     )
 
 
     y = (
-        400 - alto_total
+        400
+        - alto_total
     ) / 2
 
 
@@ -632,6 +783,7 @@ def crear_imagen_subtitulo(
             stroke_width=4
         )
 
+
         ancho = (
             bbox[2]
             - bbox[0]
@@ -639,7 +791,8 @@ def crear_imagen_subtitulo(
 
 
         x = (
-            720 - ancho
+            720
+            - ancho
         ) / 2
 
 
@@ -673,7 +826,7 @@ def crear_imagen_subtitulo(
 
 
 # ============================================================
-# 6. JSON Y VALIDACIÓN
+# 6. JSON
 # ============================================================
 
 def extraer_json(
@@ -751,18 +904,18 @@ def validar_guion(
         return False
 
 
-    # EXACTAMENTE 7.
     if len(escenas) != 7:
 
         print(
-            f"   [!] La IA devolvió "
-            f"{len(escenas)} escenas en vez de 7."
+            "   [!] La IA devolvió "
+            f"{len(escenas)} escenas. "
+            "Necesitamos exactamente 7."
         )
 
         return False
 
 
-    campos_obligatorios = [
+    campos = [
         "texto",
         "busqueda_internet",
         "prompt_emergencia"
@@ -779,14 +932,10 @@ def validar_guion(
             dict
         ):
 
-            print(
-                f"   [!] La escena {numero} no es válida."
-            )
-
             return False
 
 
-        for campo in campos_obligatorios:
+        for campo in campos:
 
             valor = str(
                 escena.get(
@@ -799,8 +948,8 @@ def validar_guion(
             if not valor:
 
                 print(
-                    f"   [!] Falta '{campo}' "
-                    f"en la escena {numero}."
+                    f"   [!] Falta {campo} "
+                    f"en escena {numero}."
                 )
 
                 return False
@@ -844,8 +993,7 @@ async def main():
     if not temas_usados:
 
         temas_usados = (
-            "Ninguno todavía. "
-            "Elige cualquier personaje."
+            "Ninguno todavía."
         )
 
 
@@ -855,279 +1003,254 @@ async def main():
 
     prompt = f"""
 
-Eres un experto absoluto en Marvel, DC, cómics y cultura
-friki. Tu trabajo es crear guiones para YouTube Shorts
-verticales diseñados para conseguir una alta retención.
+Eres el guionista principal de un canal de YouTube Shorts
+especializado en Marvel, DC, superhéroes, villanos, cómics
+y cultura friki.
 
-El objetivo no es simplemente contar datos.
+Tu objetivo es crear vídeos con potencial de alta retención.
 
-El objetivo es conseguir que el espectador piense:
+No queremos simples listas de datos.
+
+Queremos curiosidades que hagan pensar:
 
 "¿Cómo no sabía esto?"
 
-y quiera quedarse hasta el final.
+y que mantengan al espectador hasta el final.
 
 ============================================================
 HISTORIAL
 ============================================================
 
-Estos son vídeos/temas que ya hemos utilizado:
+Estos son los temas utilizados anteriormente:
 
 {temas_usados}
 
-NO repitas las mismas curiosidades ni enfoques.
+NO repitas las mismas curiosidades ni el mismo enfoque.
 
 ============================================================
-TEMÁTICAS DEL CANAL
+TEMÁTICAS
 ============================================================
 
-El canal trata principalmente sobre:
+Puedes utilizar:
 
-- Marvel
-- DC
-- Superhéroes
-- Villanos
-- Cómics
-- Historias extrañas de personajes
-- Versiones alternativas
-- Universos alternativos
-- Poderes y debilidades
-- Orígenes
-- Retcons
-- Continuidad
-- Momentos oscuros o perturbadores
-- Decisiones editoriales
-- Crossovers
-- Rivalidades
-- Relaciones entre personajes
-- Personajes olvidados
-- Versiones extrañas de héroes y villanos
-- Datos frikis relacionados con cómics
+Marvel
+DC
+Superhéroes
+Villanos
+Cómics
+Orígenes
+Versiones alternativas
+Universos alternativos
+Retcons
+Continuidad
+Crossovers
+Rivalidades
+Poderes
+Debilidades
+Personajes olvidados
+Historias oscuras
+Historias extrañas
+Decisiones editoriales
+Momentos perturbadores
+Relaciones entre personajes
+Datos ocultos de cómics
+Detalles que las películas nunca explicaron
 
-Puedes utilizar personajes muy famosos, pero también personajes
-secundarios o versiones poco conocidas cuando tengan una
-historia especialmente curiosa.
+No te limites a los personajes más famosos.
 
-NO hagas vídeos aburridos de datos básicos que todo el mundo
-conoce por las películas.
+Un personaje secundario puede ser mejor si tiene una
+historia realmente sorprendente.
 
 ============================================================
-REGLAS DE RETENCIÓN
+RETENCIÓN
 ============================================================
 
-La primera escena debe enganchar inmediatamente.
+La primera escena debe empezar directamente con el gancho.
 
-NO empieces con:
+NO digas:
 
-"Hola"
+"Hola."
 "Hoy vamos a hablar de..."
-"Aquí tienes cinco curiosidades..."
+"En este vídeo veremos..."
 
-Empieza directamente con una afirmación, misterio,
-pregunta o revelación.
+Empieza con una revelación, pregunta o afirmación
+que despierte curiosidad.
 
-Cada escena debe aportar información NUEVA.
+Cada escena debe añadir información nueva.
 
-No repitas la misma idea utilizando palabras diferentes.
+No repitas conceptos.
 
-Mantén un ritmo rápido.
+El ritmo debe ser rápido.
 
-Utiliza frases naturales para una voz en off.
+Las frases deben funcionar perfectamente como voz en off.
 
-Evita párrafos largos y explicaciones innecesarias.
+La escena 6 debe contener uno de los datos más sorprendentes
+del vídeo.
 
-Utiliza pequeños ganchos narrativos cuando tengan sentido:
-
-"Pero lo más extraño viene ahora..."
-
-"Y aquí es donde la historia se vuelve todavía más rara..."
-
-"Lo curioso es que..."
-
-"Pero hay un detalle que casi nadie recuerda..."
-
-No abuses de estas frases.
+La escena 7 debe cerrar y provocar comentarios.
 
 ============================================================
-CALIDAD DE LAS CURIOSIDADES
+CURIOSIDADES
 ============================================================
 
-Las curiosidades deben ser:
+Utiliza información concreta y sorprendente.
 
-- Sorprendentes.
-- Poco conocidas.
-- Concretas.
-- Fáciles de entender.
-- Interesantes incluso para alguien que no sea experto.
-- Basadas en hechos de los cómics o cultura relacionada.
+Evita datos básicos conocidos por las películas.
 
-Evita inventar datos.
+Evita inventar información.
 
-Si no estás seguro de una curiosidad, utiliza otra.
+No presentes teorías de fans como hechos.
 
-NO presentes rumores o teorías de fans como hechos.
-
-NO inventes números de cómic, autores, acontecimientos,
-poderes o historias.
-
-Prioriza datos concretos que puedan sorprender a un fan.
-
-============================================================
-ESTRUCTURA EXACTA
-============================================================
-
-MUY IMPORTANTE:
-
-DEBES DEVOLVER EXACTAMENTE 7 ESCENAS.
-
-NI 6.
-NI 8.
-NI 9.
-
-EXACTAMENTE 7.
-
-ESCENA 1:
-Hook inmediato.
-
-ESCENA 2:
-Primera curiosidad sorprendente.
-
-ESCENA 3:
-Curiosidad todavía más extraña o inesperada.
-
-ESCENA 4:
-Curiosidad oscura, profunda, perturbadora o relacionada
-con continuidad/origen.
-
-ESCENA 5:
-Otro dato poco conocido.
-
-ESCENA 6:
-El dato más sorprendente del vídeo.
-
-ESCENA 7:
-CTA breve y natural:
-
-"¿Qué personaje debería aparecer después?
-Déjalo en comentarios y sígueme para más."
-
-NO enumeres las curiosidades.
-
-No digas:
-
-"uno"
-"dos"
-"primero"
-"segundo"
-"la primera curiosidad"
-"la segunda curiosidad"
-
-============================================================
-TÍTULO DE YOUTUBE
-============================================================
-
-Genera un título corto y atractivo.
-
-Debe crear curiosidad y misterio.
-
-Evita títulos genéricos como:
-
-"5 curiosidades sobre Batman"
-
-El título debe corresponder realmente al contenido.
-
-NO utilices clickbait falso.
-
-============================================================
-DESCRIPCIÓN
-============================================================
-
-Crea una descripción breve para YouTube.
-
-Debe explicar naturalmente el tema del Short.
-
-Añade pocos hashtags relevantes.
-
-Por ejemplo:
-
-#Shorts
-#Marvel
-#DC
-#Comics
+No inventes números de cómics, autores, poderes,
+historias o acontecimientos.
 
 ============================================================
 IMÁGENES
 ============================================================
 
-Para cada escena proporciona una búsqueda de imágenes
-en INGLÉS.
+ESTA PARTE ES MUY IMPORTANTE.
 
-La búsqueda debe estar directamente relacionada con
-la escena y el personaje.
+Cada escena tendrá una imagen diferente.
 
-NO utilices búsquedas genéricas repetidas para todas
-las escenas.
+La búsqueda de cada escena DEBE representar visualmente
+lo que se está diciendo.
 
-Cada escena debe intentar representar visualmente
-su propia curiosidad.
+La búsqueda DEBE incluir obligatoriamente el nombre exacto
+del personaje o tema.
 
-El prompt de emergencia también debe estar en INGLÉS.
+Por ejemplo, si el personaje es Abigail Arcane:
 
-Debe pedir:
+"Abigail Arcane Swamp Thing comic"
 
-- composición vertical
-- escena específica
-- pose diferente
-- entorno diferente
-- comic book art
-- highly detailed
+NO escribas simplemente:
+
+"dark swamp comic"
+
+Si la escena habla de un poder:
+
+"Batman comic specific power"
+
+Si habla de una versión alternativa:
+
+"Spider-Man alternate universe comic"
+
+La búsqueda debe contener:
+
+1. Nombre del personaje.
+2. Concepto concreto de la escena.
+3. Contexto de cómic cuando corresponda.
+
+NO utilices una búsqueda genérica para varias escenas.
 
 ============================================================
-FORMATO
+EXACTAMENTE 7 ESCENAS
 ============================================================
 
-Devuelve ÚNICAMENTE un JSON válido.
+DEBES DEVOLVER EXACTAMENTE 7 ESCENAS.
 
-NO escribas explicaciones antes o después.
+Ni 6.
+Ni 8.
+Ni 9.
 
-EXACTAMENTE 7 elementos dentro de "escenas".
+Exactamente 7.
 
-Utiliza exactamente esta estructura:
+Escena 1:
+Hook.
+
+Escena 2:
+Primera curiosidad.
+
+Escena 3:
+Segunda curiosidad.
+
+Escena 4:
+Curiosidad oscura o profunda.
+
+Escena 5:
+Dato poco conocido.
+
+Escena 6:
+Dato más sorprendente.
+
+Escena 7:
+CTA breve.
+
+NO enumeres las curiosidades.
+
+No digas:
+
+uno
+dos
+primero
+segundo
+primera curiosidad
+segunda curiosidad
+
+============================================================
+TÍTULO
+============================================================
+
+Genera un título atractivo para YouTube Shorts.
+
+Debe provocar curiosidad.
+
+No utilices clickbait falso.
+
+============================================================
+DESCRIPCIÓN
+============================================================
+
+Descripción breve y natural.
+
+Utiliza pocos hashtags relevantes.
+
+============================================================
+JSON
+============================================================
+
+Devuelve ÚNICAMENTE JSON válido.
+
+Exactamente 7 elementos dentro de escenas.
+
+Formato:
 
 {{
-  "personaje": "Nombre del personaje o tema",
+  "personaje": "Nombre exacto del personaje o tema",
 
   "titulo_youtube":
-  "Título corto y atractivo para YouTube Shorts",
+  "Título corto y atractivo",
 
   "descripcion_youtube":
-  "Descripción breve para YouTube con hashtags relevantes",
+  "Descripción breve para YouTube",
 
   "resumen_curiosidades":
-  "Resumen muy breve de los 5 datos",
+  "Resumen de las curiosidades",
 
   "escenas": [
     {{
       "texto":
-      "Texto de la voz en off en español.",
+      "Texto de voz en off.",
 
       "busqueda_internet":
-      "3-6 palabras clave EN INGLÉS relacionadas con esta escena",
+      "NOMBRE DEL PERSONAJE + CONCEPTO ESPECÍFICO + COMIC",
 
       "prompt_emergencia":
-      "English description ONLY. Include the character or topic name. Specific scene, different pose and setting, comic book art style, highly detailed, vertical composition."
+      "English description of the exact scene with the character, specific action or subject, different composition, comic book art, highly detailed, vertical 9:16."
     }}
   ]
 }}
 
 RECUERDA:
 
-"escenas" DEBE CONTENER EXACTAMENTE 7 ELEMENTOS.
+- EXACTAMENTE 7 ESCENAS.
+- El personaje DEBE aparecer en cada busqueda_internet.
+- Cada búsqueda debe representar la escena.
+- No uses búsquedas genéricas.
 """
 
 
     # ========================================================
-    # GENERACIÓN
+    # GENERAR GUION
     # ========================================================
 
     datos = None
@@ -1182,7 +1305,8 @@ RECUERDA:
             ):
 
                 print(
-                    "   [+] Guion válido con exactamente 7 escenas."
+                    "   [+] Guion válido: "
+                    "exactamente 7 escenas."
                 )
 
                 break
@@ -1194,7 +1318,7 @@ RECUERDA:
         except Exception as e:
 
             print(
-                f"   [!] Error en generación: {e}"
+                f"   [!] Error generando guion: {e}"
             )
 
             await asyncio.sleep(
@@ -1205,16 +1329,15 @@ RECUERDA:
     if not datos:
 
         print(
-            "\n❌ Error crítico: "
-            "La IA no consiguió generar "
-            "un guion válido de 7 escenas."
+            "\n❌ No se pudo generar "
+            "un guion válido."
         )
 
         return
 
 
     # ========================================================
-    # DATOS DEL VÍDEO
+    # DATOS
     # ========================================================
 
     personaje = datos.get(
@@ -1253,39 +1376,20 @@ RECUERDA:
 
 
     print(
-        f"\n¡Guion listo! Personaje: {personaje}"
+        f"\n¡Guion listo!"
     )
-
 
     print(
-        f"🎬 Título: {titulo_youtube}"
+        f"Personaje: {personaje}"
+    )
+
+    print(
+        f"Título: {titulo_youtube}"
     )
 
 
     # ========================================================
-    # ASEGURAR LA ÚLTIMA ESCENA
-    # ========================================================
-
-    datos["escenas"][6][
-        "busqueda_internet"
-    ] = (
-        f"{personaje} comic art "
-        f"final portrait"
-    )
-
-
-    datos["escenas"][6][
-        "prompt_emergencia"
-    ] = (
-        f"Epic final portrait of {personaje} "
-        f"from comic books, different pose, "
-        f"dramatic background, highly detailed, "
-        f"vertical composition"
-    )
-
-
-    # ========================================================
-    # PREPARACIÓN DEL VÍDEO
+    # HASHES DE IMÁGENES
     # ========================================================
 
     clips_de_video = []
@@ -1296,7 +1400,7 @@ RECUERDA:
 
 
     # ========================================================
-    # CREACIÓN DE LAS 7 ESCENAS
+    # 7 ESCENAS
     # ========================================================
 
     for i, escena in enumerate(
@@ -1349,28 +1453,43 @@ RECUERDA:
         except Exception as e:
 
             print(
-                f"   [!] Error creando audio: {e}"
+                f"   [!] Error de voz: {e}"
             )
 
             continue
 
 
         # ====================================================
-        # IMAGEN
+        # BÚSQUEDA DE IMAGEN
         # ====================================================
 
         imagen_descargada = False
 
 
-        print(
-            "Buscando arte para: "
-            f"'{escena['busqueda_internet']}'..."
+        busqueda_original = str(
+            escena[
+                "busqueda_internet"
+            ]
+        ).strip()
+
+
+        # FORZAMOS EL NOMBRE DEL PERSONAJE
+        # aunque la IA se haya olvidado.
+        consulta_imagen = (
+            f'"{personaje}" '
+            f'{busqueda_original} '
+            f'comic character panel'
         )
 
 
-        # ----------------------------------------------------
-        # BUSCADOR
-        # ----------------------------------------------------
+        print(
+            "Buscando imagen relacionada:"
+        )
+
+        print(
+            f"   {consulta_imagen}"
+        )
+
 
         try:
 
@@ -1384,24 +1503,60 @@ RECUERDA:
 
             resultados = list(
                 buscador.images(
-                    (
-                        escena["busqueda_internet"]
-                        + " comic art"
-                    ),
-                    max_results=20
+                    consulta_imagen,
+                    max_results=25
                 )
             )
 
 
-            random.shuffle(
-                resultados
+            # ------------------------------------------------
+            # PUNTUAR RESULTADOS
+            # ------------------------------------------------
+
+            resultados_puntuados = []
+
+
+            for resultado in resultados:
+
+                puntuacion = (
+                    puntuacion_resultado(
+                        resultado,
+                        personaje,
+                        busqueda_original
+                    )
+                )
+
+
+                resultados_puntuados.append(
+                    (
+                        puntuacion,
+                        resultado
+                    )
+                )
+
+
+            resultados_puntuados.sort(
+                key=lambda x: x[0],
+                reverse=True
             )
 
 
-            for res in resultados:
+            print(
+                f"   [+] Resultados encontrados: "
+                f"{len(resultados_puntuados)}"
+            )
 
-                url_foto = (
-                    res.get("image")
+
+            # ------------------------------------------------
+            # PROBAR LOS MEJORES
+            # ------------------------------------------------
+
+            for puntuacion, res in (
+                resultados_puntuados
+            ):
+
+                url_foto = res.get(
+                    "image"
                 )
 
 
@@ -1423,15 +1578,15 @@ RECUERDA:
                 )
 
 
+                # Evitar banners y basura.
                 if any(
                     palabra in url_lower
                     for palabra in [
-                        "news",
-                        "blog",
                         "advert",
                         "banner",
-                        "poster",
-                        "cinema"
+                        "doubleclick",
+                        "pixel",
+                        "tracking"
                     ]
                 ):
 
@@ -1453,7 +1608,7 @@ RECUERDA:
                             )
                         },
 
-                        timeout=8
+                        timeout=10
                     )
 
 
@@ -1501,16 +1656,11 @@ RECUERDA:
                         continue
 
 
-                    # Evitar imagen repetida.
+                    # Nunca reutilizar la misma imagen.
                     if (
                         hash_imagen
                         in hashes_imagenes_usadas
                     ):
-
-                        print(
-                            "   [!] Imagen repetida, "
-                            "buscando otra..."
-                        )
 
                         continue
 
@@ -1529,8 +1679,12 @@ RECUERDA:
 
 
                     print(
-                        "   [+] ¡Imagen única "
-                        "encontrada y adaptada!"
+                        "   [+] Imagen encontrada."
+                    )
+
+                    print(
+                        f"   [+] Relevancia: "
+                        f"{puntuacion}"
                     )
 
 
@@ -1545,20 +1699,24 @@ RECUERDA:
         except Exception as e:
 
             print(
-                "   [!] Error en búsqueda "
-                f"de imágenes: {e}"
+                f"   [!] Error buscando imágenes: {e}"
             )
 
 
-        # ----------------------------------------------------
+        # ====================================================
         # PLAN B: IA
-        # ----------------------------------------------------
+        # ====================================================
 
         if not imagen_descargada:
 
             print(
-                "   [+] Plan B: "
-                "Generando imagen con IA..."
+                "   [+] No se encontró una imagen "
+                "adecuada."
+            )
+
+            print(
+                "   [+] Generando imagen específica "
+                "con IA..."
             )
 
 
@@ -1574,10 +1732,15 @@ RECUERDA:
 
                 prompt_imagen = (
                     f"{escena['prompt_emergencia']}. "
-                    f"Unique scene. "
-                    f"Different composition from previous scenes. "
-                    f"Distinct pose and environment. "
-                    f"Variation seed {seed}."
+                    f"The main subject must clearly be "
+                    f"{personaje}. "
+                    f"Do not generate a generic landscape. "
+                    f"Do not generate an empty environment. "
+                    f"Show the character or the exact subject "
+                    f"being discussed. "
+                    f"Distinct scene and composition. "
+                    f"Vertical 9:16. "
+                    f"Seed {seed}."
                 )
 
 
@@ -1639,13 +1802,9 @@ RECUERDA:
                     )
 
 
-                    if not hash_imagen:
-
-                        continue
-
-
                     if (
-                        hash_imagen
+                        not hash_imagen
+                        or hash_imagen
                         in hashes_imagenes_usadas
                     ):
 
@@ -1661,7 +1820,8 @@ RECUERDA:
 
 
                     print(
-                        "   [+] ¡Arte IA único generado!"
+                        "   [+] Imagen específica "
+                        "generada con IA."
                     )
 
 
@@ -1671,7 +1831,7 @@ RECUERDA:
                 except Exception as e:
 
                     print(
-                        "   [!] Error IA "
+                        f"   [!] IA "
                         f"{intento_imagen + 1}/5: {e}"
                     )
 
@@ -1680,15 +1840,15 @@ RECUERDA:
                     )
 
 
-        # ----------------------------------------------------
-        # SI NO HAY IMAGEN, LA ESCENA FALLA
-        # ----------------------------------------------------
+        # ====================================================
+        # SI NO HAY IMAGEN
+        # ====================================================
 
         if not imagen_descargada:
 
             print(
-                f"   [!] No se pudo conseguir "
-                f"una imagen para la escena {i + 1}."
+                f"   ❌ No se pudo obtener "
+                f"imagen para escena {i + 1}."
             )
 
             continue
@@ -1724,10 +1884,6 @@ RECUERDA:
         ):
 
             clip_audio.close()
-
-            print(
-                "   [!] Audio sin duración válida."
-            )
 
             continue
 
@@ -1839,7 +1995,7 @@ RECUERDA:
 
 
         # ====================================================
-        # ESCENA FINAL
+        # ESCENA
         # ====================================================
 
         clip_escena = (
@@ -1871,22 +2027,20 @@ RECUERDA:
 
 
     # ========================================================
-    # COMPROBACIÓN CRÍTICA
+    # COMPROBAR LAS 7
     # ========================================================
 
-    if len(clips_de_video) != 7:
+    if len(
+        clips_de_video
+    ) != 7:
 
         print(
-            "\n❌ El vídeo no tiene las 7 escenas."
+            "\n❌ NO SE PUBLICARÁ EL VÍDEO."
         )
 
         print(
-            f"   Escenas válidas: "
-            f"{len(clips_de_video)}/7"
-        )
-
-        print(
-            "   No se publicará un vídeo incompleto."
+            f"Solo se consiguieron "
+            f"{len(clips_de_video)}/7 escenas."
         )
 
         return
@@ -1954,15 +2108,6 @@ RECUERDA:
                     )
 
 
-                if imagen_valida(
-                    ruta_musica
-                ):
-
-                    # Esta comprobación no sirve para audio,
-                    # por eso intentamos directamente abrirlo.
-                    pass
-
-
                 clip_musica = AudioFileClip(
                     ruta_musica
                 )
@@ -1974,7 +2119,6 @@ RECUERDA:
 
 
                 bloques = []
-
 
                 duracion_acumulada = 0
 
@@ -1998,7 +2142,6 @@ RECUERDA:
                     from moviepy import (
                         concatenate_audioclips
                     )
-
 
                     clip_musica = (
                         concatenate_audioclips(
@@ -2043,7 +2186,7 @@ RECUERDA:
         except Exception as e:
 
             print(
-                f"   [!] No se pudo añadir música: {e}"
+                f"   [!] Error añadiendo música: {e}"
             )
 
 
@@ -2057,60 +2200,55 @@ RECUERDA:
     )
 
 
-    ruta_video_final = (
-        os.path.abspath(
-            "video/"
-            f"Secretos_{titulo_limpio}_"
-            f"{id_unico}.mp4"
-        )
+    ruta_video_final = os.path.abspath(
+        "video/"
+        f"Secretos_{titulo_limpio}_"
+        f"{id_unico}.mp4"
     )
 
 
     print(
-        f"Renderizando {ruta_video_final} ..."
+        f"Renderizando {ruta_video_final}..."
     )
 
 
     try:
 
         video_final.write_videofile(
+
             ruta_video_final,
+
             fps=24,
+
             codec="libx264",
+
             audio_codec="aac"
+
         )
+
 
     except Exception as e:
 
         print(
-            f"\n❌ Error durante el render: {e}"
+            f"❌ Error durante el render: {e}"
         )
-
-        if clip_musica:
-
-            try:
-                clip_musica.close()
-            except:
-                pass
-
-        try:
-            video_final.close()
-        except:
-            pass
 
         return
 
 
     # ========================================================
-    # CERRAR RECURSOS
+    # CERRAR
     # ========================================================
 
-    if clip_musica:
+    try:
 
-        try:
+        if clip_musica:
+
             clip_musica.close()
-        except:
-            pass
+
+    except:
+
+        pass
 
 
     try:
@@ -2120,14 +2258,6 @@ RECUERDA:
     except:
 
         pass
-
-
-    for clip in clips_de_video:
-
-        try:
-            clip.close()
-        except:
-            pass
 
 
     # ========================================================
@@ -2141,21 +2271,25 @@ RECUERDA:
 
 
     youtube_ok = subir_a_youtube(
+
         ruta_video_final,
+
         titulo_youtube,
+
         descripcion_youtube
+
     )
 
 
     if not youtube_ok:
 
         print(
-            "\n❌ El vídeo no se pudo publicar "
-            "en YouTube."
+            "\n❌ YouTube no confirmó "
+            "la publicación."
         )
 
         print(
-            "   El historial NO se marcará como completado."
+            "El historial NO se actualizará."
         )
 
         return
@@ -2191,17 +2325,25 @@ RECUERDA:
     except Exception as e:
 
         print(
-            f"   [!] No se pudo actualizar el historial: {e}"
+            f"   [!] Error actualizando historial: {e}"
         )
 
 
     print(
-        "\n✅ PROCESO COMPLETADO."
+        "\n========================================"
+    )
+
+    print(
+        "✅ PROCESO COMPLETADO"
+    )
+
+    print(
+        "========================================"
     )
 
 
 # ============================================================
-# EJECUCIÓN
+# EJECUTAR
 # ============================================================
 
 if __name__ == "__main__":

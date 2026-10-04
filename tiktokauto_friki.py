@@ -27,7 +27,6 @@ from True_Tiktok_Uploader.upload import upload_video
 # --- 1. CONFIGURACIÓN DEL CEREBRO (GROQ) ---
 GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
-
 MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
 # --- CREAR CARPETAS SI NO EXISTEN ---
@@ -48,6 +47,62 @@ def obtener_musica_friki():
     except:
         pass
     return None
+
+# --- FUNCIÓN DE SUBIDA A YOUTUBE (NATIVA Y SIN SELENIUM) ---
+def subir_a_youtube(ruta_video, titulo, descripcion):
+    try:
+        import googleapiclient.discovery
+        from googleapiclient.http import MediaFileUpload
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        from google.auth.transport.requests import Request
+        import pickle
+    except ImportError:
+        print("   [!] Faltan librerías. Ejecuta: pip install google-api-python-client google-auth-oauthlib")
+        return
+
+    print("   [+] Conectando con la API de YouTube...")
+    SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+    credentials = None
+
+    if os.path.exists("token_youtube.pickle"):
+        with open("token_youtube.pickle", "rb") as token:
+            credentials = pickle.load(token)
+
+    if not credentials or not credentials.valid:
+        if credentials and credentials.expired and credentials.refresh_token:
+            credentials.refresh(Request())
+        else:
+            if not os.path.exists("client_secrets.json"):
+                print("   [!] ERROR: Falta el archivo 'client_secrets.json' en la carpeta del bot.")
+                return
+            flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
+            credentials = flow.run_local_server(port=0)
+        with open("token_youtube.pickle", "wb") as token:
+            pickle.dump(credentials, token)
+
+    youtube = googleapiclient.discovery.build("youtube", "v3", credentials=credentials)
+
+    print("   [+] Subiendo archivo a YouTube Shorts...")
+    try:
+        request = youtube.videos().insert(
+            part="snippet,status",
+            body={
+                "snippet": {
+                    "title": titulo,
+                    "description": descripcion + "\n\n#Shorts #marvel #dc #curiosidades #comics",
+                    "categoryId": "24"
+                },
+                "status": {
+                    "privacyStatus": "public", 
+                    "selfDeclaredMadeForKids": False
+                }
+            },
+            media_body=MediaFileUpload(ruta_video, chunksize=-1, resumable=True)
+        )
+        response = request.execute()
+        print(f"🎉 ¡VÍDEO PUBLICADO EN YOUTUBE SHORTS! Enlace: https://youtube.com/shorts/{response['id']}")
+    except Exception as e:
+        print(f"   [!] Error de la API de YouTube: {e}")
 
 # --- FUNCIONES DE IMAGEN ---
 def adaptar_imagen_a_tiktok(ruta_imagen):
@@ -93,7 +148,6 @@ def crear_imagen_subtitulo(texto, indice):
     img.save(ruta_sub)
     return ruta_sub
 
-
 def extraer_json(texto):
     try:
         texto_limpio = texto.replace("```json", "").replace("```", "").strip()
@@ -104,7 +158,6 @@ def extraer_json(texto):
             try: return json.loads(match.group(0))
             except: pass
     return None
-
 
 async def main():
     print("1. Revisando el historial friki...")
@@ -119,28 +172,32 @@ async def main():
         temas_usados = "Ninguno todavía. Elige cualquier personaje."
     
     prompt = f"""
-    Eres un experto en cómics, Marvel, DC y cultura friki. Crea el guion para un vídeo de TikTok.
+    Eres un experto absoluto en cómics, Marvel, DC y cultura friki profunda. Crea el guion para un vídeo de TikTok.
     
-    HISTORIAL DE VÍDEOS YA HECHOS (NO repitas estas curiosidades):
+    HISTORIAL DE VÍDEOS YA HECHOS (NO repitas estas temáticas o curiosidades):
     {temas_usados}
     
+    REGLA VITAL: Las curiosidades DEBEN ser datos oscuros, extraños o muy profundos de los cómics. 
+    Prohibido usar datos típicos de las películas que todo el mundo sabe. Busca sorprender de verdad a los verdaderos fans.
+    Prohibido enumerar o decir números (no digas "uno", "primera curiosidad", "número dos"). Cuéntalas de forma fluida y natural (ej: "Sabías que...", "En una ocasión...", "Además...").
+    
     El vídeo DEBE tener exactamente 7 escenas:
-    1. Introducción: "5 Curiosidades que no sabías de [Personaje]"
-    2. Curiosidad 1
-    3. Curiosidad 2
-    4. Curiosidad 3
-    5. Curiosidad 4
-    6. Curiosidad 5
+    1. Introducción: "Cosas que no sabías sobre [Personaje]."
+    2. Un dato oscuro e impactante (sin numerar).
+    3. Un dato muy extraño de los cómics (sin numerar).
+    4. Un dato profundo o perturbador (sin numerar).
+    5. Otro dato desconocido (sin numerar).
+    6. Último dato increíble (sin numerar).
     7. Despedida: "¡Comenta quién quieres que sea el siguiente y sígueme para más!"
     
     Devuelve ÚNICAMENTE un JSON con esta estructura exacta y nada de texto extra:
     {{
-      "personaje": "Nombre del personaje (heroes, villanos, etc.)",
-      "descripcion_tiktok": "Título pegadizo para TikTok con hashtags (#marvel #dc #curiosidades)",
-      "resumen_curiosidades": "Resumen muy breve de los 5 datos",
+      "personaje": "Nombre del personaje",
+      "descripcion_tiktok": "Título pegadizo para TikTok con hashtags (#marvel #dc)",
+      "resumen_curiosidades": "Resumen muy breve de los 5 datos oscuros",
       "escenas": [
         {{
-          "texto": "Frase que dirá la voz en off en español.",
+          "texto": "Frase que dirá la voz en off en español (sin números).",
           "busqueda_internet": "3-4 palabras clave EN INGLÉS incluyendo el nombre del personaje (ej: Spiderman comic art)",
           "prompt_emergencia": "English description ONLY including character name. Comic book art style, highly detailed."
         }}
@@ -155,7 +212,7 @@ async def main():
             chat_completion = client.chat.completions.create(
                 messages=[{"role": "user", "content": prompt}],
                 model=MODELO_ELEGIDO,
-                temperature=0.7,
+                temperature=0.8,
             )
             datos = extraer_json(chat_completion.choices[0].message.content)
             if datos: break 
@@ -167,7 +224,7 @@ async def main():
         return
         
     personaje = datos.get("personaje", "Superheroe")
-    descripcion_tiktok = datos.get("descripcion_tiktok", f"5 Curiosidades de {personaje} #parati #foryou #friki")
+    descripcion_tiktok = datos.get("descripcion_tiktok", f"Cosas que no sabías sobre {personaje} #parati #foryou #friki")
     titulo_limpio = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
         
     print(f"\n¡Guion listo! Personaje: {personaje}")
@@ -178,7 +235,6 @@ async def main():
 
     clips_de_video = [] 
     
-    # --- 2. PROCESAR CADA ESCENA ---
     for i, escena in enumerate(datos["escenas"]):
         print(f"\n--- Preparando escena {i+1}/7 ---")
         texto = escena["texto"]
@@ -227,16 +283,34 @@ async def main():
         
         if not imagen_descargada: continue
             
-        print("Dibujando subtítulos...")
-        ruta_sub = crear_imagen_subtitulo(texto, i)
-        
+        # --- SUBTÍTULOS DINÁMICOS (CADA ~3 PALABRAS) ---
         clip_audio = AudioFileClip(archivo_audio)
-        clip_imagen = ImageClip(archivo_imagen).with_duration(clip_audio.duration)
-        clip_sub = ImageClip(ruta_sub).with_duration(clip_audio.duration).with_position(('center', 800))
-        clip_escena = CompositeVideoClip([clip_imagen, clip_sub]).with_audio(clip_audio)
+        duracion_total = clip_audio.duration
+        
+        palabras = texto.split()
+        chunks = [' '.join(palabras[j:j+3]) for j in range(0, len(palabras), 3)]
+        if not chunks:
+            chunks = [texto]
+            
+        palabras_totales = max(len(palabras), 1)
+        elementos_escena = [ImageClip(archivo_imagen).with_duration(duracion_total)]
+        
+        tiempo_actual = 0
+        for idx_c, chunk in enumerate(chunks):
+            num_pal_chunk = len(chunk.split())
+            duracion_chunk = duracion_total * (num_pal_chunk / palabras_totales)
+            
+            ruta_sub = crear_imagen_subtitulo(chunk, f"{i}_{idx_c}")
+            clip_sub = (ImageClip(ruta_sub)
+                        .with_duration(duracion_chunk)
+                        .with_start(tiempo_actual)
+                        .with_position(('center', 800)))
+            elementos_escena.append(clip_sub)
+            tiempo_actual += duracion_chunk
+            
+        clip_escena = CompositeVideoClip(elementos_escena).with_audio(clip_audio)
         clips_de_video.append(clip_escena)
 
-    # --- 3. EXPORTAR VÍDEO FINAL ---
     if len(clips_de_video) > 0:
         print("\n¡Ensamblando el vídeo final...")
         video_final = concatenate_videoclips(clips_de_video, method="compose")
@@ -261,12 +335,13 @@ async def main():
                     if len(bloques) > 1:
                         from moviepy import concatenate_audioclips
                         clip_musica = concatenate_audioclips(bloques)
-                    clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.08)
+                    # Volumen reducido a la mitad (0.04) para que no tape la voz
+                    clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
 
         id_unico = random.randint(100, 999)
-        ruta_video_final = os.path.abspath(f"video/Curiosidades_{titulo_limpio}_{id_unico}.mp4")
+        ruta_video_final = os.path.abspath(f"video/Secretos_{titulo_limpio}_{id_unico}.mp4")
         
         print(f"Renderizando {ruta_video_final} ...")
         video_final.write_videofile(ruta_video_final, fps=24)
@@ -275,12 +350,10 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # Detección automática del archivo de cookies (soporta cookies.txt o cookies_2.txt)
+        # --- 4. SUBIDA AUTOMÁTICA A TIKTOK ---
         archivo_cookies = "cookies_2.txt" if os.path.exists("cookies_2.txt") else "cookies.txt"
-
         print(f"\n🚀 Iniciando subida automática a TikTok usando '{archivo_cookies}'...")
         try:
-            # Corrección: Se pasa la ruta del vídeo como primer argumento posicional y las cookies detectadas
             upload_video(
                 ruta_video_final, 
                 description=descripcion_tiktok, 
@@ -289,7 +362,12 @@ async def main():
             )
             print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
         except Exception as e:
-            print(f"   [!] Error en la subida automática: {e}")
+            print(f"   [!] Error en la subida a TikTok: {e}")
+
+        # --- 5. SUBIDA AUTOMÁTICA A YOUTUBE SHORTS ---
+        print("\n🚀 Iniciando subida automática a YouTube Shorts...")
+        titulo_corto_youtube = f"Secretos de {personaje} que NO sabías 🤯 #Shorts"
+        subir_a_youtube(ruta_video_final, titulo_corto_youtube, descripcion_tiktok)
 
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje} | Curiosidades contadas: {datos['resumen_curiosidades']}\n")
@@ -297,6 +375,5 @@ async def main():
         print("\n📝 Historial actualizado.")
     else:
         print("\n❌ No se pudo generar el vídeo.")
-
 if __name__ == "__main__":
     asyncio.run(main())

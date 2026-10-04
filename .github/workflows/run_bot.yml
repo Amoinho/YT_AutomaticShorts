@@ -9,14 +9,9 @@ jobs:
   publicar:
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: write 
-
     steps:
     - name: Descargar el repositorio
       uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
 
     - name: Configurar Python
       uses: actions/setup-python@v5
@@ -26,18 +21,8 @@ jobs:
     - name: Instalar FFmpeg
       run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-    - name: Instalar librerías de Python
-      run: |
-        pip install edge-tts moviepy groq duckduckgo_search pillow requests google-api-python-client google-auth-oauthlib google-auth-httplib2
+    - name: Instalar librerías
+      run: pip install edge-tts moviepy groq duckduckgo_search pillow requests google-api-python-client google-auth-oauthlib google-auth-httplib2
 
-    - name: Ejecutar el creador y publicador de vídeos
+    - name: Ejecutar el Bot
       run: python tiktokauto_friki.py
-
-    - name: Guardar el historial en el repositorio
-      run: |
-        git config --global user.name "GitHub Actions Bot"
-        git config --global user.email "actions@github.com"
-        git add historial/historial_friki.txt
-        git commit -m "🤖 Historial actualizado tras publicación" || echo "No hubo cambios en el historial"
-        git pull --rebase origin main
-        git push

@@ -183,7 +183,7 @@ async def main():
         temas_usados = "Ninguno todavía. Elige cualquier personaje."
     
     prompt = f"""
-    Eres un experto absoluto en cómics, Marvel, DC y cultura friki profunda. Crea el guion para un vídeo de YouTube Shorts.
+    Eres un experto absoluto en cómics, Marvel, DC y cultura friki profunda. Crea el guion para un vídeo corto.
     
     HISTORIAL DE VÍDEOS YA HECHOS (NO repitas estas temáticas o curiosidades):
     {temas_usados}
@@ -204,7 +204,7 @@ async def main():
     Devuelve ÚNICAMENTE un JSON con esta estructura exacta y nada de texto extra:
     {{
       "personaje": "Nombre del personaje",
-      "descripcion_yt": "Título pegadizo para Shorts con hashtags (#marvel #dc)",
+      "descripcion_yt": "Título pegadizo para YouTube con hashtags (#marvel #dc)",
       "resumen_curiosidades": "Resumen muy breve de los 5 datos oscuros",
       "escenas": [
         {{
@@ -259,42 +259,59 @@ async def main():
         
         imagen_descargada = False
         print(f"Buscando arte oficial en internet: '{escena['busqueda_internet']}'...")
-        try:
-            await asyncio.sleep(2)
-            buscador = DDGS()
-            resultados = buscador.images(escena["busqueda_internet"] + " comic art", max_results=10)
-            resultados_fiables = list(resultados)[2:] if len(resultados) > 2 else resultados
+        
+        # INTENTO 1: DuckDuckGo blindado con reintentos para GitHub
+        for intento_red in range(3):
+            try:
+                await asyncio.sleep(2)
+                buscador = DDGS()
+                resultados = list(buscador.images(escena["busqueda_internet"] + " comic art", max_results=10))
+                resultados_fiables = resultados[2:] if len(resultados) > 2 else resultados
+                
+                for res in resultados_fiables:
+                    url_foto = res.get("image")
+                    if any(bad in url_foto.lower() for bad in ["news", "blog", "advert", "banner", "poster", "cinema"]):
+                        continue
+                    try:
+                        r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+                        if r.status_code == 200 and len(r.content) > 5000:
+                            with open(archivo_imagen, "wb") as f: f.write(r.content)
+                            if adaptar_imagen_a_tiktok(archivo_imagen):
+                                imagen_descargada = True
+                                print("   [+] ¡Imagen filtrada y adaptada correctamente!")
+                                break
+                    except: continue 
+                if imagen_descargada:
+                    break
+            except: 
+                print(f"   [!] GitHub bloqueó DuckDuckGo (Intento {intento_red+1}/3)... reintentando.")
+                await asyncio.sleep(3)
             
-            for res in resultados_fiables:
-                url_foto = res.get("image")
-                if any(bad in url_foto.lower() for bad in ["news", "blog", "advert", "banner", "poster", "cinema"]):
-                    continue
+        # INTENTO 2: IA Pollinations mejorada y con más tiempo de espera
+        if not imagen_descargada:
+            print("   [+] Plan B: Generando arte con IA...")
+            prompt_mejorado = escena['prompt_emergencia'] + ", high quality comic book masterpiece, vibrant colors, highly detailed"
+            url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt_mejorado)}?width=720&height=1280&nologo=true&model=flux"
+            
+            for intento_ia in range(5):
                 try:
-                    r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
-                    if r.status_code == 200 and len(r.content) > 5000:
+                    r = requests.get(url_img, timeout=25)
+                    if r.status_code == 200 and len(r.content) > 10000:
                         with open(archivo_imagen, "wb") as f: f.write(r.content)
                         if adaptar_imagen_a_tiktok(archivo_imagen):
                             imagen_descargada = True
-                            print("   [+] ¡Imagen filtrada y adaptada correctamente!")
+                            print("   [+] ¡IA generada con éxito!")
                             break
-                except: continue 
-        except: pass
-            
-        if not imagen_descargada:
-            print("   [+] Plan B: Generando arte con IA...")
-            url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(escena['prompt_emergencia'])}?width=720&height=1280&nologo=true&model=flux"
-            for _ in range(3):
-                try:
-                    r = requests.get(url_img, timeout=15)
-                    if r.status_code == 200:
-                        with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        imagen_descargada = True
-                        break
-                except: await asyncio.sleep(2)
+                except: 
+                    print(f"   [!] La IA tardó demasiado (Intento {intento_ia+1}/5)... reintentando.")
+                    await asyncio.sleep(2)
         
-        if not imagen_descargada: continue
+        # Si a pesar de todo falla, se salta (como en tu local), pero con los reintentos es casi imposible.
+        if not imagen_descargada: 
+            print("   [!] Imposible conseguir imagen. Saltando curiosidad...")
+            continue
             
-        # --- SUBTÍTULOS DINÁMICOS (CADA ~3 PALABRAS) ---
+        # --- SUBTÍTULOS DINÁMICOS (CADA ~3 PALABRAS) COMO EN LOCAL ---
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
         
@@ -346,7 +363,6 @@ async def main():
                     if len(bloques) > 1:
                         from moviepy import concatenate_audioclips
                         clip_musica = concatenate_audioclips(bloques)
-                    # Volumen reducido a la mitad (0.04) para que no tape la voz
                     clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
@@ -361,7 +377,7 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # --- 4. SUBIDA AUTOMÁTICA EXCLUSIVA A YOUTUBE SHORTS ---
+        # --- 5. SUBIDA AUTOMÁTICA A YOUTUBE SHORTS ---
         print("\n🚀 Iniciando subida automática a YouTube Shorts...")
         titulo_corto_youtube = f"Secretos de {personaje} que NO sabías 🤯 #Shorts"
         subir_a_youtube(ruta_video_final, titulo_corto_youtube, descripcion_yt)
@@ -371,7 +387,7 @@ async def main():
             
         print("\n📝 Historial local actualizado.")
     else:
-        print("\n❌ No se pudo generar el vídeo.")
+        print("\n❌ No se pudo generar el vídeo completo.")
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -2,11 +2,12 @@ name: Bot TikTok Automatico
 
 on:
   schedule:
-    # Se ejecuta automáticamente cada 4 horas
     - cron: '0 */4 * * *'
-  
-  # Permite activarlo manualmente desde la app de GitHub en el móvil
   workflow_dispatch:
+
+# PERMISO DE ESCRITURA NECESARIO PARA ACTUALIZAR EL HISTORIAL
+permissions:
+  contents: write
 
 jobs:
   run-tiktok-bot:

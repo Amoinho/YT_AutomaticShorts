@@ -2,19 +2,24 @@ name: Generar y publicar Short
 
 on:
   schedule:
-    # Cada 4 horas, en el minuto 17.
-    # 00:17, 04:17, 08:17, 12:17, 16:17 y 20:17.
+    # Cada 4 horas:
+    # 00:17
+    # 04:17
+    # 08:17
+    # 12:17
+    # 16:17
+    # 20:17
     - cron: "17 */4 * * *"
       timezone: "Europe/Madrid"
 
-  # Permite lanzarlo manualmente desde GitHub Actions
+  # Permite ejecutarlo manualmente desde Actions
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: poli-youtube-bot
+  group: youtube-bot-poli
   cancel-in-progress: false
 
 jobs:
@@ -25,9 +30,9 @@ jobs:
 
     steps:
 
-      # ---------------------------------------------------------
-      # 1. Descargar el repositorio
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 1. DESCARGAR EL REPOSITORIO
+      # ==========================================================
 
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -35,9 +40,9 @@ jobs:
           fetch-depth: 0
 
 
-      # ---------------------------------------------------------
-      # 2. Instalar Python
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 2. INSTALAR PYTHON
+      # ==========================================================
 
       - name: Instalar Python
         uses: actions/setup-python@v5
@@ -45,9 +50,9 @@ jobs:
           python-version: "3.11"
 
 
-      # ---------------------------------------------------------
-      # 3. Instalar FFmpeg
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 3. INSTALAR FFMPEG
+      # ==========================================================
 
       - name: Instalar FFmpeg
         run: |
@@ -55,9 +60,9 @@ jobs:
           sudo apt-get install -y ffmpeg
 
 
-      # ---------------------------------------------------------
-      # 4. Instalar librerías Python
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 4. INSTALAR LIBRERÍAS
+      # ==========================================================
 
       - name: Instalar dependencias
         run: |
@@ -75,83 +80,88 @@ jobs:
             google-auth-httplib2
 
 
-      # ---------------------------------------------------------
-      # 5. Crear credenciales de YouTube
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 5. CREAR CARPETAS
+      # ==========================================================
 
-      - name: Preparar credenciales
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          YOUTUBE_CLIENT_SECRETS_B64: ${{ secrets.YOUTUBE_CLIENT_SECRETS_B64 }}
-          YOUTUBE_TOKEN_PICKLE_B64: ${{ secrets.YOUTUBE_TOKEN_PICKLE_B64 }}
-
+      - name: Preparar carpetas
         run: |
-
-          if [ -z "$GROQ_API_KEY" ]; then
-            echo "❌ Falta el secreto GROQ_API_KEY"
-            exit 1
-          fi
-
-          if [ -z "$YOUTUBE_CLIENT_SECRETS_B64" ]; then
-            echo "❌ Falta el secreto YOUTUBE_CLIENT_SECRETS_B64"
-            exit 1
-          fi
-
-          if [ -z "$YOUTUBE_TOKEN_PICKLE_B64" ]; then
-            echo "❌ Falta el secreto YOUTUBE_TOKEN_PICKLE_B64"
-            exit 1
-          fi
-
-          printf '%s' "$YOUTUBE_CLIENT_SECRETS_B64" | base64 --decode > client_secrets.json
-
-          printf '%s' "$YOUTUBE_TOKEN_PICKLE_B64" | base64 --decode > token_youtube.pickle
-
           mkdir -p historial
           mkdir -p cache
           mkdir -p video
 
 
-      # ---------------------------------------------------------
-      # 6. Ejecutar el bot
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 6. COMPROBAR ARCHIVOS IMPORTANTES
+      # ==========================================================
 
-      - name: Generar y publicar Short
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-
+      - name: Comprobar archivos
         run: |
 
-          echo "========================================"
+          echo "======================================"
+          echo "COMPROBANDO ARCHIVOS"
+          echo "======================================"
+
+          if [ ! -f "tiktokauto_poli.py" ]; then
+            echo "❌ No existe tiktokauto_poli.py"
+            exit 1
+          fi
+
+          if [ ! -f "client_secrets.json" ]; then
+            echo "❌ No existe client_secrets.json"
+            exit 1
+          fi
+
+          if [ ! -f "token_youtube.pickle" ]; then
+            echo "❌ No existe token_youtube.pickle"
+            exit 1
+          fi
+
+          echo "✅ tiktokauto_poli.py encontrado"
+          echo "✅ client_secrets.json encontrado"
+          echo "✅ token_youtube.pickle encontrado"
+
+
+      # ==========================================================
+      # 7. EJECUTAR EL BOT
+      # ==========================================================
+
+      - name: Generar y publicar vídeo
+        run: |
+
+          echo "======================================"
           echo "🚀 INICIANDO BOT DE YOUTUBE"
-          echo "========================================"
+          echo "======================================"
 
           python tiktokauto_poli.py
 
-          echo "========================================"
+          echo "======================================"
           echo "✅ BOT TERMINADO"
-          echo "========================================"
+          echo "======================================"
 
 
-      # ---------------------------------------------------------
-      # 7. Guardar el historial
-      # ---------------------------------------------------------
+      # ==========================================================
+      # 8. GUARDAR EL HISTORIAL EN GITHUB
+      # ==========================================================
 
-      - name: Guardar historial en GitHub
+      - name: Guardar historial
         run: |
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add historial/historial_friki.txt
+          git add historial/
 
           if git diff --cached --quiet; then
+
             echo "ℹ️ No hay cambios en el historial."
+
           else
 
             git commit -m "Actualizar historial del bot"
 
             git push
 
-            echo "✅ Historial guardado en GitHub."
+            echo "✅ Historial actualizado en GitHub."
 
           fi

@@ -2,10 +2,7 @@ name: Bot TikTok Automatico
 
 on:
   schedule:
-    # Se ejecuta automáticamente cada 4 horas
     - cron: '0 */4 * * *'
-  
-  # Te permite activarlo manualmente desde la app de GitHub en el móvil cuando quieras
   workflow_dispatch:
 
 jobs:
@@ -21,15 +18,21 @@ jobs:
       with:
         python-version: '3.10'
 
-    - name: Instalar herramientas del sistema (FFmpeg para los vídeos)
+    - name: Instalar herramientas del sistema (FFmpeg)
       run: |
         sudo apt-get update
         sudo apt-get install -y ffmpeg
 
-    - name: Instalar librerías de Python necesarias
+    - name: Instalar librerías de Python paso a paso
       run: |
-        pip install --upgrade pip
-        pip install groq edge-tts duckduckgo-search moviepy Pillow True-Tiktok-Uploader requests
+        python -m pip install --upgrade pip
+        pip install groq
+        pip install edge-tts
+        pip install duckduckgo-search
+        pip install moviepy
+        pip install Pillow
+        pip install requests
+        pip install True-Tiktok-Uploader
 
     - name: Ejecutar el Bot de TikTok
       run: |

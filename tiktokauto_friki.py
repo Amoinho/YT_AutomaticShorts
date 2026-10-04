@@ -1,5 +1,4 @@
 import os
-import shutil
 import json
 import asyncio
 import urllib.parse
@@ -20,14 +19,6 @@ from moviepy import (
     ImageClip, AudioFileClip, concatenate_videoclips, 
     CompositeVideoClip, CompositeAudioClip
 )
-
-# --- SISTEMA ANTICRASH PARA TIKTOK ---
-TIKTOK_DISPONIBLE = True
-try:
-    from True_Tiktok_Uploader.upload import upload_video
-except ImportError:
-    TIKTOK_DISPONIBLE = False
-    print("⚠️ AVISO: Carpeta 'True_Tiktok_Uploader' no encontrada. Se saltará la subida a TikTok.")
 
 # --- 1. CONFIGURACIÓN DEL CEREBRO (GROQ) ---
 GROQ_API_KEY = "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"
@@ -115,7 +106,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
     except Exception as e:
         print(f"   [!] Error de la API de YouTube: {e}")
 
-def adaptar_imagen_a_tiktok(ruta_imagen):
+def adaptar_imagen_vertical(ruta_imagen):
     try:
         img = Image.open(ruta_imagen)
         if img.mode != 'RGB': img = img.convert('RGB')
@@ -182,7 +173,7 @@ async def main():
         temas_usados = "Ninguno todavía. Elige cualquier personaje."
     
     prompt = f"""
-    Eres un experto absoluto en cómics, Marvel, DC y cultura friki. Crea el guion para un vídeo de TikTok.
+    Eres un experto absoluto en cómics, Marvel, DC y cultura friki. Crea el guion para un vídeo de YouTube Shorts.
     HISTORIAL (NO repitas): {temas_usados}
     REGLA: Curiosidades muy oscuras. Sin enumerar ni decir números.
     El vídeo DEBE tener exactamente 7 escenas:
@@ -196,7 +187,7 @@ async def main():
     Devuelve ÚNICAMENTE un JSON:
     {{
       "personaje": "Nombre",
-      "descripcion_tiktok": "Título (#marvel #dc)",
+      "descripcion_yt": "Título (#marvel #dc)",
       "resumen_curiosidades": "Resumen",
       "escenas": [
         {{
@@ -227,7 +218,7 @@ async def main():
         return
         
     personaje = datos.get("personaje", "Superheroe")
-    descripcion_tiktok = datos.get("descripcion_tiktok", f"Cosas que no sabías sobre {personaje} #friki")
+    descripcion_yt = datos.get("descripcion_yt", f"Cosas que no sabías sobre {personaje} #friki")
     titulo_limpio = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
         
     print(f"\n¡Guion listo! Personaje: {personaje}")
@@ -244,34 +235,46 @@ async def main():
         await comunicador.save(archivo_audio)
         
         imagen_descargada = False
-        try:
-            buscador = DDGS()
-            resultados = list(buscador.images(escena["busqueda_internet"] + " comic art", max_results=10))
-            for res in resultados:
-                url_foto = res.get("image")
-                if any(bad in url_foto.lower() for bad in ["news", "blog", "advert"]): continue
-                try:
-                    r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
-                    if r.status_code == 200:
-                        with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        if adaptar_imagen_a_tiktok(archivo_imagen):
-                            imagen_descargada = True
-                            break
-                except: continue 
-        except: pass
-            
-        if not imagen_descargada:
-            url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(escena['prompt_emergencia'])}?width=720&height=1280&nologo=true&model=flux"
+        
+        # 1. INTENTO PRINCIPAL: Inteligencia Artificial (No falla en GitHub Actions)
+        print("   [+] Generando arte con IA (Pollinations)...")
+        url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(escena['prompt_emergencia'])}?width=720&height=1280&nologo=true&model=flux"
+        for _ in range(3):
             try:
-                r = requests.get(url_img, timeout=15)
-                if r.status_code == 200:
+                r = requests.get(url_img, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+                if r.status_code == 200 and len(r.content) > 10000:
                     with open(archivo_imagen, "wb") as f: f.write(r.content)
+                    adaptar_imagen_vertical(archivo_imagen)
+                    imagen_descargada = True
+                    print("   [+] ¡Imagen de IA generada con éxito!")
+                    break
+            except: 
+                await asyncio.sleep(2)
+
+        # 2. PLAN B: Buscar arte oficial en DuckDuckGo
+        if not imagen_descargada:
+            print("   [+] Falló la IA. Buscando arte en internet...")
+            try:
+                buscador = DDGS()
+                resultados = list(buscador.images(escena["busqueda_internet"] + " comic art", max_results=10))
+                for res in resultados:
+                    url_foto = res.get("image")
+                    if any(bad in url_foto.lower() for bad in ["news", "blog", "advert"]): continue
+                    try:
+                        r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
+                        if r.status_code == 200 and len(r.content) > 5000:
+                            with open(archivo_imagen, "wb") as f: f.write(r.content)
+                            if adaptar_imagen_vertical(archivo_imagen):
+                                imagen_descargada = True
+                                print("   [+] ¡Imagen de internet descargada con éxito!")
+                                break
+                    except: continue 
             except: pass
 
-        # SEGURIDAD EXTREMA: Si no se descargó ninguna imagen, creamos un fondo neutro
-        if not os.path.exists(archivo_imagen):
+        # 3. SEGURIDAD EXTREMA: Si todo falla, no dejamos la escena vacía
+        if not imagen_descargada or not os.path.exists(archivo_imagen):
             print("   [!] Fallaron todas las descargas. Generando fondo de emergencia.")
-            img_emergencia = Image.new('RGB', (720, 1280), color=(30, 30, 30))
+            img_emergencia = Image.new('RGB', (720, 1280), color=(20, 20, 30))
             img_emergencia.save(archivo_imagen)
             
         clip_audio = AudioFileClip(archivo_audio)
@@ -319,18 +322,8 @@ async def main():
         video_final.write_videofile(ruta_video_final, fps=24)
         video_final.close()
 
-        # --- SUBIDA AUTOMÁTICA ---
-        if TIKTOK_DISPONIBLE:
-            archivo_cookies = "cookies_2.txt" if os.path.exists("cookies_2.txt") else "cookies.txt"
-            print(f"\n🚀 Iniciando subida a TikTok con '{archivo_cookies}'...")
-            try:
-                upload_video(ruta_video_final, description=descripcion_tiktok, cookies=archivo_cookies, headless=True)
-                print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK!")
-            except Exception as e:
-                print(f"   [!] Error en TikTok: {e}")
-
         print("\n🚀 Iniciando subida a YouTube Shorts...")
-        subir_a_youtube(ruta_video_final, f"Secretos de {personaje} que NO sabías 🤯 #Shorts", descripcion_tiktok)
+        subir_a_youtube(ruta_video_final, f"Secretos de {personaje} que NO sabías 🤯 #Shorts", descripcion_yt)
 
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje}\n")

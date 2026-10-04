@@ -8,6 +8,7 @@ import edge_tts
 import textwrap
 import re
 from PIL import Image, ImageDraw, ImageFont
+
 from groq import Groq
 
 try:
@@ -25,19 +26,21 @@ GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
 MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
-# --- CREAR CARPETAS Y VACIAR CACHÉ ANTIGUA ---
+# --- CREAR CARPETAS Y VACIAR CACHÉ (Evita reciclar fotos viejas) ---
 for carpeta in ["historial", "cache", "video"]:
     os.makedirs(carpeta, exist_ok=True)
 
-def limpiar_directorio(ruta):
-    for archivo in os.listdir(ruta):
-        ruta_archivo = os.path.join(ruta, archivo)
-        if os.path.isfile(ruta_archivo):
-            os.remove(ruta_archivo)
+def limpiar_cache():
+    for archivo in os.listdir("cache"):
+        ruta = os.path.join("cache", archivo)
+        if os.path.isfile(ruta):
+            try: os.remove(ruta)
+            except: pass
 
-limpiar_directorio("cache")
-limpiar_directorio("video")
+# Limpiamos la caché inmediatamente al ejecutar
+limpiar_cache()
 
+# --- MOTOR DE MÚSICA DE APPLE ---
 def obtener_musica_friki():
     busqueda = "epic superhero soundtrack"
     url_api = f"https://itunes.apple.com/search?term={urllib.parse.quote(busqueda)}&media=music&entity=song&limit=30"
@@ -51,6 +54,7 @@ def obtener_musica_friki():
         pass
     return None
 
+# --- FUNCIÓN DE SUBIDA A YOUTUBE (NATIVA) ---
 def subir_a_youtube(ruta_video, titulo, descripcion):
     try:
         import googleapiclient.discovery
@@ -59,7 +63,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
         from google.auth.transport.requests import Request
         import pickle
     except ImportError:
-        print("   [!] Faltan librerías de Google.")
+        print("   [!] Faltan librerías. Ejecuta: pip install google-api-python-client google-auth-oauthlib")
         return
 
     print("   [+] Conectando con la API de YouTube...")
@@ -75,7 +79,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
             credentials.refresh(Request())
         else:
             if not os.path.exists("client_secrets.json"):
-                print("   [!] ERROR: Falta el archivo 'client_secrets.json'.")
+                print("   [!] ERROR: Falta el archivo 'client_secrets.json' en la carpeta del bot.")
                 return
             flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
             credentials = flow.run_local_server(port=0)
@@ -91,7 +95,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
             body={
                 "snippet": {
                     "title": titulo,
-                    "description": descripcion + "\n\n#Shorts #marvel #dc #curiosidades",
+                    "description": descripcion + "\n\n#Shorts #marvel #dc #curiosidades #comics",
                     "categoryId": "24"
                 },
                 "status": {
@@ -106,7 +110,8 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
     except Exception as e:
         print(f"   [!] Error de la API de YouTube: {e}")
 
-def adaptar_imagen_vertical(ruta_imagen):
+# --- FUNCIONES DE IMAGEN ---
+def adaptar_imagen_a_shorts(ruta_imagen):
     try:
         img = Image.open(ruta_imagen)
         if img.mode != 'RGB': img = img.convert('RGB')
@@ -173,27 +178,34 @@ async def main():
         temas_usados = "Ninguno todavía. Elige cualquier personaje."
     
     prompt = f"""
-    Eres un experto absoluto en cómics, Marvel, DC y cultura friki. Crea el guion para un vídeo de YouTube Shorts.
-    HISTORIAL (NO repitas): {temas_usados}
-    REGLA: Curiosidades muy oscuras. Sin enumerar ni decir números.
+    Eres un experto absoluto en cómics, Marvel, DC y cultura friki profunda. Crea el guion para un vídeo de YouTube Shorts.
+    
+    HISTORIAL DE VÍDEOS YA HECHOS (NO repitas estas temáticas o curiosidades):
+    {temas_usados}
+    
+    REGLA VITAL: Las curiosidades DEBEN ser datos oscuros, extraños o muy profundos de los cómics. 
+    Prohibido usar datos típicos de las películas que todo el mundo sabe. Busca sorprender de verdad a los verdaderos fans.
+    Prohibido enumerar o decir números (no digas "uno", "primera curiosidad", "número dos"). Cuéntalas de forma fluida y natural (ej: "Sabías que...", "En una ocasión...", "Además...").
+    
     El vídeo DEBE tener exactamente 7 escenas:
     1. Introducción: "Cosas que no sabías sobre [Personaje]."
-    2. Dato oscuro.
-    3. Dato extraño.
-    4. Dato profundo.
-    5. Otro dato desconocido.
-    6. Último dato increíble.
-    7. Despedida: "¡Comenta quién quieres que sea el siguiente!"
-    Devuelve ÚNICAMENTE un JSON:
+    2. Un dato oscuro e impactante (sin numerar).
+    3. Un dato muy extraño de los cómics (sin numerar).
+    4. Un dato profundo o perturbador (sin numerar).
+    5. Otro dato desconocido (sin numerar).
+    6. Último dato increíble (sin numerar).
+    7. Despedida: "¡Comenta quién quieres que sea el siguiente y suscríbete para más!"
+    
+    Devuelve ÚNICAMENTE un JSON con esta estructura exacta y nada de texto extra:
     {{
-      "personaje": "Nombre",
-      "descripcion_yt": "Título (#marvel #dc)",
-      "resumen_curiosidades": "Resumen",
+      "personaje": "Nombre del personaje",
+      "descripcion_yt": "Título pegadizo para YouTube con hashtags (#marvel #dc)",
+      "resumen_curiosidades": "Resumen muy breve de los 5 datos oscuros",
       "escenas": [
         {{
-          "texto": "Frase (sin números).",
-          "busqueda_internet": "Keywords (ej: Spiderman comic art)",
-          "prompt_emergencia": "English description ONLY"
+          "texto": "Frase que dirá la voz en off en español (sin números).",
+          "busqueda_internet": "3-4 palabras clave EN INGLÉS incluyendo el nombre del personaje (ej: Spiderman comic art)",
+          "prompt_emergencia": "English description ONLY including character name. Comic book art style, highly detailed."
         }}
       ]
     }}
@@ -214,16 +226,21 @@ async def main():
             await asyncio.sleep(5)
             
     if not datos:
-        print("\n❌ Error crítico: La IA no pudo generar el guion.")
+        print("\n❌ Error crítico: La IA no pudo generar un formato correcto.")
         return
         
     personaje = datos.get("personaje", "Superheroe")
-    descripcion_yt = datos.get("descripcion_yt", f"Cosas que no sabías sobre {personaje} #friki")
+    descripcion_yt = datos.get("descripcion_yt", f"Cosas que no sabías sobre {personaje} #shorts #friki")
     titulo_limpio = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
         
     print(f"\n¡Guion listo! Personaje: {personaje}")
     
+    if len(datos["escenas"]) >= 7:
+        datos["escenas"][6]["busqueda_internet"] = f"{personaje} comic art wallpaper"
+        datos["escenas"][6]["prompt_emergencia"] = f"Epic portrait of {personaje} from comic books, highly detailed"
+
     clips_de_video = [] 
+    
     for i, escena in enumerate(datos["escenas"]):
         print(f"\n--- Preparando escena {i+1}/7 ---")
         texto = escena["texto"]
@@ -231,58 +248,57 @@ async def main():
         archivo_audio = f"cache/audio_{i}.mp3"
         archivo_imagen = f"cache/imagen_{i}.jpg"
         
+        print(f"Grabando voz...")
         comunicador = edge_tts.Communicate(texto, "es-ES-AlvaroNeural", rate="+10%", pitch="+0Hz")
         await comunicador.save(archivo_audio)
         
         imagen_descargada = False
-        
-        # 1. INTENTO PRINCIPAL: Inteligencia Artificial (No falla en GitHub Actions)
-        print("   [+] Generando arte con IA (Pollinations)...")
-        url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(escena['prompt_emergencia'])}?width=720&height=1280&nologo=true&model=flux"
-        for _ in range(3):
-            try:
-                r = requests.get(url_img, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-                if r.status_code == 200 and len(r.content) > 10000:
-                    with open(archivo_imagen, "wb") as f: f.write(r.content)
-                    adaptar_imagen_vertical(archivo_imagen)
-                    imagen_descargada = True
-                    print("   [+] ¡Imagen de IA generada con éxito!")
-                    break
-            except: 
-                await asyncio.sleep(2)
-
-        # 2. PLAN B: Buscar arte oficial en DuckDuckGo
-        if not imagen_descargada:
-            print("   [+] Falló la IA. Buscando arte en internet...")
-            try:
-                buscador = DDGS()
-                resultados = list(buscador.images(escena["busqueda_internet"] + " comic art", max_results=10))
-                for res in resultados:
-                    url_foto = res.get("image")
-                    if any(bad in url_foto.lower() for bad in ["news", "blog", "advert"]): continue
-                    try:
-                        r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
-                        if r.status_code == 200 and len(r.content) > 5000:
-                            with open(archivo_imagen, "wb") as f: f.write(r.content)
-                            if adaptar_imagen_vertical(archivo_imagen):
-                                imagen_descargada = True
-                                print("   [+] ¡Imagen de internet descargada con éxito!")
-                                break
-                    except: continue 
-            except: pass
-
-        # 3. SEGURIDAD EXTREMA: Si todo falla, no dejamos la escena vacía
-        if not imagen_descargada or not os.path.exists(archivo_imagen):
-            print("   [!] Fallaron todas las descargas. Generando fondo de emergencia.")
-            img_emergencia = Image.new('RGB', (720, 1280), color=(20, 20, 30))
-            img_emergencia.save(archivo_imagen)
+        print(f"Buscando arte oficial en internet: '{escena['busqueda_internet']}'...")
+        try:
+            await asyncio.sleep(2)
+            buscador = DDGS()
+            resultados = buscador.images(escena["busqueda_internet"] + " comic art", max_results=10)
+            resultados_fiables = list(resultados)[2:] if len(resultados) > 2 else resultados
             
+            for res in resultados_fiables:
+                url_foto = res.get("image")
+                if any(bad in url_foto.lower() for bad in ["news", "blog", "advert", "banner", "poster", "cinema"]):
+                    continue
+                try:
+                    r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
+                    if r.status_code == 200 and len(r.content) > 5000:
+                        with open(archivo_imagen, "wb") as f: f.write(r.content)
+                        if adaptar_imagen_a_shorts(archivo_imagen):
+                            imagen_descargada = True
+                            print("   [+] ¡Imagen filtrada y adaptada correctamente!")
+                            break
+                except: continue 
+        except: pass
+            
+        if not imagen_descargada:
+            print("   [+] Plan B: Generando arte con IA...")
+            url_img = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(escena['prompt_emergencia'])}?width=720&height=1280&nologo=true&model=flux"
+            for _ in range(3):
+                try:
+                    r = requests.get(url_img, timeout=15)
+                    if r.status_code == 200:
+                        with open(archivo_imagen, "wb") as f: f.write(r.content)
+                        imagen_descargada = True
+                        break
+                except: await asyncio.sleep(2)
+        
+        if not imagen_descargada: 
+            print("   [!] No se pudo obtener imagen. Saltando esta escena para no estropear el vídeo.")
+            continue
+            
+        # --- SUBTÍTULOS DINÁMICOS PRECISOS (POR CARACTERES) ---
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
         
         palabras = texto.split()
         chunks = [' '.join(palabras[j:j+3]) for j in range(0, len(palabras), 3)]
-        if not chunks: chunks = [texto]
+        if not chunks:
+            chunks = [texto]
             
         caracteres_totales = max(len("".join(palabras)), 1)
         elementos_escena = [ImageClip(archivo_imagen).with_duration(duracion_total)]
@@ -293,7 +309,10 @@ async def main():
             duracion_chunk = duracion_total * (num_caracteres_chunk / caracteres_totales)
             
             ruta_sub = crear_imagen_subtitulo(chunk, f"{i}_{idx_c}")
-            clip_sub = (ImageClip(ruta_sub).with_duration(duracion_chunk).with_start(tiempo_actual).with_position(('center', 800)))
+            clip_sub = (ImageClip(ruta_sub)
+                        .with_duration(duracion_chunk)
+                        .with_start(tiempo_actual)
+                        .with_position(('center', 800)))
             elementos_escena.append(clip_sub)
             tiempo_actual += duracion_chunk
             
@@ -301,32 +320,55 @@ async def main():
         clips_de_video.append(clip_escena)
 
     if len(clips_de_video) > 0:
+        print("\n¡Ensamblando el vídeo final...")
         video_final = concatenate_videoclips(clips_de_video, method="compose")
         
+        print("Buscando música épica de fondo...")
         url_musica = obtener_musica_friki()
+        ruta_musica = "cache/musica_fondo.mp3"
+        clip_musica = None
+        
         if url_musica:
             try:
                 r_musica = requests.get(url_musica, timeout=10)
                 if r_musica.status_code == 200:
-                    ruta_musica = "cache/musica_fondo.mp3"
                     with open(ruta_musica, "wb") as f: f.write(r_musica.content)
                     clip_musica = AudioFileClip(ruta_musica)
-                    bloques = [clip_musica] * int((video_final.duration / clip_musica.duration) + 1)
-                    from moviepy import concatenate_audioclips
-                    clip_musica = concatenate_audioclips(bloques).with_duration(video_final.duration).with_volume_scaled(0.04)
+                    duracion_video = video_final.duration
+                    bloques = []
+                    duracion_acumulada = 0
+                    while duracion_acumulada < duracion_video:
+                        bloques.append(clip_musica)
+                        duracion_acumulada += clip_musica.duration
+                    if len(bloques) > 1:
+                        from moviepy import concatenate_audioclips
+                        clip_musica = concatenate_audioclips(bloques)
+                    # Volumen reducido (0.04) para que se escuche bien la voz
+                    clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
 
         id_unico = random.randint(100, 999)
         ruta_video_final = os.path.abspath(f"video/Secretos_{titulo_limpio}_{id_unico}.mp4")
+        
+        print(f"Renderizando {ruta_video_final} ...")
         video_final.write_videofile(ruta_video_final, fps=24)
+        
+        if clip_musica:
+            clip_musica.close()
         video_final.close()
 
-        print("\n🚀 Iniciando subida a YouTube Shorts...")
-        subir_a_youtube(ruta_video_final, f"Secretos de {personaje} que NO sabías 🤯 #Shorts", descripcion_yt)
+        # --- 5. SUBIDA AUTOMÁTICA A YOUTUBE SHORTS ---
+        print("\n🚀 Iniciando subida automática a YouTube Shorts...")
+        titulo_corto_youtube = f"Secretos de {personaje} que NO sabías 🤯 #Shorts"
+        subir_a_youtube(ruta_video_final, titulo_corto_youtube, descripcion_yt)
 
         with open(ruta_historial, "a", encoding="utf-8") as f:
-            f.write(f"- Personaje: {personaje}\n")
+            f.write(f"- Personaje: {personaje} | Curiosidades contadas: {datos['resumen_curiosidades']}\n")
+            
+        print("\n📝 Historial actualizado localmente.")
+    else:
+        print("\n❌ No se pudo generar el vídeo porque no se consiguieron imágenes válidas.")
 
 if __name__ == "__main__":
     asyncio.run(main())

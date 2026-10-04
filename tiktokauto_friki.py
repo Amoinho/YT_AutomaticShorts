@@ -32,7 +32,7 @@ os.makedirs("historial", exist_ok=True)
 os.makedirs("cache", exist_ok=True)
 os.makedirs("video", exist_ok=True)
 
-# --- MOTOR DE MÚSICA DE APPLE ---
+# --- MOTOR DE MÚSICA ---
 def obtener_musica_friki():
     busqueda = "epic superhero soundtrack"
     url_api = f"https://itunes.apple.com/search?term={urllib.parse.quote(busqueda)}&media=music&entity=song&limit=30"
@@ -90,7 +90,6 @@ def crear_imagen_subtitulo(texto, indice):
     img.save(ruta_sub)
     return ruta_sub
 
-
 def extraer_json(texto):
     try:
         texto_limpio = texto.replace("```json", "").replace("```", "").strip()
@@ -101,7 +100,6 @@ def extraer_json(texto):
             try: return json.loads(match.group(0))
             except: pass
     return None
-
 
 async def main():
     print("1. Revisando el historial friki...")
@@ -117,7 +115,6 @@ async def main():
     
     prompt = f"""
     Eres un experto en cómics, Marvel, DC y cultura friki. Crea el guion para un vídeo de TikTok.
-    
     HISTORIAL DE VÍDEOS YA HECHOS (NO repitas estas curiosidades):
     {temas_usados}
     
@@ -138,7 +135,7 @@ async def main():
       "escenas": [
         {{
           "texto": "Frase que dirá la voz en off en español.",
-          "busqueda_internet": "3-4 palabras clave EN INGLÉS incluyendo el nombre del personaje (ej: Spiderman comic art)",
+          "busqueda_internet": "3-4 palabras clave EN INGLÉS incluyendo el personaje (ej: Spiderman comic art)",
           "prompt_emergencia": "English description ONLY including character name. Comic book art style, highly detailed."
         }}
       ]
@@ -175,7 +172,6 @@ async def main():
 
     clips_de_video = [] 
     
-    # --- 2. PROCESAR CADA ESCENA ---
     for i, escena in enumerate(datos["escenas"]):
         print(f"\n--- Preparando escena {i+1}/7 ---")
         texto = escena["texto"]
@@ -233,7 +229,6 @@ async def main():
         clip_escena = CompositeVideoClip([clip_imagen, clip_sub]).with_audio(clip_audio)
         clips_de_video.append(clip_escena)
 
-    # --- 3. EXPORTAR VÍDEO FINAL ---
     if len(clips_de_video) > 0:
         print("\n¡Ensamblando el vídeo final...")
         video_final = concatenate_videoclips(clips_de_video, method="compose")
@@ -272,7 +267,7 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # --- 4. SUBIDA AUTOMÁTICA A TIKTOK CON SELENIUM PURO ---
+        # --- 4. SUBIDA AUTOMÁTICA MEJORADA CON SELENIUM (ANTI-BLOQUEOS) ---
         print("\n🚀 Iniciando subida automática a TikTok con navegador...")
         try:
             from selenium import webdriver
@@ -285,13 +280,21 @@ async def main():
             options = Options()
             options.add_argument("--no-sandbox")
             options.add_argument("--disable-dev-shm-usage")
-            options.add_argument("--headless=new")  # En servidor va en headless para que no abra ventana gráfica
+            options.add_argument("--disable-gpu")
+            options.add_argument("--window-size=1920,1080")
+            options.add_argument("--headless=new")
+            # Ocultar que es un navegador automatizado para evitar bloqueos
+            options.add_argument("--disable-blink-features=AutomationControlled")
+            options.add_experimental_option("excludeSwitches", ["enable-automation"])
+            options.add_experimental_option("useAutomationExtension", False)
 
             driver = webdriver.Chrome(options=options)
             
+            # Cargar dominio base
             driver.get("https://www.tiktok.com")
-            time.sleep(3)
+            time.sleep(4)
 
+            # Inyectar cookies
             cookie_file = "cookies_2.txt" if os.path.exists("cookies_2.txt") else "cookies.txt"
             if os.path.exists(cookie_file):
                 with open(cookie_file, "r", encoding="utf-8") as f:
@@ -313,30 +316,55 @@ async def main():
                                 pass
                 print("   [+] Cookies inyectadas correctamente en el navegador.")
 
+            # Ir al creador de contenido y recargar sesión
             driver.get("https://www.tiktok.com/creator-center/upload?lang=es")
-            time.sleep(6)
+            time.sleep(8)
 
-            file_input = WebDriverWait(driver, 20).until(
+            # Subir archivo de vídeo mediante el input
+            file_input = WebDriverWait(driver, 25).until(
                 EC.presence_of_element_located((By.XPATH, '//input[@type="file"]'))
             )
             file_input.send_keys(ruta_video_final)
-            print("   [+] Vídeo cargado en el panel. Esperando a que procese...")
-            time.sleep(10)
+            print("   [+] Vídeo cargado. Esperando a que procese completamente en la plataforma...")
+            time.sleep(20) # Damos tiempo suficiente a que cargue el vídeo en la nube
 
+            # Escribir la descripción de TikTok si el campo de texto está disponible
             try:
-                publicar_btn = WebDriverWait(driver, 15).until(
-                    EC.element_to_be_clickable((By.XPATH, '//button[contains(text(), "Publicar") or contains(text(), "Post")]'))
+                caja_texto = WebDriverWait(driver, 10).until(
+                    EC.presence_of_element_located((By.XPATH, '//div[@contenteditable="true" or @role="combobox"]'))
                 )
-                publicar_btn.click()
-                print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
-                time.sleep(5)
+                caja_texto.click()
+                caja_texto.clear()
+                caja_texto.send_keys(descripcion_tiktok)
+                print("   [+] Descripción y hashtags añadidos.")
+                time.sleep(3)
+            except:
+                print("   [!] No se pudo rellenar la descripción automáticamente, continuando con la publicación...")
+
+            # Buscar y hacer clic en el botón de publicar de forma segura
+            try:
+                # Buscamos botones cuyo texto o estructura coincida con publicar
+                botones = driver.find_elements(By.TAG_NAME, "button")
+                publicado = False
+                for btn in botones:
+                    if "publicar" in btn.text.lower() or "post" in btn.text.lower():
+                        driver.execute_script("arguments[0].click();", btn)
+                        publicado = True
+                        break
+                
+                if publicado:
+                    print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
+                else:
+                    print("   [!] El vídeo se ha subido al panel, revisa si falta un clic manual de confirmación.")
+                
+                time.sleep(10)
             except Exception as e:
-                print(f"   [!] Aviso al hacer clic en publicar: {e}")
+                print(f"   [!] Aviso al pulsar el botón final: {e}")
 
             driver.quit()
 
         except Exception as e:
-            print(f"   [!] Error en la subida automática con Selenium: {e}")
+            print(f"   [!] Error crítico en la subida automática con Selenium: {e}")
 
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje} | Curiosidades contadas: {datos['resumen_curiosidades']}\n")
@@ -346,4 +374,4 @@ async def main():
         print("\n❌ No se pudo generar el vídeo.")
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.main(main()) if hasattr(asyncio, 'main') else asyncio.run(main())

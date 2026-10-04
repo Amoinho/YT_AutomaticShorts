@@ -1,0 +1,46 @@
+name: Bot TikTok Automatico
+
+on:
+  schedule:
+    # Se ejecuta automáticamente cada 4 horas
+    - cron: '0 */4 * * *'
+  
+  # Te permite activarlo manualmente desde la app de GitHub en el móvil cuando quieras
+  workflow_dispatch:
+
+jobs:
+  run-tiktok-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Copiar repositorio
+      uses: actions/checkout@v4
+
+    - name: Configurar Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Instalar herramientas del sistema (FFmpeg para los vídeos)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg
+
+    - name: Instalar librerías de Python necesarias
+      run: |
+        pip install --upgrade pip
+        pip install groq edge-tts duckduckgo-search moviepy Pillow True-Tiktok-Uploader requests
+
+    - name: Ejecutar el Bot de TikTok
+      run: |
+        python tiktokauto_friki.py
+
+    - name: Guardar el historial actualizado en GitHub
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        git config --global user.name "Bot Automation"
+        git config --global user.email "bot@actions.com"
+        git add historial/historial_friki.txt
+        git commit -m "Actualizar historial friki automatico [skip ci]" || echo "No hay cambios en el historial"
+        git push

@@ -2,7 +2,10 @@ name: Bot TikTok Automatico
 
 on:
   schedule:
+    # Se ejecuta automáticamente cada 4 horas
     - cron: '0 */4 * * *'
+  
+  # Permite activarlo manualmente desde la app de GitHub en el móvil
   workflow_dispatch:
 
 jobs:
@@ -23,10 +26,10 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y ffmpeg chromium-browser chromium-chromedriver
 
-    - name: Instalar librerías de Python
+    - name: Instalar librerías de Python y Selenium
       run: |
         python -m pip install --upgrade pip
-        pip install groq edge-tts duckduckgo-search moviepy Pillow requests True-Tiktok-Uploader
+        pip install groq edge-tts duckduckgo-search moviepy Pillow requests selenium webdriver-manager
 
     - name: Ejecutar el Bot de TikTok
       run: |

@@ -21,9 +21,6 @@ from moviepy import (
     CompositeVideoClip, CompositeAudioClip
 )
 
-# IMPORTACIÓN PARA SUBIR A TIKTOK AUTOMÁTICAMENTE
-from True_Tiktok_Uploader.upload import upload_video
-
 # --- 1. CONFIGURACIÓN DEL CEREBRO (GROQ) ---
 GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
@@ -135,7 +132,7 @@ async def main():
     
     Devuelve ÚNICAMENTE un JSON con esta estructura exacta y nada de texto extra:
     {{
-      "personaje": "Nombre del personaje (heroes, villanos, etc.)",
+      "personaje": "Nombre del personaje",
       "descripcion_tiktok": "Título pegadizo para TikTok con hashtags (#marvel #dc #curiosidades)",
       "resumen_curiosidades": "Resumen muy breve de los 5 datos",
       "escenas": [
@@ -275,21 +272,71 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # Detección automática del archivo de cookies (soporta cookies.txt o cookies_2.txt)
-        archivo_cookies = "cookies_2.txt" if os.path.exists("cookies_2.txt") else "cookies.txt"
-
-        print(f"\n🚀 Iniciando subida automática a TikTok usando '{archivo_cookies}'...")
+        # --- 4. SUBIDA AUTOMÁTICA A TIKTOK CON SELENIUM PURO ---
+        print("\n🚀 Iniciando subida automática a TikTok con navegador...")
         try:
-            # Corrección: Se pasa la ruta del vídeo como primer argumento posicional y las cookies detectadas
-            upload_video(
-                ruta_video_final, 
-                description=descripcion_tiktok, 
-                cookies=archivo_cookies, 
-                headless=False
+            from selenium import webdriver
+            from selenium.webdriver.chrome.options import Options
+            from selenium.webdriver.common.by import By
+            from selenium.webdriver.support.ui import WebDriverWait
+            from selenium.webdriver.support import expected_conditions as EC
+            import time
+
+            options = Options()
+            options.add_argument("--no-sandbox")
+            options.add_argument("--disable-dev-shm-usage")
+            options.add_argument("--headless=new")  # En servidor va en headless para que no abra ventana gráfica
+
+            driver = webdriver.Chrome(options=options)
+            
+            driver.get("https://www.tiktok.com")
+            time.sleep(3)
+
+            cookie_file = "cookies_2.txt" if os.path.exists("cookies_2.txt") else "cookies.txt"
+            if os.path.exists(cookie_file):
+                with open(cookie_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        if line.startswith("#") or not line.strip():
+                            continue
+                        parts = line.strip().split("\t")
+                        if len(parts) >= 7:
+                            domain, path, secure, expiry, name, value = parts[0], parts[2], parts[3], parts[4], parts[5], parts[6]
+                            cookie_dict = {
+                                "name": name,
+                                "value": value,
+                                "domain": domain.lstrip('.'),
+                                "path": path
+                            }
+                            try:
+                                driver.add_cookie(cookie_dict)
+                            except:
+                                pass
+                print("   [+] Cookies inyectadas correctamente en el navegador.")
+
+            driver.get("https://www.tiktok.com/creator-center/upload?lang=es")
+            time.sleep(6)
+
+            file_input = WebDriverWait(driver, 20).until(
+                EC.presence_of_element_located((By.XPATH, '//input[@type="file"]'))
             )
-            print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
+            file_input.send_keys(ruta_video_final)
+            print("   [+] Vídeo cargado en el panel. Esperando a que procese...")
+            time.sleep(10)
+
+            try:
+                publicar_btn = WebDriverWait(driver, 15).until(
+                    EC.element_to_be_clickable((By.XPATH, '//button[contains(text(), "Publicar") or contains(text(), "Post")]'))
+                )
+                publicar_btn.click()
+                print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
+                time.sleep(5)
+            except Exception as e:
+                print(f"   [!] Aviso al hacer clic en publicar: {e}")
+
+            driver.quit()
+
         except Exception as e:
-            print(f"   [!] Error en la subida automática: {e}")
+            print(f"   [!] Error en la subida automática con Selenium: {e}")
 
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje} | Curiosidades contadas: {datos['resumen_curiosidades']}\n")

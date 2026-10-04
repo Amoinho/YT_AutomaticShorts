@@ -283,7 +283,7 @@ async def main():
         
         if not imagen_descargada: continue
             
-        # --- SUBTÍTULOS DINÁMICOS (CADA ~3 PALABRAS) ---
+        # --- SUBTÍTULOS DINÁMICOS MÁS PRECISOS (POR CARACTERES) ---
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
         
@@ -292,13 +292,15 @@ async def main():
         if not chunks:
             chunks = [texto]
             
-        palabras_totales = max(len(palabras), 1)
+        # Contamos cuántas letras tiene toda la frase entera, ignorando los espacios
+        caracteres_totales = max(len("".join(palabras)), 1)
         elementos_escena = [ImageClip(archivo_imagen).with_duration(duracion_total)]
         
         tiempo_actual = 0
         for idx_c, chunk in enumerate(chunks):
-            num_pal_chunk = len(chunk.split())
-            duracion_chunk = duracion_total * (num_pal_chunk / palabras_totales)
+            # Contamos las letras del bloque actual para darle un tiempo proporcional
+            num_caracteres_chunk = len(chunk.replace(" ", ""))
+            duracion_chunk = duracion_total * (num_caracteres_chunk / caracteres_totales)
             
             ruta_sub = crear_imagen_subtitulo(chunk, f"{i}_{idx_c}")
             clip_sub = (ImageClip(ruta_sub)
@@ -335,7 +337,6 @@ async def main():
                     if len(bloques) > 1:
                         from moviepy import concatenate_audioclips
                         clip_musica = concatenate_audioclips(bloques)
-                    # Volumen reducido a la mitad (0.04) para que no tape la voz
                     clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
@@ -375,5 +376,6 @@ async def main():
         print("\n📝 Historial actualizado.")
     else:
         print("\n❌ No se pudo generar el vídeo.")
+
 if __name__ == "__main__":
     asyncio.run(main())

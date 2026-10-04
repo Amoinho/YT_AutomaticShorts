@@ -32,7 +32,7 @@ from moviepy import (
 # ============================================================
 
 # PON AQUÍ TU API KEY ACTUAL DE GROQ
-GROQ_API_KEY = "PEGA_AQUI_TU_API_KEY_ACTUAL"
+GROQ_API_KEY = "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"
 
 client = Groq(api_key=GROQ_API_KEY)
 

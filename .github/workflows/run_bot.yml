@@ -2,7 +2,7 @@ name: Generar y publicar Short
 
 on:
   schedule:
-    # Cada 4 horas:
+    # Ejecutar cada 4 horas:
     # 00:17
     # 04:17
     # 08:17
@@ -12,18 +12,17 @@ on:
     - cron: "17 */4 * * *"
       timezone: "Europe/Madrid"
 
-  # Permite ejecutarlo manualmente desde Actions
+  # Permite lanzar el bot manualmente desde GitHub Actions
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: youtube-bot-poli
+  group: youtube-bot-friki
   cancel-in-progress: false
 
 jobs:
-
   generar-video:
 
     runs-on: ubuntu-latest
@@ -61,7 +60,7 @@ jobs:
 
 
       # ==========================================================
-      # 4. INSTALAR LIBRERÍAS
+      # 4. INSTALAR LIBRERÍAS DE PYTHON
       # ==========================================================
 
       - name: Instalar dependencias
@@ -76,34 +75,24 @@ jobs:
             moviepy \
             ddgs \
             google-api-python-client \
+            google-auth \
             google-auth-oauthlib \
             google-auth-httplib2
 
 
       # ==========================================================
-      # 5. CREAR CARPETAS
-      # ==========================================================
-
-      - name: Preparar carpetas
-        run: |
-          mkdir -p historial
-          mkdir -p cache
-          mkdir -p video
-
-
-      # ==========================================================
-      # 6. COMPROBAR ARCHIVOS IMPORTANTES
+      # 5. COMPROBAR ARCHIVOS
       # ==========================================================
 
       - name: Comprobar archivos
         run: |
 
-          echo "======================================"
+          echo "========================================"
           echo "COMPROBANDO ARCHIVOS"
-          echo "======================================"
+          echo "========================================"
 
-          if [ ! -f "tiktokauto_poli.py" ]; then
-            echo "❌ No existe tiktokauto_poli.py"
+          if [ ! -f "tiktokauto_friki.py" ]; then
+            echo "❌ No existe tiktokauto_friki.py"
             exit 1
           fi
 
@@ -117,31 +106,48 @@ jobs:
             exit 1
           fi
 
-          echo "✅ tiktokauto_poli.py encontrado"
+          if [ ! -f "historial/historial_friki.txt" ]; then
+            echo "⚠️ No existe historial/historial_friki.txt"
+            echo "   Se creará automáticamente."
+          fi
+
+          echo ""
+          echo "✅ tiktokauto_friki.py encontrado"
           echo "✅ client_secrets.json encontrado"
           echo "✅ token_youtube.pickle encontrado"
+
+
+      # ==========================================================
+      # 6. CREAR CARPETAS NECESARIAS
+      # ==========================================================
+
+      - name: Preparar carpetas
+        run: |
+          mkdir -p historial
+          mkdir -p cache
+          mkdir -p video
 
 
       # ==========================================================
       # 7. EJECUTAR EL BOT
       # ==========================================================
 
-      - name: Generar y publicar vídeo
+      - name: Generar y publicar Short
         run: |
 
-          echo "======================================"
-          echo "🚀 INICIANDO BOT DE YOUTUBE"
-          echo "======================================"
+          echo "========================================"
+          echo "🚀 INICIANDO BOT FRIKI"
+          echo "========================================"
 
-          python tiktokauto_poli.py
+          python tiktokauto_friki.py
 
-          echo "======================================"
+          echo "========================================"
           echo "✅ BOT TERMINADO"
-          echo "======================================"
+          echo "========================================"
 
 
       # ==========================================================
-      # 8. GUARDAR EL HISTORIAL EN GITHUB
+      # 8. GUARDAR EL HISTORIAL ACTUALIZADO
       # ==========================================================
 
       - name: Guardar historial
@@ -150,18 +156,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add historial/
+          git add historial/historial_friki.txt
 
           if git diff --cached --quiet; then
 
-            echo "ℹ️ No hay cambios en el historial."
+            echo "ℹ️ El historial no ha cambiado."
 
           else
 
-            git commit -m "Actualizar historial del bot"
+            git commit -m "Actualizar historial del bot friki"
 
             git push
 
-            echo "✅ Historial actualizado en GitHub."
+            echo "✅ Historial actualizado correctamente."
 
           fi

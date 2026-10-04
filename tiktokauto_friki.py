@@ -1,4 +1,5 @@
 import os
+import shutil
 import json
 import asyncio
 import urllib.parse
@@ -33,10 +34,18 @@ GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
 MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
-# --- CREAR CARPETAS SI NO EXISTEN ---
-os.makedirs("historial", exist_ok=True)
-os.makedirs("cache", exist_ok=True)
-os.makedirs("video", exist_ok=True)
+# --- CREAR CARPETAS Y VACIAR CACHÉ ANTIGUA ---
+for carpeta in ["historial", "cache", "video"]:
+    os.makedirs(carpeta, exist_ok=True)
+
+def limpiar_directorio(ruta):
+    for archivo in os.listdir(ruta):
+        ruta_archivo = os.path.join(ruta, archivo)
+        if os.path.isfile(ruta_archivo):
+            os.remove(ruta_archivo)
+
+limpiar_directorio("cache")
+limpiar_directorio("video")
 
 def obtener_musica_friki():
     busqueda = "epic superhero soundtrack"
@@ -258,6 +267,12 @@ async def main():
                 if r.status_code == 200:
                     with open(archivo_imagen, "wb") as f: f.write(r.content)
             except: pass
+
+        # SEGURIDAD EXTREMA: Si no se descargó ninguna imagen, creamos un fondo neutro
+        if not os.path.exists(archivo_imagen):
+            print("   [!] Fallaron todas las descargas. Generando fondo de emergencia.")
+            img_emergencia = Image.new('RGB', (720, 1280), color=(30, 30, 30))
+            img_emergencia.save(archivo_imagen)
             
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
@@ -317,7 +332,6 @@ async def main():
         print("\n🚀 Iniciando subida a YouTube Shorts...")
         subir_a_youtube(ruta_video_final, f"Secretos de {personaje} que NO sabías 🤯 #Shorts", descripcion_tiktok)
 
-        # Se guarda el historial localmente para uso futuro (sin git push)
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje}\n")
 

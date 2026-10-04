@@ -26,19 +26,23 @@ GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
 MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
-# --- CREAR CARPETAS Y VACIAR CACHÉ (Evita reciclar fotos viejas) ---
-for carpeta in ["historial", "cache", "video"]:
-    os.makedirs(carpeta, exist_ok=True)
+# --- CREAR CARPETAS Y VACIAR CACHÉ ANTIGUA (Para evitar imágenes cruzadas) ---
+os.makedirs("historial", exist_ok=True)
+os.makedirs("cache", exist_ok=True)
+os.makedirs("video", exist_ok=True)
 
-def limpiar_cache():
-    for archivo in os.listdir("cache"):
-        ruta = os.path.join("cache", archivo)
-        if os.path.isfile(ruta):
-            try: os.remove(ruta)
-            except: pass
+def limpiar_directorio(ruta):
+    for archivo in os.listdir(ruta):
+        ruta_archivo = os.path.join(ruta, archivo)
+        if os.path.isfile(ruta_archivo):
+            try:
+                os.remove(ruta_archivo)
+            except:
+                pass
 
-# Limpiamos la caché inmediatamente al ejecutar
-limpiar_cache()
+# Vaciamos la caché al arrancar para no reciclar imágenes viejas nunca más
+limpiar_directorio("cache")
+limpiar_directorio("video")
 
 # --- MOTOR DE MÚSICA DE APPLE ---
 def obtener_musica_friki():
@@ -54,7 +58,7 @@ def obtener_musica_friki():
         pass
     return None
 
-# --- FUNCIÓN DE SUBIDA A YOUTUBE (NATIVA) ---
+# --- FUNCIÓN DE SUBIDA A YOUTUBE (NATIVA Y SIN SELENIUM) ---
 def subir_a_youtube(ruta_video, titulo, descripcion):
     try:
         import googleapiclient.discovery
@@ -111,7 +115,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
         print(f"   [!] Error de la API de YouTube: {e}")
 
 # --- FUNCIONES DE IMAGEN ---
-def adaptar_imagen_a_shorts(ruta_imagen):
+def adaptar_imagen(ruta_imagen):
     try:
         img = Image.open(ruta_imagen)
         if img.mode != 'RGB': img = img.convert('RGB')
@@ -194,12 +198,12 @@ async def main():
     4. Un dato profundo o perturbador (sin numerar).
     5. Otro dato desconocido (sin numerar).
     6. Último dato increíble (sin numerar).
-    7. Despedida: "¡Comenta quién quieres que sea el siguiente y suscríbete para más!"
+    7. Despedida: "¡Comenta quién quieres que sea el siguiente y sígueme para más!"
     
     Devuelve ÚNICAMENTE un JSON con esta estructura exacta y nada de texto extra:
     {{
       "personaje": "Nombre del personaje",
-      "descripcion_yt": "Título pegadizo para YouTube con hashtags (#marvel #dc)",
+      "descripcion_yt": "Título pegadizo para Shorts con hashtags (#marvel #dc)",
       "resumen_curiosidades": "Resumen muy breve de los 5 datos oscuros",
       "escenas": [
         {{
@@ -230,7 +234,7 @@ async def main():
         return
         
     personaje = datos.get("personaje", "Superheroe")
-    descripcion_yt = datos.get("descripcion_yt", f"Cosas que no sabías sobre {personaje} #shorts #friki")
+    descripcion_yt = datos.get("descripcion_yt", f"Cosas que no sabías sobre {personaje} #parati #foryou #friki")
     titulo_limpio = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
         
     print(f"\n¡Guion listo! Personaje: {personaje}")
@@ -268,7 +272,7 @@ async def main():
                     r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
                     if r.status_code == 200 and len(r.content) > 5000:
                         with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        if adaptar_imagen_a_shorts(archivo_imagen):
+                        if adaptar_imagen(archivo_imagen):
                             imagen_descargada = True
                             print("   [+] ¡Imagen filtrada y adaptada correctamente!")
                             break
@@ -283,15 +287,18 @@ async def main():
                     r = requests.get(url_img, timeout=15)
                     if r.status_code == 200:
                         with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        imagen_descargada = True
+                        if adaptar_imagen(archivo_imagen):
+                            imagen_descargada = True
                         break
                 except: await asyncio.sleep(2)
         
-        if not imagen_descargada: 
-            print("   [!] No se pudo obtener imagen. Saltando esta escena para no estropear el vídeo.")
-            continue
+        # Fallback de seguridad extrema
+        if not imagen_descargada and not os.path.exists(archivo_imagen):
+            print("   [!] Fallaron descargas. Usando fondo negro de seguridad.")
+            img_emergencia = Image.new('RGB', (720, 1280), color=(0, 0, 0))
+            img_emergencia.save(archivo_imagen)
             
-        # --- SUBTÍTULOS DINÁMICOS PRECISOS (POR CARACTERES) ---
+        # --- SUBTÍTULOS EXACTOS DE TIKTOKAUTO_POLI ---
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
         
@@ -300,13 +307,13 @@ async def main():
         if not chunks:
             chunks = [texto]
             
-        caracteres_totales = max(len("".join(palabras)), 1)
+        palabras_totales = max(len(palabras), 1)
         elementos_escena = [ImageClip(archivo_imagen).with_duration(duracion_total)]
         
         tiempo_actual = 0
         for idx_c, chunk in enumerate(chunks):
-            num_caracteres_chunk = len(chunk.replace(" ", ""))
-            duracion_chunk = duracion_total * (num_caracteres_chunk / caracteres_totales)
+            num_pal_chunk = len(chunk.split())
+            duracion_chunk = duracion_total * (num_pal_chunk / palabras_totales)
             
             ruta_sub = crear_imagen_subtitulo(chunk, f"{i}_{idx_c}")
             clip_sub = (ImageClip(ruta_sub)
@@ -343,7 +350,7 @@ async def main():
                     if len(bloques) > 1:
                         from moviepy import concatenate_audioclips
                         clip_musica = concatenate_audioclips(bloques)
-                    # Volumen reducido (0.04) para que se escuche bien la voz
+                    # Mantenemos el volumen bajito (0.04) como querías
                     clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
@@ -358,7 +365,7 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # --- 5. SUBIDA AUTOMÁTICA A YOUTUBE SHORTS ---
+        # --- SUBIDA AUTOMÁTICA EXCLUSIVA A YOUTUBE SHORTS ---
         print("\n🚀 Iniciando subida automática a YouTube Shorts...")
         titulo_corto_youtube = f"Secretos de {personaje} que NO sabías 🤯 #Shorts"
         subir_a_youtube(ruta_video_final, titulo_corto_youtube, descripcion_yt)
@@ -366,9 +373,9 @@ async def main():
         with open(ruta_historial, "a", encoding="utf-8") as f:
             f.write(f"- Personaje: {personaje} | Curiosidades contadas: {datos['resumen_curiosidades']}\n")
             
-        print("\n📝 Historial actualizado localmente.")
+        print("\n📝 Historial local actualizado.")
     else:
-        print("\n❌ No se pudo generar el vídeo porque no se consiguieron imágenes válidas.")
+        print("\n❌ No se pudo generar el vídeo.")
 
 if __name__ == "__main__":
     asyncio.run(main())

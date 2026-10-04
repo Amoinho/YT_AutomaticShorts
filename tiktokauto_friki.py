@@ -26,19 +26,20 @@ GROQ_API_KEY = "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"
 client = Groq(api_key=GROQ_API_KEY)
 MODELO_ELEGIDO = "openai/gpt-oss-120b"
 
-# --- CREAR CARPETAS Y VACIAR CACHÉ ANTIGUA (Para evitar imágenes cruzadas) ---
+# --- CREAR CARPETAS Y VACIAR CACHÉ ANTIGUA ---
 os.makedirs("historial", exist_ok=True)
 os.makedirs("cache", exist_ok=True)
 os.makedirs("video", exist_ok=True)
 
 def limpiar_directorio(ruta):
-    for archivo in os.listdir(ruta):
-        ruta_archivo = os.path.join(ruta, archivo)
-        if os.path.isfile(ruta_archivo):
-            try:
-                os.remove(ruta_archivo)
-            except:
-                pass
+    if os.path.exists(ruta):
+        for archivo in os.listdir(ruta):
+            ruta_archivo = os.path.join(ruta, archivo)
+            if os.path.isfile(ruta_archivo):
+                try:
+                    os.remove(ruta_archivo)
+                except:
+                    pass
 
 # Vaciamos la caché al arrancar para no reciclar imágenes viejas nunca más
 limpiar_directorio("cache")
@@ -115,7 +116,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
         print(f"   [!] Error de la API de YouTube: {e}")
 
 # --- FUNCIONES DE IMAGEN ---
-def adaptar_imagen(ruta_imagen):
+def adaptar_imagen_a_tiktok(ruta_imagen):
     try:
         img = Image.open(ruta_imagen)
         if img.mode != 'RGB': img = img.convert('RGB')
@@ -272,7 +273,7 @@ async def main():
                     r = requests.get(url_foto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5)
                     if r.status_code == 200 and len(r.content) > 5000:
                         with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        if adaptar_imagen(archivo_imagen):
+                        if adaptar_imagen_a_tiktok(archivo_imagen):
                             imagen_descargada = True
                             print("   [+] ¡Imagen filtrada y adaptada correctamente!")
                             break
@@ -287,18 +288,13 @@ async def main():
                     r = requests.get(url_img, timeout=15)
                     if r.status_code == 200:
                         with open(archivo_imagen, "wb") as f: f.write(r.content)
-                        if adaptar_imagen(archivo_imagen):
-                            imagen_descargada = True
+                        imagen_descargada = True
                         break
                 except: await asyncio.sleep(2)
         
-        # Fallback de seguridad extrema
-        if not imagen_descargada and not os.path.exists(archivo_imagen):
-            print("   [!] Fallaron descargas. Usando fondo negro de seguridad.")
-            img_emergencia = Image.new('RGB', (720, 1280), color=(0, 0, 0))
-            img_emergencia.save(archivo_imagen)
+        if not imagen_descargada: continue
             
-        # --- SUBTÍTULOS EXACTOS DE TIKTOKAUTO_POLI ---
+        # --- SUBTÍTULOS DINÁMICOS (CADA ~3 PALABRAS) ---
         clip_audio = AudioFileClip(archivo_audio)
         duracion_total = clip_audio.duration
         
@@ -350,7 +346,7 @@ async def main():
                     if len(bloques) > 1:
                         from moviepy import concatenate_audioclips
                         clip_musica = concatenate_audioclips(bloques)
-                    # Mantenemos el volumen bajito (0.04) como querías
+                    # Volumen reducido a la mitad (0.04) para que no tape la voz
                     clip_musica = clip_musica.with_duration(duracion_video).with_volume_scaled(0.04)
                     video_final = video_final.with_audio(CompositeAudioClip([video_final.audio, clip_musica]))
             except: pass
@@ -365,7 +361,7 @@ async def main():
             clip_musica.close()
         video_final.close()
 
-        # --- SUBIDA AUTOMÁTICA EXCLUSIVA A YOUTUBE SHORTS ---
+        # --- 4. SUBIDA AUTOMÁTICA EXCLUSIVA A YOUTUBE SHORTS ---
         print("\n🚀 Iniciando subida automática a YouTube Shorts...")
         titulo_corto_youtube = f"Secretos de {personaje} que NO sabías 🤯 #Shorts"
         subir_a_youtube(ruta_video_final, titulo_corto_youtube, descripcion_yt)

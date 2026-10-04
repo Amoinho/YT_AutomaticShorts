@@ -359,7 +359,7 @@ async def main():
                 ruta_video_final, 
                 description=descripcion_tiktok, 
                 cookies=archivo_cookies, 
-                headless=False
+                headless=True
             )
             print("🎉 ¡VÍDEO PUBLICADO EN TIKTOK CON ÉXITO!")
         except Exception as e:

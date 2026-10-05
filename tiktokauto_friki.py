@@ -54,16 +54,13 @@ CARPETA_HISTORIAL = "historial"
 
 MAX_INTENTOS_GUION = 8
 
-# Número de personajes recientes que NO se pueden repetir.
 PERSONAJES_RECIENTES_BLOQUEADOS = 8
 
-# Máximo de caracteres del historial enviados a Groq.
 MAX_HISTORIAL_CARACTERES = 20000
 
-# Score mínimo para aceptar una imagen.
-MIN_SCORE_IMAGEN = 30
+# Score mínimo.
+MIN_SCORE_IMAGEN = 18
 
-# Máximo de resultados por consulta.
 MAX_RESULTADOS_IMAGEN = 40
 
 
@@ -281,7 +278,7 @@ def leer_historial():
 
 
 # ============================================================
-# EXTRAER PUBLICACIONES DEL HISTORIAL
+# EXTRAER PUBLICACIONES
 # ============================================================
 
 def extraer_publicaciones(
@@ -430,7 +427,7 @@ def extraer_publicaciones(
             continue
 
         # ----------------------------------------------------
-        # Compatibilidad con historial antiguo
+        # COMPATIBILIDAD HISTORIAL ANTIGUO
         # ----------------------------------------------------
 
         if (
@@ -556,7 +553,7 @@ def obtener_hashes_historial(
 
 
 # ============================================================
-# TÍTULOS DEL HISTORIAL
+# TÍTULOS
 # ============================================================
 
 def obtener_titulos_historial(
@@ -591,7 +588,7 @@ def obtener_titulos_historial(
 
 
 # ============================================================
-# DIÁLOGOS DEL HISTORIAL
+# DIÁLOGOS
 # ============================================================
 
 def obtener_dialogos_historial(
@@ -1006,18 +1003,87 @@ IMÁGENES
 
 ESTA PARTE ES MUY IMPORTANTE.
 
-Las imágenes deben ser principalmente:
+Cada escena necesita una imagen que muestre
+AL PERSONAJE O ELEMENTO DEL QUE SE ESTÁ HABLANDO.
 
-- PANELES DE CÓMIC
-- PORTADAS DE CÓMIC
-- VIÑETAS
-- COMIC BOOK ART
-- MARVEL COMICS
-- DC COMICS
+La imagen NO tiene que ser obligatoriamente
+un cómic.
 
-NO QUIERO IMÁGENES DE PELÍCULAS.
+Puede ser:
 
-NO QUIERO:
+- arte oficial del personaje
+- ilustración
+- arte promocional
+- imagen de cómic
+- panel de cómic
+- portada de cómic
+- concept art
+- imagen oficial relacionada
+- imagen de una escena concreta
+- artwork relacionado con el elemento explicado
+
+LO MÁS IMPORTANTE ES QUE LA IMAGEN TENGA
+RELACIÓN DIRECTA CON LA NARRACIÓN.
+
+NO uses una imagen genérica del personaje
+si la escena está hablando de algo específico.
+
+Ejemplo:
+
+Si la narración habla de Mjolnir,
+la imagen debe mostrar Thor con Mjolnir,
+Mjolnir o una escena relacionada con Mjolnir.
+
+Si habla de una transformación de Thor,
+la imagen debe mostrar esa transformación.
+
+Si habla de una batalla concreta,
+la imagen debe mostrar esa batalla
+o a los personajes implicados.
+
+Si habla de un traje concreto,
+la imagen debe mostrar ese traje.
+
+Si habla de una versión concreta del personaje,
+la imagen debe mostrar esa versión.
+
+==================================================
+TIPO DE IMÁGENES
+==================================================
+
+PRIORIZA:
+
+1. imágenes oficiales
+2. artwork
+3. ilustraciones
+4. cómics
+5. portadas
+6. paneles
+7. concept art
+
+NO fuerces que todo sea cómic.
+
+Pero tampoco quiero:
+
+- fotos de personas sujetando cómics
+- fotos de cómics sobre una mesa
+- móviles fotografiando cómics
+- tiendas de cómics
+- personas leyendo cómics
+- estanterías de cómics
+- páginas de cómic fotografiadas desde lejos
+
+Si aparece una portada o panel de cómic,
+debe ser una imagen limpia del propio material,
+no una fotografía de alguien sosteniéndolo.
+
+==================================================
+PELÍCULAS
+==================================================
+
+NO busques películas automáticamente.
+
+Evita:
 
 movie still
 
@@ -1027,146 +1093,81 @@ actor
 
 actress
 
-live action
-
-TV
-
-television
-
-series
-
 cosplay
 
 red carpet
 
-poster de película
+screencap
 
-captura de película
+screenshot
 
-actor disfrazado
+live action
 
-fotograma del MCU
+salvo que la narración esté hablando
+explícitamente de una película o adaptación.
 
-fotograma del DCEU
-
-La búsqueda de cada escena debe estar
-directamente relacionada con lo que dice
-esa escena.
-
-NO basta con poner solamente:
-
-"Deadpool comic"
-
-"Batman comic"
-
-"Doctor Strange comic"
-
-Hay que describir el elemento concreto
-que aparece en esa escena.
-
-Ejemplo:
-
-Si la escena habla de Deadpool rompiendo
-la cuarta pared:
-
-"Deadpool breaking the fourth wall comic panel"
-
-Si habla de una máscara concreta:
-
-"Deadpool mask comic close up panel"
-
-Si habla de Wolverine y su esqueleto
-de adamantium:
-
-"Wolverine adamantium skeleton comic panel"
-
-Si habla del Ojo de Agamotto:
-
-"Doctor Strange Eye of Agamotto comic panel"
-
-Si habla de una portada concreta:
-
-"Deadpool comic book cover 1990s"
-
-La búsqueda debe incluir siempre:
-
-1. EL PERSONAJE EXACTO.
-2. EL ELEMENTO CONCRETO DE LA ESCENA.
-3. COMIC / COMIC PANEL / COMIC BOOK / COVER
-   o una expresión equivalente.
-
-IMPORTANTE:
-
-No conviertas simplemente la narración
-en una búsqueda.
-
-Extrae de la narración el elemento que
-realmente debería verse en la imagen.
-
-Cada escena debe tener una imagen visualmente
-relacionada con su texto.
+Si el tema es un personaje de Marvel o DC
+y la curiosidad es sobre los cómics,
+prioriza artwork, ilustraciones y cómics.
 
 ==================================================
-FORMATO DE LAS BÚSQUEDAS
+BÚSQUEDA
 ==================================================
 
-Cada:
+Cada búsqueda debe estar en inglés.
 
-"busqueda_internet"
+Debe incluir:
 
-debe estar escrita en inglés.
+1. el personaje exacto
+2. el elemento concreto de la escena
+3. un término visual apropiado
 
-Debe parecer una búsqueda real de Google/Bing
-para encontrar una imagen de cómic.
+Ejemplos:
 
-Ejemplos correctos:
+"Thor Mjolnir comic artwork"
 
-"Doctor Strange Eye of Agamotto comic panel"
+"Thor Odinforce comic art"
 
-"Deadpool breaking fourth wall comic panel"
+"Thor Jane Foster transformation artwork"
 
-"Batman Zur-En-Arrh comic panel"
+"Deadpool breaking fourth wall comic artwork"
 
-"Spider-Man black suit symbiote comic panel"
+"Batman Zur En Arrh alternate personality artwork"
 
-"Wolverine adamantium skeleton comic art"
+"Spider-Man black suit symbiote artwork"
 
-"Venom first appearance comic cover"
+"Doctor Strange Eye of Agamotto comic artwork"
 
-Ejemplos INCORRECTOS:
+NO hagas búsquedas como:
+
+"Thor"
+
+"Thor Marvel"
+
+"Thor superhero"
 
 "Deadpool"
 
-"Deadpool character"
+"Batman"
 
-"Marvel superhero"
-
-"comic art"
-
-"superhero wallpaper"
-
-"Ryan Reynolds Deadpool"
-
-"Deadpool movie"
+porque son demasiado genéricas.
 
 ==================================================
-PLAN B
+PROMPT DE EMERGENCIA
 ==================================================
 
-prompt_emergencia también debe describir
-exactamente el elemento visual de la escena.
+prompt_emergencia debe describir exactamente
+qué debería aparecer en la imagen.
 
-Debe priorizar:
+Debe incluir:
 
-exact character
-exact comic event
-specific object
-specific power
-specific costume
-specific comic scene
+- personaje
+- elemento concreto
+- acción, objeto, traje, poder o escena
+- comic artwork / superhero artwork /
+  official illustration cuando sea apropiado
 
-NO debe pedir una imagen genérica
-del personaje.
+NO debe generar una imagen genérica.
 
 ==================================================
 FORMATO
@@ -1182,38 +1183,38 @@ Devuelve exactamente este JSON:
   "escenas": [
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }},
     {{
       "texto": "Narración en español",
-      "busqueda_internet": "exact character + exact scene visual + comic panel in English",
-      "prompt_emergencia": "exact character + exact scene visual + comic artwork in English"
+      "busqueda_internet": "exact character + exact visual subject + artwork/comic/etc in English",
+      "prompt_emergencia": "exact character + exact visual subject + detailed artwork prompt in English"
     }}
   ]
 }}
@@ -1313,157 +1314,132 @@ SCHEMA_GUION = {
 ALIAS_PERSONAJES = {
 
     "doctor strange": [
-
         "doctor strange",
         "dr strange",
         "stephen strange"
     ],
 
     "spider man": [
-
         "spider man",
         "spiderman",
         "peter parker"
     ],
 
     "iron man": [
-
         "iron man",
         "ironman",
         "tony stark"
     ],
 
     "captain america": [
-
         "captain america",
         "steve rogers"
     ],
 
     "black panther": [
-
         "black panther",
         "tchalla"
     ],
 
     "winter soldier": [
-
         "winter soldier",
         "bucky barnes"
     ],
 
     "scarlet witch": [
-
         "scarlet witch",
         "wanda maximoff"
     ],
 
     "ant man": [
-
         "ant man",
         "ant-man",
         "scott lang"
     ],
 
     "deadpool": [
-
         "deadpool",
         "wade wilson"
     ],
 
     "wolverine": [
-
         "wolverine",
         "logan"
     ],
 
     "superman": [
-
         "superman",
         "clark kent"
     ],
 
     "batman": [
-
         "batman",
         "bruce wayne"
     ],
 
     "wonder woman": [
-
         "wonder woman",
         "diana prince"
     ],
 
     "green lantern": [
-
         "green lantern",
         "hal jordan"
     ],
 
     "flash": [
-
         "the flash",
         "flash",
         "barry allen"
     ],
 
     "aquaman": [
-
         "aquaman",
         "arthur curry"
     ],
 
     "green arrow": [
-
         "green arrow",
         "oliver queen"
     ],
 
     "thor": [
-
         "thor",
         "thor odinson"
     ],
 
     "hulk": [
-
         "hulk",
         "bruce banner"
     ],
 
     "loki": [
-
         "loki",
         "loki laufeyson"
     ],
 
     "venom": [
-
         "venom",
         "eddie brock"
     ],
 
     "punisher": [
-
         "punisher",
         "frank castle"
     ],
 
     "moon knight": [
-
         "moon knight",
         "marc spector",
         "steven grant"
     ],
 
     "daredevil": [
-
         "daredevil",
         "matt murdock"
     ],
 
     "ms marvel": [
-
         "ms marvel",
         "kamala khan"
     ]
@@ -1599,7 +1575,7 @@ def contiene_identidad_personaje(
 
 
 # ============================================================
-# PALABRAS STOP EN INGLÉS
+# PALABRAS IRRELEVANTES
 # ============================================================
 
 STOPWORDS_INGLES = {
@@ -1639,7 +1615,6 @@ STOPWORDS_INGLES = {
     "vertical",
     "composition",
     "cinematic",
-    "detailed",
     "realistic",
     "specific",
     "exactly",
@@ -1649,15 +1624,14 @@ STOPWORDS_INGLES = {
     "depicted",
     "illustration",
     "illustrated",
-    "marvel",
-    "dc",
     "official",
-    "cover"
+    "marvel",
+    "dc"
 }
 
 
 # ============================================================
-# OBTENER TÉRMINOS CLAVE DE ESCENA
+# OBTENER TÉRMINOS IMPORTANTES
 # ============================================================
 
 def obtener_terminos_clave_escena(
@@ -1681,26 +1655,6 @@ def obtener_terminos_clave_escena(
         )
     )
 
-    narracion = normalizar_texto(
-
-        escena.get(
-            "texto",
-            ""
-        )
-    )
-
-    texto = (
-        busqueda
-        +
-        " "
-        +
-        prompt
-        +
-        " "
-        +
-        narracion
-    )
-
     identidades = (
         obtener_identidades_personaje(
             personaje
@@ -1716,6 +1670,14 @@ def obtener_terminos_clave_escena(
             palabras_personaje.add(
                 palabra
             )
+
+    texto = (
+        busqueda
+        +
+        " "
+        +
+        prompt
+    )
 
     resultado = []
 
@@ -1733,95 +1695,13 @@ def obtener_terminos_clave_escena(
 
             continue
 
-        if palabra.isdigit():
-
-            continue
-
         if palabra not in resultado:
 
             resultado.append(
                 palabra
             )
 
-    return resultado
-
-
-# ============================================================
-# FRASES VISUALES DE LA BÚSQUEDA
-# ============================================================
-
-def obtener_frases_clave(
-    personaje,
-    escena
-):
-
-    busqueda = normalizar_texto(
-
-        escena.get(
-            "busqueda_internet",
-            ""
-        )
-    )
-
-    identidades = (
-        obtener_identidades_personaje(
-            personaje
-        )
-    )
-
-    frases = []
-
-    # Eliminamos la identidad del personaje
-    # para que no cuente como detalle visual.
-    resto = busqueda
-
-    for identidad in identidades:
-
-        resto = resto.replace(
-            identidad,
-            " "
-        )
-
-    resto = re.sub(
-        r"\s+",
-        " ",
-        resto
-    ).strip()
-
-    palabras = [
-
-        palabra
-
-        for palabra in resto.split()
-
-        if (
-            len(palabra) >= 4
-            and
-            palabra not in STOPWORDS_INGLES
-        )
-    ]
-
-    # Construimos pares de palabras.
-    for indice in range(
-        len(palabras) - 1
-    ):
-
-        frase = (
-
-            palabras[indice]
-            +
-            " "
-            +
-            palabras[indice + 1]
-        )
-
-        if frase not in frases:
-
-            frases.append(
-                frase
-            )
-
-    return frases
+    return resultado[:12]
 
 
 # ============================================================
@@ -1842,13 +1722,9 @@ def validar_guion(
     campos = [
 
         "personaje",
-
         "titulo_youtube",
-
         "descripcion_youtube",
-
         "resumen_curiosidades",
-
         "escenas"
     ]
 
@@ -1912,9 +1788,7 @@ def validar_guion(
         for campo in [
 
             "texto",
-
             "busqueda_internet",
-
             "prompt_emergencia"
 
         ]:
@@ -1945,10 +1819,10 @@ def validar_guion(
                 return False
 
         # ----------------------------------------------------
-        # VALIDAR BÚSQUEDA
+        # EL PERSONAJE TIENE QUE APARECER
         # ----------------------------------------------------
 
-        busqueda_normalizada = normalizar_texto(
+        busqueda = normalizar_texto(
 
             escena.get(
                 "busqueda_internet",
@@ -1960,7 +1834,7 @@ def validar_guion(
 
         for identidad in identidades:
 
-            if identidad in busqueda_normalizada:
+            if identidad in busqueda:
 
                 tiene_personaje = True
 
@@ -1976,35 +1850,18 @@ def validar_guion(
 
             return False
 
-        palabras_comic = [
+        # ----------------------------------------------------
+        # NO PERMITIR BÚSQUEDAS DE PELÍCULA
+        # salvo que la propia narración lo necesite.
+        # ----------------------------------------------------
 
-            "comic",
-            "comics",
-            "comic panel",
-            "comic book",
-            "comicbook",
-            "cover",
-            "issue",
-            "variant cover",
-            "comic art"
-        ]
+        texto_escena = normalizar_texto(
 
-        tiene_referencia_comic = any(
-
-            palabra in busqueda_normalizada
-
-            for palabra in palabras_comic
-        )
-
-        if not tiene_referencia_comic:
-
-            print(
-                f"   ❌ Escena {numero}: "
-                "la búsqueda no especifica "
-                "que debe ser material de cómic."
+            escena.get(
+                "texto",
+                ""
             )
-
-            return False
+        )
 
         palabras_pelicula = [
 
@@ -2013,33 +1870,45 @@ def validar_guion(
             "actor",
             "actress",
             "live action",
-            "television",
-            "tv",
-            "series",
             "cosplay",
-            "red carpet",
-            "mcu",
-            "dceu",
-            "still"
+            "red carpet"
         ]
 
         for palabra in palabras_pelicula:
 
-            if palabra in busqueda_normalizada:
+            if palabra in busqueda:
 
-                print(
-                    f"   ❌ Escena {numero}: "
-                    f"la búsqueda contiene "
-                    f"contenido cinematográfico: {palabra}"
-                )
+                # Si la narración tampoco habla
+                # de película, no tiene sentido.
+                if not any(
 
-                return False
+                    x in texto_escena
+
+                    for x in [
+
+                        "película",
+                        "pelicula",
+                        "cine",
+                        "actor",
+                        "actriz",
+                        "adaptación",
+                        "adaptacion"
+                    ]
+                ):
+
+                    print(
+                        f"   ❌ Escena {numero}: "
+                        f"búsqueda cinematográfica "
+                        f"innecesaria: {palabra}"
+                    )
+
+                    return False
 
     return True
 
 
 # ============================================================
-# GENERAR GUION CON GROQ
+# GENERAR GUION
 # ============================================================
 
 async def generar_guion(
@@ -2375,7 +2244,7 @@ def hash_imagen(
 
 
 # ============================================================
-# ADAPTAR IMAGEN VERTICAL
+# ADAPTAR IMAGEN
 # ============================================================
 
 def adaptar_imagen_vertical(
@@ -2496,7 +2365,7 @@ def adaptar_imagen_vertical(
 
 
 # ============================================================
-# CONSTRUIR CONSULTAS DE IMAGEN
+# CONSTRUIR CONSULTAS
 # ============================================================
 
 def construir_consultas_imagen(
@@ -2512,13 +2381,13 @@ def construir_consultas_imagen(
         )
     )
 
-    personaje_principal = (
+    principal = (
 
         identidades[0]
 
         if identidades
 
-        else personaje.strip().lower()
+        else personaje
     )
 
     busqueda = escena.get(
@@ -2526,14 +2395,10 @@ def construir_consultas_imagen(
         ""
     ).strip()
 
-    emergencia = escena.get(
+    prompt = escena.get(
         "prompt_emergencia",
         ""
     ).strip()
-
-    # --------------------------------------------------------
-    # TERMINOS ESPECÍFICOS
-    # --------------------------------------------------------
 
     terminos = (
         obtener_terminos_clave_escena(
@@ -2544,129 +2409,115 @@ def construir_consultas_imagen(
         )
     )
 
-    # Limitamos para evitar búsquedas demasiado largas.
-    terminos = terminos[:8]
-
     detalle = " ".join(
-        terminos
+        terminos[:8]
     )
 
-    # --------------------------------------------------------
-    # CONSULTA PRINCIPAL
-    # --------------------------------------------------------
-
-    consultas.append(
-
-        f'"{personaje_principal}" '
-        f'{detalle} '
-        f'"comic panel" '
-        f'Marvel'
-    )
-
-    # --------------------------------------------------------
-    # CONSULTA BASADA DIRECTAMENTE
-    # EN LO QUE GENERÓ GROQ
-    # --------------------------------------------------------
+    # ========================================================
+    # 1. BÚSQUEDA EXACTA GENERADA POR GROQ
+    # ========================================================
 
     if busqueda:
 
         consultas.append(
-
-            f'"{busqueda}" '
-            f'-movie '
-            f'-film '
-            f'-actor '
-            f'-actress '
-            f'-cosplay '
-            f'-tv'
+            f'"{busqueda}"'
         )
 
-    # --------------------------------------------------------
-    # CONSULTA DE PORTADA / ISSUE
-    # --------------------------------------------------------
+    # ========================================================
+    # 2. PERSONAJE + DETALLE + ARTWORK
+    # ========================================================
 
     if detalle:
 
         consultas.append(
 
-            f'"{personaje_principal}" '
+            f'"{principal}" '
             f'{detalle} '
-            f'"comic book cover" '
+            f'artwork'
+        )
+
+        consultas.append(
+
+            f'"{principal}" '
+            f'{detalle} '
+            f'illustration'
+        )
+
+        consultas.append(
+
+            f'"{principal}" '
+            f'{detalle} '
             f'Marvel'
         )
 
-        consultas.append(
-
-            f'"{personaje_principal}" '
-            f'{detalle} '
-            f'"comic issue" '
-            f'Marvel'
-        )
-
-    # --------------------------------------------------------
-    # SITE: MARVEL
-    # --------------------------------------------------------
+    # ========================================================
+    # 3. PERSONAJE + DETALLE + COMIC
+    # ========================================================
 
     if detalle:
 
         consultas.append(
 
-            f'site:marvel.com '
-            f'"{personaje_principal}" '
+            f'"{principal}" '
             f'{detalle} '
-            f'comic'
+            f'comic art'
         )
 
-    # --------------------------------------------------------
-    # SITE: FANDOM
-    # --------------------------------------------------------
+        consultas.append(
+
+            f'"{principal}" '
+            f'{detalle} '
+            f'comic panel'
+        )
+
+    # ========================================================
+    # 4. PERSONAJE + DETALLE + OFFICIAL ART
+    # ========================================================
 
     if detalle:
 
         consultas.append(
 
-            f'site:marvel.fandom.com '
-            f'"{personaje_principal}" '
+            f'"{principal}" '
             f'{detalle} '
-            f'comic'
+            f'official artwork'
         )
 
-    # --------------------------------------------------------
-    # ALIAS
-    # --------------------------------------------------------
+    # ========================================================
+    # 5. PROMPT DE EMERGENCIA
+    # ========================================================
+
+    if prompt:
+
+        consultas.append(
+            f'"{prompt}" artwork'
+        )
+
+    # ========================================================
+    # 6. ALIASES
+    # ========================================================
 
     for identidad in identidades[1:4]:
 
-        consultas.append(
+        if detalle:
 
-            f'"{identidad}" '
-            f'{detalle} '
-            f'"comic panel" '
-            f'Marvel '
-            f'-movie '
-            f'-film '
-            f'-actor'
-        )
+            consultas.append(
 
-    # --------------------------------------------------------
-    # FALLBACK MUY CONTROLADO
-    # --------------------------------------------------------
+                f'"{identidad}" '
+                f'{detalle} '
+                f'artwork'
+            )
 
-    consultas.append(
+            consultas.append(
 
-        f'"{personaje_principal}" '
-        f'"comic panel" '
-        f'Marvel '
-        f'-movie '
-        f'-film '
-        f'-actor '
-        f'-actress '
-        f'-cosplay'
-    )
+                f'"{identidad}" '
+                f'{detalle} '
+                f'comic art'
+            )
 
-    # --------------------------------------------------------
+    # ========================================================
     # ELIMINAR DUPLICADOS
-    # --------------------------------------------------------
+    # ========================================================
 
     resultado = []
 
@@ -2733,7 +2584,7 @@ def puntuacion_imagen(
         )
     )
 
-    texto_resultado = normalizar_texto(
+    texto = normalizar_texto(
 
         titulo
         +
@@ -2750,32 +2601,32 @@ def puntuacion_imagen(
         fuente
     )
 
-    # --------------------------------------------------------
-    # PERSONAJE EXACTO
-    # --------------------------------------------------------
+    # ========================================================
+    # PERSONAJE
+    # ========================================================
 
-    identidad_encontrada = (
+    personaje_detectado = (
         contiene_identidad_personaje(
 
             personaje,
 
-            texto_resultado
+            texto
         )
     )
 
-    if not identidad_encontrada[0]:
+    if not personaje_detectado[0]:
 
         return -999
 
     identidad = (
-        identidad_encontrada[1]
+        personaje_detectado[1]
     )
 
     score = 0
 
-    # --------------------------------------------------------
-    # IDENTIDAD
-    # --------------------------------------------------------
+    # ========================================================
+    # IDENTIDAD EXACTA
+    # ========================================================
 
     if identidad:
 
@@ -2783,101 +2634,213 @@ def puntuacion_imagen(
             identidad.split()
         ) >= 2:
 
-            score += 45
+            score += 40
 
         else:
 
-            score += 35
+            score += 32
 
-    # --------------------------------------------------------
-    # MARCADORES DE CÓMIC
-    # --------------------------------------------------------
+    # ========================================================
+    # DETALLE DE ESCENA
+    # ========================================================
 
-    marcadores_comic = [
+    terminos = (
+        obtener_terminos_clave_escena(
 
-        "comic",
-        "comics",
-        "comicbook",
-        "comic book",
-        "comic panel",
-        "panel",
-        "issue",
-        "variant cover",
-        "cover",
-        "marvel comics",
-        "dc comics",
-        "graphic novel",
-        "inked",
-        "penciled",
-        "splash page"
-    ]
+            personaje,
 
-    cantidad_comic = 0
-
-    for marcador in marcadores_comic:
-
-        marcador_n = normalizar_texto(
-            marcador
+            escena
         )
-
-        if marcador_n in texto_resultado:
-
-            cantidad_comic += 1
-
-    # Si no hay ninguna pista de cómic,
-    # descartamos directamente.
-    if cantidad_comic == 0:
-
-        return -999
-
-    score += min(
-        cantidad_comic * 7,
-        28
     )
 
-    # --------------------------------------------------------
-    # PENALIZACIÓN DE PELÍCULAS
-    # --------------------------------------------------------
+    coincidencias = 0
 
-    marcadores_pelicula = [
+    for termino in terminos:
+
+        if termino in texto:
+
+            coincidencias += 1
+
+            score += 4
+
+    # ========================================================
+    # FRASES IMPORTANTES DE LA BÚSQUEDA
+    # ========================================================
+
+    busqueda = normalizar_texto(
+
+        escena.get(
+            "busqueda_internet",
+            ""
+        )
+    )
+
+    identidades = (
+        obtener_identidades_personaje(
+            personaje
+        )
+    )
+
+    busqueda_sin_personaje = busqueda
+
+    for identidad_temp in identidades:
+
+        busqueda_sin_personaje = (
+            busqueda_sin_personaje.replace(
+                identidad_temp,
+                " "
+            )
+        )
+
+    palabras_busqueda = [
+
+        p
+
+        for p in busqueda_sin_personaje.split()
+
+        if (
+            len(p) >= 4
+            and
+            p not in STOPWORDS_INGLES
+        )
+    ]
+
+    for palabra in palabras_busqueda:
+
+        if palabra in texto:
+
+            score += 3
+
+    # ========================================================
+    # TIPOS DE IMAGEN BUENOS
+    # ========================================================
+
+    marcadores_buenos = [
+
+        "artwork",
+        "illustration",
+        "official art",
+        "concept art",
+        "comic art",
+        "comic panel",
+        "comic book",
+        "comic",
+        "cover",
+        "variant cover",
+        "character art",
+        "promotional art",
+        "promo art",
+        "digital art"
+    ]
+
+    for marcador in marcadores_buenos:
+
+        if marcador in texto:
+
+            score += 6
+
+    # ========================================================
+    # PENALIZAR FOTOS DE CÓMICS FÍSICOS
+    # ========================================================
+
+    fotos_comic_fisico = [
+
+        "holding comic",
+        "holding a comic",
+        "person holding",
+        "hand holding",
+        "hands holding",
+        "comic in hand",
+        "comic in hands",
+        "comic on table",
+        "comic on desk",
+        "comic book store",
+        "comic shop",
+        "comic store",
+        "shelf",
+        "bookshelf",
+        "reading comic",
+        "reading comics",
+        "phone",
+        "smartphone",
+        "mobile phone",
+        "camera",
+        "photograph of comic",
+        "photo of comic",
+        "comic collection"
+    ]
+
+    for palabra in fotos_comic_fisico:
+
+        if palabra in texto:
+
+            score -= 60
+
+    # ========================================================
+    # PENALIZAR PELÍCULAS CUANDO NO TOCA
+    # ========================================================
+
+    palabras_pelicula = [
 
         "movie",
         "film",
         "actor",
         "actress",
         "live action",
-        "television",
-        "tv",
-        "series",
         "cosplay",
         "red carpet",
         "movie still",
         "film still",
         "screencap",
         "screenshot",
-        "mcu",
-        "dceu",
-        "disney plus",
-        "netflix",
         "trailer",
-        "promo",
-        "cinematic still",
-        "costume"
+        "tv series",
+        "television series"
     ]
 
-    for marcador in marcadores_pelicula:
+    texto_narracion = normalizar_texto(
 
-        marcador_n = normalizar_texto(
-            marcador
+        escena.get(
+            "texto",
+            ""
         )
+    )
 
-        if marcador_n in texto_resultado:
+    habla_de_pelicula = any(
 
-            score -= 35
+        palabra in texto_narracion
 
-    # Algunos nombres de actores conocidos
-    # son especialmente problemáticos.
-    actores_problematicos = [
+        for palabra in [
+
+            "película",
+            "pelicula",
+            "cine",
+            "actor",
+            "actriz",
+            "adaptación",
+            "adaptacion",
+            "mcu",
+            "serie"
+        ]
+    )
+
+    for palabra in palabras_pelicula:
+
+        if palabra in texto:
+
+            if habla_de_pelicula:
+
+                score += 2
+
+            else:
+
+                score -= 35
+
+    # ========================================================
+    # ACTORES CONOCIDOS
+    # ========================================================
+
+    actores = [
 
         "ryan reynolds",
         "hugh jackman",
@@ -2892,20 +2855,21 @@ def puntuacion_imagen(
         "jeremy renner",
         "scarlett johansson",
         "brie larson",
-        "bryan cranston",
         "oscar isaac",
         "charlie cox"
     ]
 
-    for actor in actores_problematicos:
+    for actor in actores:
 
-        if actor in texto_resultado:
+        if actor in texto:
 
-            score -= 60
+            if not habla_de_pelicula:
 
-    # --------------------------------------------------------
-    # CONTEXTOS NO RELACIONADOS
-    # --------------------------------------------------------
+                score -= 50
+
+    # ========================================================
+    # CONTEXTOS TOTALMENTE ERRÓNEOS
+    # ========================================================
 
     contextos_malos = [
 
@@ -2937,18 +2901,17 @@ def puntuacion_imagen(
 
     for palabra in contextos_malos:
 
-        if palabra in texto_resultado:
+        if palabra in texto:
 
-            score -= 30
+            score -= 35
 
-    # --------------------------------------------------------
-    # CONTEXTO MÉDICO
-    # --------------------------------------------------------
+    # ========================================================
+    # MÉDICO
+    # ========================================================
 
     contextos_medicos = [
 
         "hospital",
-        "hospitals",
         "clinic",
         "medical center",
         "physician",
@@ -2961,99 +2924,26 @@ def puntuacion_imagen(
         "dentist"
     ]
 
-    contexto_escena = (
-
-        normalizar_texto(
-
-            escena.get(
-                "texto",
-                ""
-            )
-        )
-
-        +
-        " "
-        +
-
-        normalizar_texto(
-
-            escena.get(
-                "busqueda_internet",
-                ""
-            )
-        )
-    )
-
     for palabra in contextos_medicos:
 
-        if (
-            palabra in texto_resultado
-            and
-            palabra not in contexto_escena
-        ):
+        if palabra in texto:
 
-            score -= 50
+            # Solo es válido si la escena
+            # realmente habla de eso.
+            if palabra not in (
+                normalizar_texto(
+                    escena.get(
+                        "texto",
+                        ""
+                    )
+                )
+            ):
 
-    # --------------------------------------------------------
-    # COINCIDENCIA CON DETALLE DE LA ESCENA
-    # --------------------------------------------------------
+                score -= 50
 
-    terminos_clave = (
-        obtener_terminos_clave_escena(
-
-            personaje,
-
-            escena
-        )
-    )
-
-    coincidencias = 0
-
-    for termino in terminos_clave:
-
-        if termino in texto_resultado:
-
-            coincidencias += 1
-
-            score += 5
-
-    # --------------------------------------------------------
-    # FRASES DE 2 PALABRAS
-    # --------------------------------------------------------
-
-    frases = (
-        obtener_frases_clave(
-
-            personaje,
-
-            escena
-        )
-    )
-
-    for frase in frases:
-
-        if frase in texto_resultado:
-
-            score += 10
-
-    # --------------------------------------------------------
-    # AL MENOS UN DETALLE VISUAL
-    # --------------------------------------------------------
-
-    # El personaje solo no basta.
-    # Necesitamos además alguna referencia
-    # al contenido de la escena.
-    if (
-        terminos_clave
-        and
-        coincidencias == 0
-    ):
-
-        return -999
-
-    # --------------------------------------------------------
-    # TITULO MEJOR QUE URL
-    # --------------------------------------------------------
+    # ========================================================
+    # TÍTULO MUY IMPORTANTE
+    # ========================================================
 
     titulo_normalizado = normalizar_texto(
         titulo
@@ -3063,26 +2953,40 @@ def puntuacion_imagen(
 
         score += 10
 
-    # --------------------------------------------------------
-    # WEB RELACIONADA CON MARVEL
-    # --------------------------------------------------------
+    # ========================================================
+    # DOMINIOS ÚTILES
+    # ========================================================
 
-    dominios_preferidos = [
+    dominios_buenos = [
 
         "marvel.com",
         "marvel.fandom.com",
         "marvel.fandom",
+        "dc.com",
+        "dc.fandom.com",
         "comicbook.com",
-        "marvelwiki",
         "leagueofcomicgeeks",
         "midtowncomics"
     ]
 
-    for dominio in dominios_preferidos:
+    for dominio in dominios_buenos:
 
-        if dominio in texto_resultado:
+        if dominio in texto:
 
             score += 6
+
+    # ========================================================
+    # SI NO COINCIDE NINGÚN DETALLE
+    # ========================================================
+
+    # No queremos una foto genérica del personaje.
+    if (
+        len(terminos) >= 2
+        and
+        coincidencias == 0
+    ):
+
+        score -= 25
 
     return score
 
@@ -3176,7 +3080,7 @@ def descargar_imagen(
 
 
 # ============================================================
-# BUSCAR IMAGEN RELEVANTE
+# BUSCAR IMAGEN
 # ============================================================
 
 async def buscar_imagen_relevante(
@@ -3207,8 +3111,8 @@ async def buscar_imagen_relevante(
     urls_candidatos = set()
 
     print(
-        "   [!] Búsqueda estricta de CÓMIC "
-        f"para: {personaje}"
+        "   [!] Buscando imagen relacionada con:"
+        f" {personaje}"
     )
 
     for consulta in consultas:
@@ -3288,10 +3192,6 @@ async def buscar_imagen_relevante(
                 f"   [!] Error Bing: {e}"
             )
 
-    # --------------------------------------------------------
-    # ORDENAR
-    # --------------------------------------------------------
-
     candidatos.sort(
 
         key=lambda x: x[0],
@@ -3300,13 +3200,13 @@ async def buscar_imagen_relevante(
     )
 
     print(
-        f"   [+] Candidatos aceptables: "
+        f"   [+] Candidatos relevantes: "
         f"{len(candidatos)}"
     )
 
-    # --------------------------------------------------------
-    # PROBAR LOS MEJORES
-    # --------------------------------------------------------
+    # ========================================================
+    # PROBAR CANDIDATOS
+    # ========================================================
 
     for (
         score,
@@ -3341,7 +3241,7 @@ async def buscar_imagen_relevante(
             ""
         )
 
-        texto_metadata = (
+        metadata = (
 
             str(titulo)
             +
@@ -3359,7 +3259,7 @@ async def buscar_imagen_relevante(
 
                 personaje,
 
-                texto_metadata
+                metadata
             )
         )
 
@@ -3372,7 +3272,7 @@ async def buscar_imagen_relevante(
         )
 
         print(
-            "   [>] Probando imagen..."
+            "   [>] Probando imagen:"
         )
 
         print(
@@ -3428,7 +3328,7 @@ async def buscar_imagen_relevante(
         )
 
         print(
-            "   ✅ IMAGEN DE CÓMIC ACEPTADA"
+            "   ✅ IMAGEN ACEPTADA"
         )
 
         print(
@@ -3442,8 +3342,8 @@ async def buscar_imagen_relevante(
         return True
 
     print(
-        "   ❌ No se encontró una imagen de "
-        "cómic suficientemente relacionada."
+        "   ❌ No se encontró imagen web "
+        "suficientemente relevante."
     )
 
     return False
@@ -3472,39 +3372,29 @@ def generar_imagen_ia(
         f"The character must be visibly recognizable "
         f"as {personaje}. "
 
-        "This must look like comic book artwork, "
-        "not a live action movie still. "
+        "Create a high quality superhero illustration "
+        "or comic-inspired artwork showing the exact "
+        "visual subject described. "
 
-        "Comic book page aesthetic. "
+        "The image must match the specific event, "
+        "object, power, costume or action being discussed. "
 
-        "Ink drawing, penciled comic illustration, "
-        "colored comic art. "
-
-        "Show the exact visual event, object, power, "
-        "costume or action described in the prompt. "
-
-        "The exact named character must be the main "
-        "visual subject. "
-
-        "Do not create a generic person. "
+        "Do not create a generic portrait unless the "
+        "prompt explicitly describes a portrait. "
 
         "Do not create a hospital, clinic, doctor, "
         "medical office, patient or unrelated professional "
         "unless explicitly requested. "
 
-        "Do not create a movie still. "
-
         "Do not create a real actor. "
 
-        "Do not create cosplay. "
+        "Do not create a photograph of a comic book. "
 
-        "Do not create television imagery. "
+        "Do not create someone holding a comic book. "
+
+        "Do not create a phone photographing a comic. "
 
         "Vertical 9:16 composition. "
-
-        "No generic landscape. "
-
-        "No sports. "
     )
 
     url = (
@@ -4362,7 +4252,7 @@ async def crear_escena(
     if not imagen_ok:
 
         print(
-            "   [+] Plan B: imagen IA de cómic..."
+            "   [+] Plan B: imagen IA..."
         )
 
         imagen_ok = generar_imagen_ia(

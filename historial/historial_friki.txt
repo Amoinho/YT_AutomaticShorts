@@ -22,3 +22,18 @@ ESCENA: Steve Ditko y Stan Lee crearon a Strange inspirándose en los escritos o
 ESCENA: La Sanctum Sanctorum está basada en una dirección real: 177 Bleecker Street, un edificio que realmente existe en Nueva York.
 ESCENA: En la miniserie "Doctor Strange: The Oath" el Hechicero Supremo muere brevemente y regresa como un fantasma para resolver un misterio.
 ==================================================
+
+==================================================
+FECHA: 2026-10-05 00:46:04
+ID_GUION: c0f0dfdd902561fde0338178fc40e7082a9fc4e2de60cf7d5b60e34d0f149671
+VIDEO_ID: BXCOWYJz-n0
+PERSONAJE: Deadpool
+TITULO: 7 curiosidades ocultas de Deadpool
+ESCENA: Deadpool apareció por primera vez como villano en "The New Mutants #98" (1991).
+ESCENA: Su nombre surgió de una apuesta interna llamada "dead pool", donde los empleados adivinaban qué personajes morirían en la historia.
+ESCENA: En sus primeros bocetos, el casco de Deadpool no mostraba ojos; los artistas lo dejaron negro y solo más tarde añadieron los clásicos ojos blancos.
+ESCENA: Su factor de curación proviene del programa Weapon X, el mismo experimento que le dio sus habilidades a Wolverine.
+ESCENA: Deadpool fue el primer personaje de Marvel en romper la cuarta pared de forma constante, comentando directamente con el lector desde su serie de 1997.
+ESCENA: En 2016 se convirtió en el primer héroe de Marvel en protagonizar una película con clasificación R, marcando un hito para el cine de superhéroes.
+ESCENA: Originalmente fue concebido como una parodia del asesino de DC, Deathstroke, antes de que los editores le dieran su propia identidad única.
+==================================================

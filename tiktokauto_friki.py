@@ -31,8 +31,14 @@ from moviepy import (
 # 1. CONFIGURACIÓN
 # ============================================================
 
-# PEGA AQUÍ TU API KEY ACTUAL DE GROQ
-GROQ_API_KEY = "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"
+# Puedes usar una variable de entorno de GitHub:
+# GROQ_API_KEY
+#
+# O poner tu clave localmente aquí.
+GROQ_API_KEY = os.getenv(
+    "GROQ_API_KEY",
+    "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"
+)
 
 client = Groq(
     api_key=GROQ_API_KEY
@@ -66,7 +72,7 @@ os.makedirs(
 
 
 # ============================================================
-# 3. UTILIDADES
+# 3. TEXTO
 # ============================================================
 
 def limpiar_texto_busqueda(texto):
@@ -86,9 +92,9 @@ def limpiar_texto_busqueda(texto):
         r"\s+",
         " ",
         texto
-    ).strip()
+    )
 
-    return texto
+    return texto.strip()
 
 
 def normalizar_para_comparar(texto):
@@ -121,9 +127,9 @@ def normalizar_para_comparar(texto):
         r"\s+",
         " ",
         texto
-    ).strip()
+    )
 
-    return texto
+    return texto.strip()
 
 
 def palabras_importantes(texto):
@@ -172,10 +178,10 @@ def palabras_importantes(texto):
     }
 
     return [
-        p
-        for p in palabras
-        if len(p) >= 3
-        and p not in ignorar
+        palabra
+        for palabra in palabras
+        if len(palabra) >= 3
+        and palabra not in ignorar
     ]
 
 
@@ -185,19 +191,18 @@ def palabras_importantes(texto):
 
 def cargar_historial():
 
-    ruta_historial = (
+    ruta = (
         "historial/historial_friki.txt"
     )
 
-    if not os.path.exists(
-        ruta_historial
-    ):
+    if not os.path.exists(ruta):
+
         return ""
 
     try:
 
         with open(
-            ruta_historial,
+            ruta,
             "r",
             encoding="utf-8"
         ) as f:
@@ -207,7 +212,7 @@ def cargar_historial():
     except Exception as e:
 
         print(
-            f"[!] No se pudo leer el historial: {e}"
+            f"[!] Error leyendo historial: {e}"
         )
 
         return ""
@@ -217,16 +222,18 @@ def extraer_personajes_historial(
     historial
 ):
 
-    encontrados = []
+    personajes = []
 
     if not historial:
-        return encontrados
+
+        return personajes
 
     for linea in historial.splitlines():
 
         linea = linea.strip()
 
         if not linea:
+
             continue
 
         if " - " in linea:
@@ -239,11 +246,12 @@ def extraer_personajes_historial(
             )
 
             if personaje:
-                encontrados.append(
+
+                personajes.append(
                     personaje
                 )
 
-    return encontrados
+    return personajes
 
 
 # ============================================================
@@ -266,15 +274,16 @@ def obtener_musica_friki():
 
     try:
 
-        r = requests.get(
+        respuesta = requests.get(
             url_api,
             timeout=10,
             headers={
-                "User-Agent": "Mozilla/5.0"
+                "User-Agent":
+                "Mozilla/5.0"
             }
         )
 
-        datos = r.json()
+        datos = respuesta.json()
 
         if datos.get(
             "resultCount",
@@ -377,7 +386,7 @@ def subir_a_youtube(
             ):
 
                 print(
-                    "[!] ERROR: Falta client_secrets.json"
+                    "[!] Falta client_secrets.json"
                 )
 
                 return False
@@ -471,102 +480,14 @@ def subir_a_youtube(
     except Exception as e:
 
         print(
-            f"   [!] Error de la API de YouTube: {e}"
+            f"   [!] Error de YouTube: {e}"
         )
 
         return False
 
 
 # ============================================================
-# 7. IMAGEN VERTICAL
-# ============================================================
-
-def adaptar_imagen_vertical(
-    ruta_imagen
-):
-
-    try:
-
-        img = Image.open(
-            ruta_imagen
-        )
-
-        img.load()
-
-        if img.mode != "RGB":
-
-            img = img.convert(
-                "RGB"
-            )
-
-        target_ratio = 720 / 1280
-
-        w, h = img.size
-
-        if w <= 0 or h <= 0:
-
-            return False
-
-        img_ratio = w / h
-
-        if img_ratio > target_ratio:
-
-            new_w = int(
-                target_ratio * h
-            )
-
-            offset = (
-                w - new_w
-            ) // 2
-
-            img = img.crop(
-                (
-                    offset,
-                    0,
-                    offset + new_w,
-                    h
-                )
-            )
-
-        else:
-
-            new_h = int(
-                w / target_ratio
-            )
-
-            offset = (
-                h - new_h
-            ) // 2
-
-            img = img.crop(
-                (
-                    0,
-                    offset,
-                    w,
-                    offset + new_h
-                )
-            )
-
-        img = img.resize(
-            (720, 1280),
-            Image.Resampling.LANCZOS
-        )
-
-        img.save(
-            ruta_imagen,
-            "JPEG",
-            quality=95
-        )
-
-        return True
-
-    except Exception:
-
-        return False
-
-
-# ============================================================
-# 8. VALIDAR IMAGEN
+# 7. VALIDAR IMAGEN
 # ============================================================
 
 def imagen_valida(
@@ -589,7 +510,7 @@ def imagen_valida(
 
 
 # ============================================================
-# 9. HASH DE IMAGEN
+# 8. HASH DE IMAGEN
 # ============================================================
 
 def hash_imagen(
@@ -616,7 +537,479 @@ def hash_imagen(
 
 
 # ============================================================
-# 10. FUENTES
+# 9. ANÁLISIS VISUAL REAL DE LA IMAGEN
+#
+# Esta parte es NUEVA y es la importante.
+#
+# No nos limitamos al título de Bing.
+# Descargamos la imagen y analizamos:
+#
+# - cuánto negro tiene
+# - dónde está el contenido
+# - si está centrado
+# - si ocupa suficiente espacio
+# - si parece una imagen demasiado vacía
+#
+# Especialmente para la primera imagen.
+# ============================================================
+
+def evaluar_calidad_visual(
+    ruta_imagen,
+    es_apertura=False
+):
+
+    try:
+
+        img = Image.open(
+            ruta_imagen
+        ).convert("RGB")
+
+        ancho, alto = img.size
+
+        if ancho < 350 or alto < 350:
+
+            return False, 0
+
+        # Reducimos para analizarla rápidamente.
+        muestra = img.resize(
+            (200, 200)
+        )
+
+        pixeles = list(
+            muestra.getdata()
+        )
+
+        total = len(
+            pixeles
+        )
+
+        if total == 0:
+
+            return False, 0
+
+        # ----------------------------------------------------
+        # MEDIDAS
+        # ----------------------------------------------------
+
+        oscuros = 0
+        claros = 0
+        no_negros = []
+
+        for y in range(200):
+
+            for x in range(200):
+
+                r, g, b = (
+                    muestra.getpixel(
+                        (x, y)
+                    )
+                )
+
+                brillo = (
+                    0.299 * r
+                    + 0.587 * g
+                    + 0.114 * b
+                )
+
+                if brillo < 25:
+
+                    oscuros += 1
+
+                else:
+
+                    no_negros.append(
+                        (x, y)
+                    )
+
+                if brillo > 245:
+
+                    claros += 1
+
+        porcentaje_negro = (
+            oscuros / total
+        )
+
+        porcentaje_blanco = (
+            claros / total
+        )
+
+        # ----------------------------------------------------
+        # SIN CONTENIDO
+        # ----------------------------------------------------
+
+        if not no_negros:
+
+            return False, 0
+
+        xs = [
+            punto[0]
+            for punto in no_negros
+        ]
+
+        ys = [
+            punto[1]
+            for punto in no_negros
+        ]
+
+        min_x = min(xs)
+        max_x = max(xs)
+        min_y = min(ys)
+        max_y = max(ys)
+
+        ancho_contenido = (
+            max_x - min_x + 1
+        )
+
+        alto_contenido = (
+            max_y - min_y + 1
+        )
+
+        porcentaje_ancho = (
+            ancho_contenido / 200
+        )
+
+        porcentaje_alto = (
+            alto_contenido / 200
+        )
+
+        centro_x = (
+            (min_x + max_x) / 2
+        ) / 200
+
+        centro_y = (
+            (min_y + max_y) / 2
+        ) / 200
+
+        desplazamiento_centro = abs(
+            centro_x - 0.5
+        )
+
+        score = 0
+
+        # ====================================================
+        # APERTURA
+        # ====================================================
+
+        if es_apertura:
+
+            # Muchísimo negro = probablemente
+            # captura, recorte o composición mala.
+            if porcentaje_negro > 0.42:
+
+                return False, 0
+
+            # No queremos personaje pequeño.
+            if porcentaje_ancho < 0.38:
+
+                return False, 0
+
+            if porcentaje_alto < 0.45:
+
+                return False, 0
+
+            # Queremos el personaje razonablemente centrado.
+            if desplazamiento_centro > 0.20:
+
+                return False, 0
+
+            # Si un lateral es casi todo negro,
+            # probablemente sea la imagen de la captura.
+            mitad_izquierda = []
+            mitad_derecha = []
+
+            for y in range(200):
+
+                for x in range(200):
+
+                    r, g, b = (
+                        muestra.getpixel(
+                            (x, y)
+                        )
+                    )
+
+                    brillo = (
+                        0.299 * r
+                        + 0.587 * g
+                        + 0.114 * b
+                    )
+
+                    if x < 100:
+
+                        mitad_izquierda.append(
+                            brillo
+                        )
+
+                    else:
+
+                        mitad_derecha.append(
+                            brillo
+                        )
+
+            negro_izquierda = (
+                sum(
+                    1
+                    for brillo
+                    in mitad_izquierda
+                    if brillo < 25
+                )
+                /
+                len(
+                    mitad_izquierda
+                )
+            )
+
+            negro_derecha = (
+                sum(
+                    1
+                    for brillo
+                    in mitad_derecha
+                    if brillo < 25
+                )
+                /
+                len(
+                    mitad_derecha
+                )
+            )
+
+            if (
+                negro_izquierda > 0.78
+                or negro_derecha > 0.78
+            ):
+
+                return False, 0
+
+            # ------------------------------------------------
+            # PREMIOS
+            # ------------------------------------------------
+
+            score += 25
+
+            if porcentaje_negro < 0.25:
+
+                score += 20
+
+            elif porcentaje_negro < 0.33:
+
+                score += 10
+
+            if porcentaje_ancho > 0.55:
+
+                score += 15
+
+            if porcentaje_alto > 0.70:
+
+                score += 15
+
+            if desplazamiento_centro < 0.08:
+
+                score += 20
+
+            elif desplazamiento_centro < 0.14:
+
+                score += 10
+
+        # ====================================================
+        # CURIOSIDADES NORMALES
+        # ====================================================
+
+        else:
+
+            # No queremos imágenes prácticamente vacías.
+            if porcentaje_negro > 0.70:
+
+                return False, 0
+
+            if porcentaje_ancho < 0.18:
+
+                return False, 0
+
+            if porcentaje_alto < 0.20:
+
+                return False, 0
+
+            score += 15
+
+            if porcentaje_negro < 0.50:
+
+                score += 15
+
+            if porcentaje_ancho > 0.35:
+
+                score += 10
+
+            if porcentaje_alto > 0.45:
+
+                score += 10
+
+        # Una imagen completamente blanca también suele ser
+        # una captura o recurso extraño.
+        if porcentaje_blanco > 0.80:
+
+            return False, 0
+
+        return True, score
+
+    except Exception:
+
+        return False, 0
+
+
+# ============================================================
+# 10. ADAPTAR IMAGEN A VERTICAL
+# ============================================================
+
+def adaptar_imagen_vertical(
+    ruta_imagen
+):
+
+    try:
+
+        img = Image.open(
+            ruta_imagen
+        )
+
+        img.load()
+
+        if img.mode != "RGB":
+
+            img = img.convert(
+                "RGB"
+            )
+
+        target_ratio = (
+            720 / 1280
+        )
+
+        ancho, alto = img.size
+
+        if (
+            ancho <= 0
+            or alto <= 0
+        ):
+
+            return False
+
+        ratio = (
+            ancho / alto
+        )
+
+        # ----------------------------------------------------
+        # Imagen demasiado ancha
+        # ----------------------------------------------------
+
+        if ratio > target_ratio:
+
+            nuevo_ancho = int(
+                target_ratio * alto
+            )
+
+            centro = (
+                ancho // 2
+            )
+
+            izquierda = (
+                centro
+                - nuevo_ancho // 2
+            )
+
+            derecha = (
+                izquierda
+                + nuevo_ancho
+            )
+
+            # No salirnos de la imagen.
+            if izquierda < 0:
+
+                izquierda = 0
+
+                derecha = nuevo_ancho
+
+            if derecha > ancho:
+
+                derecha = ancho
+
+                izquierda = (
+                    ancho
+                    - nuevo_ancho
+                )
+
+            img = img.crop(
+                (
+                    izquierda,
+                    0,
+                    derecha,
+                    alto
+                )
+            )
+
+        # ----------------------------------------------------
+        # Imagen demasiado alta
+        # ----------------------------------------------------
+
+        else:
+
+            nuevo_alto = int(
+                ancho / target_ratio
+            )
+
+            centro = (
+                alto // 2
+            )
+
+            arriba = (
+                centro
+                - nuevo_alto // 2
+            )
+
+            abajo = (
+                arriba
+                + nuevo_alto
+            )
+
+            if arriba < 0:
+
+                arriba = 0
+
+                abajo = nuevo_alto
+
+            if abajo > alto:
+
+                abajo = alto
+
+                arriba = (
+                    alto
+                    - nuevo_alto
+                )
+
+            img = img.crop(
+                (
+                    0,
+                    arriba,
+                    ancho,
+                    abajo
+                )
+            )
+
+        img = img.resize(
+            (720, 1280),
+            Image.Resampling.LANCZOS
+        )
+
+        img.save(
+            ruta_imagen,
+            "JPEG",
+            quality=95
+        )
+
+        return True
+
+    except Exception:
+
+        return False
+
+
+# ============================================================
+# 11. FUENTES PARA SUBTÍTULOS
 # ============================================================
 
 def obtener_fuentes_subtitulo():
@@ -673,7 +1066,8 @@ def cargar_fuente_subtitulo(
                 )
 
                 width = (
-                    bbox[2] - bbox[0]
+                    bbox[2]
+                    - bbox[0]
                 )
 
                 if width <= max_width:
@@ -688,7 +1082,7 @@ def cargar_fuente_subtitulo(
 
 
 # ============================================================
-# 11. SUBTÍTULOS
+# 12. CREAR SUBTÍTULOS
 # ============================================================
 
 def crear_imagen_subtitulo(
@@ -711,13 +1105,15 @@ def crear_imagen_subtitulo(
         width=18
     )
 
-    texto_fuente = (
-        max(
-            lineas,
-            key=len
-        )
-        if lineas
-        else texto
+    if not lineas:
+
+        lineas = [
+            texto
+        ]
+
+    texto_fuente = max(
+        lineas,
+        key=len
     )
 
     font = cargar_fuente_subtitulo(
@@ -736,20 +1132,28 @@ def crear_imagen_subtitulo(
         )
 
         alturas.append(
-            bbox[3] - bbox[1]
+            bbox[3]
+            - bbox[1]
         )
 
     alto_total = (
         sum(alturas)
-        + max(
-            0,
-            len(lineas) - 1
-        ) * 12
+        +
+        (
+            max(
+                0,
+                len(lineas) - 1
+            )
+            * 12
+        )
     )
 
     y = max(
         0,
-        (400 - alto_total) // 2
+        (
+            400
+            - alto_total
+        ) // 2
     )
 
     for linea in lineas:
@@ -761,42 +1165,54 @@ def crear_imagen_subtitulo(
             stroke_width=4
         )
 
-        w = (
-            bbox[2] - bbox[0]
+        ancho = (
+            bbox[2]
+            - bbox[0]
         )
 
-        h = (
-            bbox[3] - bbox[1]
+        alto = (
+            bbox[3]
+            - bbox[1]
         )
 
         x = (
-            720 - w
+            720
+            - ancho
         ) / 2
 
         draw.text(
+
             (x, y),
+
             linea,
+
             font=font,
+
             fill="#FFEA00",
+
             stroke_width=4,
+
             stroke_fill="black"
         )
 
-        y += h + 12
+        y += (
+            alto
+            + 12
+        )
 
-    ruta_sub = (
+    ruta = (
         f"cache/subtitulo_{indice}.png"
     )
 
     img.save(
-        ruta_sub
+        ruta
     )
 
-    return ruta_sub
+    return ruta
 
 
 # ============================================================
-# 12. PUNTUACIÓN DE IMÁGENES
+# 13. PUNTUACIÓN DE RESULTADO DE BÚSQUEDA
 # ============================================================
 
 def puntuacion_imagen(
@@ -824,16 +1240,22 @@ def puntuacion_imagen(
         ]
     )
 
-    texto_resultado = normalizar_para_comparar(
-        texto_resultado
+    texto_resultado = (
+        normalizar_para_comparar(
+            texto_resultado
+        )
     )
 
-    personaje_norm = normalizar_para_comparar(
-        personaje
+    personaje_norm = (
+        normalizar_para_comparar(
+            personaje
+        )
     )
 
-    consulta_norm = normalizar_para_comparar(
-        consulta
+    consulta_norm = (
+        normalizar_para_comparar(
+            consulta
+        )
     )
 
     palabras_personaje = (
@@ -854,11 +1276,9 @@ def puntuacion_imagen(
     # PERSONAJE
     # --------------------------------------------------------
 
-    if personaje_norm:
+    if personaje_norm in texto_resultado:
 
-        if personaje_norm in texto_resultado:
-
-            score += 60
+        score += 70
 
     for palabra in palabras_personaje:
 
@@ -867,7 +1287,7 @@ def puntuacion_imagen(
             score += 15
 
     # --------------------------------------------------------
-    # ELEMENTOS DE LA ESCENA
+    # ESCENA
     # --------------------------------------------------------
 
     for palabra in palabras_consulta:
@@ -882,7 +1302,7 @@ def puntuacion_imagen(
 
     if es_apertura:
 
-        palabras_apertura = [
+        palabras_buenas = [
 
             "portrait",
             "full body",
@@ -891,31 +1311,47 @@ def puntuacion_imagen(
             "official",
             "artwork",
             "illustration",
-            "promo",
             "promotional",
-            "hero",
-            "villain",
+            "promo",
+            "character poster",
+            "standing",
+            "iconic",
             "comic art"
         ]
 
-        for palabra in palabras_apertura:
+        for palabra in palabras_buenas:
 
             if palabra in texto_resultado:
 
-                score += 15
+                score += 18
 
+        # Preferimos que aparezca el personaje
+        # de forma individual.
+        if (
+            "group" in texto_resultado
+            or "team" in texto_resultado
+        ):
+
+            score -= 25
+
+        # Evitar resultados típicos de capturas
+        # o fotografías de cómics físicos.
         malas_apertura = [
 
-            "person holding comic",
-            "holding comic",
-            "comic book store",
-            "comic store",
-            "comic shop",
-            "phone photo",
+            "phone",
             "smartphone",
+            "screenshot",
+            "screen shot",
             "shelf",
             "shelves",
-            "collection"
+            "collection",
+            "comic store",
+            "comic shop",
+            "comic book store",
+            "holding comic",
+            "holding a comic",
+            "comic book cover photo",
+            "book photo"
         ]
 
         for palabra in malas_apertura:
@@ -925,7 +1361,7 @@ def puntuacion_imagen(
                 score -= 100
 
     # --------------------------------------------------------
-    # RESULTADOS MALOS
+    # PALABRAS MALAS
     # --------------------------------------------------------
 
     palabras_malas = [
@@ -963,7 +1399,7 @@ def puntuacion_imagen(
             score -= 100
 
     # --------------------------------------------------------
-    # RESULTADOS GENÉRICOS
+    # GENÉRICOS
     # --------------------------------------------------------
 
     genericos = [
@@ -989,8 +1425,10 @@ def puntuacion_imagen(
     # PELÍCULAS
     # --------------------------------------------------------
 
-    if not any(
+    se_habla_de_pelicula = any(
+
         palabra in consulta_norm
+
         for palabra in [
             "movie",
             "film",
@@ -998,7 +1436,9 @@ def puntuacion_imagen(
             "cinematic",
             "live action"
         ]
-    ):
+    )
+
+    if not se_habla_de_pelicula:
 
         palabras_pelicula = [
 
@@ -1014,36 +1454,42 @@ def puntuacion_imagen(
 
             if palabra in texto_resultado:
 
-                score -= 18
+                score -= 15
 
     return score
 
 
 # ============================================================
-# 13. CONSULTAS PARA LA APERTURA
+# 14. CONSULTAS DE APERTURA
 # ============================================================
 
 def crear_consultas_apertura(
     personaje
 ):
 
-    personaje = limpiar_texto_busqueda(
-        personaje
+    personaje = (
+        limpiar_texto_busqueda(
+            personaje
+        )
     )
 
     consultas = [
 
         f'"{personaje}" official character portrait',
 
-        f'"{personaje}" full body character artwork',
+        f'"{personaje}" full body character',
 
-        f'"{personaje}" official promotional art',
+        f'"{personaje}" official promotional character art',
+
+        f'"{personaje}" standing full body artwork',
+
+        f'"{personaje}" iconic character artwork',
+
+        f'"{personaje}" character poster full body',
 
         f'"{personaje}" comic character portrait',
 
-        f'"{personaje}" superhero villain artwork',
-
-        f'"{personaje}" iconic character image'
+        f'"{personaje}" official Marvel DC character art'
     ]
 
     resultado = []
@@ -1052,16 +1498,13 @@ def crear_consultas_apertura(
 
     for consulta in consultas:
 
-        consulta = consulta.strip()
-
-        clave = normalizar_para_comparar(
-            consulta
+        clave = (
+            normalizar_para_comparar(
+                consulta
+            )
         )
 
-        if (
-            consulta
-            and clave not in vistas
-        ):
+        if clave not in vistas:
 
             vistas.add(
                 clave
@@ -1075,7 +1518,7 @@ def crear_consultas_apertura(
 
 
 # ============================================================
-# 14. CONSULTAS PARA CURIOSIDADES
+# 15. CONSULTAS DE CURIOSIDADES
 # ============================================================
 
 def crear_consultas_imagen(
@@ -1083,81 +1526,95 @@ def crear_consultas_imagen(
     escena
 ):
 
-    busqueda_original = (
-        escena.get(
-            "busqueda_internet",
-            ""
+    personaje = (
+        limpiar_texto_busqueda(
+            personaje
         )
     )
 
-    prompt_emergencia = (
-        escena.get(
-            "prompt_emergencia",
-            ""
+    busqueda = (
+        limpiar_texto_busqueda(
+            escena.get(
+                "busqueda_internet",
+                ""
+            )
+        )
+    )
+
+    prompt = (
+        limpiar_texto_busqueda(
+            escena.get(
+                "prompt_emergencia",
+                ""
+            )
         )
     )
 
     texto = (
-        escena.get(
-            "texto",
-            ""
+        limpiar_texto_busqueda(
+            escena.get(
+                "texto",
+                ""
+            )
         )
-    )
-
-    personaje = limpiar_texto_busqueda(
-        personaje
-    )
-
-    busqueda_original = limpiar_texto_busqueda(
-        busqueda_original
-    )
-
-    prompt_emergencia = limpiar_texto_busqueda(
-        prompt_emergencia
-    )
-
-    texto = limpiar_texto_busqueda(
-        texto
     )
 
     consultas = []
 
-    # 1. Búsqueda exacta
-    if busqueda_original:
+    # --------------------------------------------------------
+    # 1. Exacta
+    # --------------------------------------------------------
+
+    if busqueda:
 
         consultas.append(
-            f'"{personaje}" {busqueda_original}'
+            f'"{personaje}" {busqueda}'
         )
 
+    # --------------------------------------------------------
     # 2. Artwork
-    if busqueda_original:
+    # --------------------------------------------------------
+
+    if busqueda:
 
         consultas.append(
-            f'"{personaje}" {busqueda_original} artwork'
+            f'"{personaje}" {busqueda} artwork'
         )
 
+    # --------------------------------------------------------
     # 3. Illustration
-    if busqueda_original:
+    # --------------------------------------------------------
+
+    if busqueda:
 
         consultas.append(
-            f'"{personaje}" {busqueda_original} illustration'
+            f'"{personaje}" {busqueda} illustration'
         )
 
-    # 4. Comic art
-    if busqueda_original:
+    # --------------------------------------------------------
+    # 4. Comic
+    # --------------------------------------------------------
+
+    if busqueda:
 
         consultas.append(
-            f'"{personaje}" {busqueda_original} comic art'
+            f'"{personaje}" {busqueda} comic art'
         )
 
-    # 5. Prompt visual
-    if prompt_emergencia:
+    # --------------------------------------------------------
+    # 5. Prompt
+    # --------------------------------------------------------
+
+    if prompt:
 
         consultas.append(
-            f'"{personaje}" {prompt_emergencia}'
+            f'"{personaje}" {prompt}'
         )
 
-    # 6. Palabras del texto
+    # --------------------------------------------------------
+    # 6. Texto
+    # --------------------------------------------------------
+
     palabras = palabras_importantes(
         texto
     )
@@ -1174,7 +1631,10 @@ def crear_consultas_imagen(
             + " artwork"
         )
 
+    # --------------------------------------------------------
     # 7. Último recurso
+    # --------------------------------------------------------
+
     consultas.append(
         f'"{personaje}" character artwork'
     )
@@ -1185,16 +1645,13 @@ def crear_consultas_imagen(
 
     for consulta in consultas:
 
-        consulta = consulta.strip()
-
-        clave = normalizar_para_comparar(
-            consulta
+        clave = (
+            normalizar_para_comparar(
+                consulta
+            )
         )
 
-        if (
-            consulta
-            and clave not in vistas
-        ):
+        if clave not in vistas:
 
             vistas.add(
                 clave
@@ -1208,7 +1665,7 @@ def crear_consultas_imagen(
 
 
 # ============================================================
-# 15. BUSCAR IMAGEN RELEVANTE
+# 16. BUSCADOR DE IMÁGENES
 # ============================================================
 
 async def buscar_imagen_relevante(
@@ -1238,7 +1695,7 @@ async def buscar_imagen_relevante(
         )
 
     print(
-        "\n   🔎 Consultas de imágenes:"
+        "\n   🔎 BUSCANDO IMAGEN"
     )
 
     for consulta in consultas:
@@ -1250,17 +1707,18 @@ async def buscar_imagen_relevante(
     candidatos = []
 
     # ========================================================
-    # BÚSQUEDAS
+    # RECOPILAR RESULTADOS
     # ========================================================
 
-    for numero_consulta, consulta in enumerate(
-        consultas
+    for numero, consulta in enumerate(
+        consultas,
+        start=1
     ):
 
         try:
 
             await asyncio.sleep(
-                1.2
+                1.1
             )
 
             buscador = DDGS()
@@ -1276,7 +1734,7 @@ async def buscar_imagen_relevante(
 
                         safesearch="off",
 
-                        max_results=35,
+                        max_results=40,
 
                         page=1,
 
@@ -1288,43 +1746,45 @@ async def buscar_imagen_relevante(
 
                 resultados = list(
                     buscador.images(
+
                         consulta,
-                        max_results=35
+
+                        max_results=40
                     )
                 )
 
             print(
-                f"   [+] Búsqueda "
-                f"{numero_consulta + 1}: "
+                f"   [+] Búsqueda {numero}: "
                 f"{len(resultados)} resultados"
             )
 
             for resultado in resultados:
 
-                url_foto = (
+                url = (
                     resultado.get(
                         "image"
                     )
                 )
 
-                if not url_foto:
+                if not url:
+
                     continue
 
-                if (
-                    url_foto
-                    in urls_usadas
-                ):
+                if url in urls_usadas:
+
                     continue
 
-                score = puntuacion_imagen(
+                score = (
+                    puntuacion_imagen(
 
-                    resultado,
+                        resultado,
 
-                    personaje,
+                        personaje,
 
-                    consulta,
+                        consulta,
 
-                    es_apertura
+                        es_apertura
+                    )
                 )
 
                 candidatos.append(
@@ -1338,7 +1798,8 @@ async def buscar_imagen_relevante(
         except Exception as e:
 
             print(
-                f"   [!] Error en búsqueda: {e}"
+                "   [!] Error en búsqueda: "
+                f"{e}"
             )
 
             continue
@@ -1353,44 +1814,51 @@ async def buscar_imagen_relevante(
     )
 
     print(
-        f"   [+] Candidatos totales: "
+        f"   [+] Candidatos: "
         f"{len(candidatos)}"
     )
 
-    minimo_score = (
-        28
-        if es_apertura
-        else 18
-    )
+    # Apertura MUCHO más exigente.
+    if es_apertura:
+
+        minimo_score = 70
+
+    else:
+
+        minimo_score = 18
+
+    # ========================================================
+    # DESCARGAR Y ANALIZAR IMÁGENES
+    # ========================================================
 
     probados = 0
 
-    # ========================================================
-    # PROBAR RESULTADOS
-    # ========================================================
-
     for score, resultado, consulta in candidatos:
 
-        if probados >= 50:
+        if probados >= 70:
 
             break
 
         probados += 1
 
-        url_foto = resultado.get(
-            "image"
+        if score < minimo_score:
+
+            continue
+
+        url = (
+            resultado.get(
+                "image"
+            )
         )
 
-        if not url_foto:
+        if not url:
+
             continue
 
-        if score < minimo_score:
-            continue
-
-        texto_url = url_foto.lower()
+        url_lower = url.lower()
 
         if any(
-            palabra in texto_url
+            palabra in url_lower
             for palabra in [
                 "advert",
                 "banner",
@@ -1405,14 +1873,14 @@ async def buscar_imagen_relevante(
         try:
 
             print(
-                f"   [>] Probando imagen "
-                f"(score {score}): "
+                f"   [>] Probando "
+                f"score={score}: "
                 f"{resultado.get('title', '')[:100]}"
             )
 
-            r = requests.get(
+            respuesta = requests.get(
 
-                url_foto,
+                url,
 
                 headers={
 
@@ -1436,16 +1904,18 @@ async def buscar_imagen_relevante(
                     "https://www.bing.com/"
                 },
 
-                timeout=10,
+                timeout=12,
 
                 allow_redirects=True
             )
 
-            if r.status_code != 200:
+            if respuesta.status_code != 200:
 
                 continue
 
-            if len(r.content) < 8000:
+            if len(
+                respuesta.content
+            ) < 10000:
 
                 continue
 
@@ -1455,7 +1925,7 @@ async def buscar_imagen_relevante(
             ) as f:
 
                 f.write(
-                    r.content
+                    respuesta.content
                 )
 
             if not imagen_valida(
@@ -1464,11 +1934,68 @@ async def buscar_imagen_relevante(
 
                 continue
 
+            # ------------------------------------------------
+            # ANALIZAR LA IMAGEN ORIGINAL
+            # ANTES DE RECORTARLA
+            # ------------------------------------------------
+
+            calidad_ok, calidad_score = (
+                evaluar_calidad_visual(
+
+                    archivo_imagen,
+
+                    es_apertura
+                )
+            )
+
+            if not calidad_ok:
+
+                print(
+                    "      [-] Imagen descartada "
+                    "por calidad visual."
+                )
+
+                continue
+
+            score_final = (
+                score
+                + calidad_score
+            )
+
+            # ------------------------------------------------
+            # UMBRAL FINAL
+            # ------------------------------------------------
+
+            if es_apertura:
+
+                if score_final < 90:
+
+                    print(
+                        "      [-] Apertura no "
+                        "suficientemente buena."
+                    )
+
+                    continue
+
+            else:
+
+                if score_final < 25:
+
+                    continue
+
+            # ------------------------------------------------
+            # ADAPTAR
+            # ------------------------------------------------
+
             if not adaptar_imagen_vertical(
                 archivo_imagen
             ):
 
                 continue
+
+            # ------------------------------------------------
+            # HASH
+            # ------------------------------------------------
 
             hash_actual = hash_imagen(
                 archivo_imagen
@@ -1486,12 +2013,16 @@ async def buscar_imagen_relevante(
 
                 continue
 
+            # ------------------------------------------------
+            # ACEPTADA
+            # ------------------------------------------------
+
             hashes_usados.add(
                 hash_actual
             )
 
             urls_usadas.add(
-                url_foto
+                url
             )
 
             print(
@@ -1499,7 +2030,18 @@ async def buscar_imagen_relevante(
             )
 
             print(
-                f"      Score: {score}"
+                f"      Score búsqueda: "
+                f"{score}"
+            )
+
+            print(
+                f"      Score visual: "
+                f"{calidad_score}"
+            )
+
+            print(
+                f"      Score final: "
+                f"{score_final}"
             )
 
             print(
@@ -1513,7 +2055,8 @@ async def buscar_imagen_relevante(
             )
 
             print(
-                f"      Consulta: {consulta}"
+                "      Consulta: "
+                + consulta
             )
 
             return True
@@ -1521,21 +2064,21 @@ async def buscar_imagen_relevante(
         except Exception as e:
 
             print(
-                f"      [-] No se pudo usar: {e}"
+                f"      [-] Error usando imagen: {e}"
             )
 
             continue
 
     print(
-        "   ❌ No se encontró una imagen "
-        "suficientemente relevante."
+        "   ❌ No se encontró una "
+        "imagen suficientemente buena."
     )
 
     return False
 
 
 # ============================================================
-# 16. PLAN B: IMAGEN IA
+# 17. GENERAR IMAGEN CON IA
 # ============================================================
 
 async def generar_imagen_ia(
@@ -1547,9 +2090,11 @@ async def generar_imagen_ia(
 ):
 
     prompt_emergencia = (
-        escena.get(
-            "prompt_emergencia",
-            ""
+        limpiar_texto_busqueda(
+            escena.get(
+                "prompt_emergencia",
+                ""
+            )
         )
     )
 
@@ -1557,39 +2102,50 @@ async def generar_imagen_ia(
 
         prompt_final = (
 
-            f"Create a clear character portrait of "
-            f"{personaje}. "
+            f"Create a clean vertical character image "
+            f"of {personaje}. "
 
             f"{prompt_emergencia}. "
 
-            f"The main subject MUST clearly and "
-            f"immediately be {personaje}. "
+            f"The main subject MUST unmistakably be "
+            f"{personaje}. "
 
-            "Make the character large and clearly visible. "
+            "The character must be centered. "
 
-            "Full body or strong character portrait. "
+            "The character must be large and clearly visible. "
 
-            "Recognizable face, costume and silhouette. "
+            "Show the face, costume and silhouette clearly. "
 
-            "No generic background. "
+            "Prefer full body or three-quarter body portrait. "
 
-            "No landscape. "
+            "Professional superhero promotional artwork. "
+
+            "Strong clean composition. "
+
+            "Do not put the character on the far left "
+            "or far right. "
+
+            "Do not leave half of the image empty. "
+
+            "Do not create a huge black empty background. "
+
+            "Do not create a screenshot. "
+
+            "Do not create a phone photo. "
+
+            "Do not create a social media screenshot. "
+
+            "Do not create a photo of a physical comic book. "
+
+            "Do not create someone holding a comic book. "
+
+            "Do not create a comic store. "
 
             "No random people. "
 
-            "No person holding a comic book. "
+            "No unrelated characters. "
 
-            "No photograph of a physical comic book. "
-
-            "No store. "
-
-            "No phone photographing a comic. "
-
-            "No text labels. "
-
-            "Vertical 9:16 composition. "
-
-            "High quality superhero artwork."
+            "Vertical 9:16."
         )
 
     else:
@@ -1601,62 +2157,53 @@ async def generar_imagen_ia(
             f"The main subject MUST clearly be "
             f"{personaje}. "
 
-            "Show the exact character, action, "
-            "object or situation being discussed. "
-
-            "Do not create a generic portrait "
-            "unless the scene is actually about the character. "
+            "Show the exact subject, action, object "
+            "or event being discussed. "
 
             "Do not create a generic landscape. "
 
-            "Do not create an empty environment. "
-
-            "Do not create sports imagery. "
-
-            "Do not create calendars. "
+            "Do not create an unrelated portrait. "
 
             "Do not create random people. "
 
-            "Do not create a photograph of a physical comic book. "
+            "Do not create a photo of a physical comic book. "
 
-            "Do not create a person holding a comic book. "
+            "Do not create someone holding a comic book. "
 
-            "Do not create a phone taking a picture of a comic. "
+            "Do not create a smartphone photograph "
+            "of a comic. "
 
-            "Prefer recognizable superhero artwork. "
+            "Prefer clear superhero artwork. "
 
-            "Vertical 9:16 composition. "
-
-            "Highly detailed comic or official-style artwork."
+            "Vertical 9:16."
         )
 
-    url_img = (
+    url = (
 
         "https://image.pollinations.ai/prompt/"
 
-        f"{urllib.parse.quote(prompt_final)}"
+        + urllib.parse.quote(
+            prompt_final
+        )
 
-        "?width=720"
-
-        "&height=1280"
-
-        "&nologo=true"
-
-        "&model=flux"
+        + "?width=720"
+        + "&height=1280"
+        + "&nologo=true"
+        + "&model=flux"
     )
 
-    for intento_img in range(3):
+    for intento in range(3):
 
         try:
 
             print(
                 f"   [IA] Intento "
-                f"{intento_img + 1}/3"
+                f"{intento + 1}/3"
             )
 
-            r = requests.get(
+            respuesta = requests.get(
 
-                url_img,
+                url,
 
                 headers={
                     "User-Agent":
@@ -1666,7 +2213,7 @@ async def generar_imagen_ia(
                 timeout=45
             )
 
-            if r.status_code != 200:
+            if respuesta.status_code != 200:
 
                 await asyncio.sleep(
                     2
@@ -1680,12 +2227,31 @@ async def generar_imagen_ia(
             ) as f:
 
                 f.write(
-                    r.content
+                    respuesta.content
                 )
 
             if not imagen_valida(
                 archivo_imagen
             ):
+
+                continue
+
+            # La IA también pasa por control visual.
+            calidad_ok, calidad_score = (
+                evaluar_calidad_visual(
+
+                    archivo_imagen,
+
+                    es_apertura
+                )
+            )
+
+            if not calidad_ok:
+
+                print(
+                    "   [IA] Imagen descartada "
+                    "por calidad visual."
+                )
 
                 continue
 
@@ -1716,7 +2282,12 @@ async def generar_imagen_ia(
             )
 
             print(
-                "   [+] Imagen IA válida."
+                "   ✅ Imagen IA aceptada."
+            )
+
+            print(
+                f"      Calidad visual: "
+                f"{calidad_score}"
             )
 
             return True
@@ -1735,7 +2306,7 @@ async def generar_imagen_ia(
 
 
 # ============================================================
-# 17. EXTRAER JSON
+# 18. EXTRAER JSON
 # ============================================================
 
 def extraer_json(
@@ -1779,18 +2350,18 @@ def extraer_json(
 
         pass
 
-    match = re.search(
+    coincidencia = re.search(
         r"\{.*\}",
         texto,
         re.DOTALL
     )
 
-    if match:
+    if coincidencia:
 
         try:
 
             return json.loads(
-                match.group(0)
+                coincidencia.group(0)
             )
 
         except Exception:
@@ -1801,7 +2372,7 @@ def extraer_json(
 
 
 # ============================================================
-# 18. VALIDAR GUION
+# 19. VALIDAR GUION
 # ============================================================
 
 def validar_guion(
@@ -1838,14 +2409,16 @@ def validar_guion(
 
         print(
             f"   [!] La IA generó "
-            f"{len(escenas)} escenas. "
-            f"Se necesitan exactamente "
-            f"{TOTAL_ESCENAS}."
+            f"{len(escenas)} escenas."
         )
 
         return False
 
-    for i, escena in enumerate(
+    # ========================================================
+    # VALIDAR ESCENAS
+    # ========================================================
+
+    for indice, escena in enumerate(
         escenas
     ):
 
@@ -1874,42 +2447,71 @@ def validar_guion(
 
             return False
 
-        if i == 0:
+        # ----------------------------------------------------
+        # TODAS LAS BÚSQUEDAS DEBEN MENCIONAR EL PERSONAJE
+        # ----------------------------------------------------
 
-            texto_apertura = (
-                normalizar_para_comparar(
-                    escena["texto"]
-                )
+        personaje_norm = (
+            normalizar_para_comparar(
+                personaje
+            )
+        )
+
+        busqueda_norm = (
+            normalizar_para_comparar(
+                escena[
+                    "busqueda_internet"
+                ]
+            )
+        )
+
+        if personaje_norm not in busqueda_norm:
+
+            print(
+                f"   [!] Escena {indice + 1} "
+                "no contiene el personaje "
+                "en la búsqueda."
             )
 
-            personaje_norm = (
-                normalizar_para_comparar(
-                    personaje
-                )
-            )
+            return False
 
-            partes = (
-                personaje_norm.split()
-            )
+    # ========================================================
+    # APERTURA
+    # ========================================================
 
-            if not all(
-                parte in texto_apertura
-                for parte in partes
-            ):
+    texto_apertura = (
+        normalizar_para_comparar(
+            escenas[0]["texto"]
+        )
+    )
 
-                print(
-                    "   [!] La apertura "
-                    "no menciona claramente "
-                    "el personaje."
-                )
+    personaje_norm = (
+        normalizar_para_comparar(
+            personaje
+        )
+    )
 
-                return False
+    # El personaje tiene que aparecer al principio,
+    # no después de varias frases.
+    primeras_palabras = " ".join(
+        texto_apertura.split()[:8]
+    )
+
+    if personaje_norm not in primeras_palabras:
+
+        print(
+            "   [!] El personaje no "
+            "aparece al principio "
+            "de la apertura."
+        )
+
+        return False
 
     return True
 
 
 # ============================================================
-# 19. GENERAR GUION
+# 20. GENERAR GUION CON GROQ
 # ============================================================
 
 async def generar_guion(
@@ -1923,8 +2525,9 @@ async def generar_guion(
         else "Ninguno todavía."
     )
 
+    # Mandamos bastante historial.
     personajes_texto = ", ".join(
-        personajes_usados[-30:]
+        personajes_usados
     )
 
     if not personajes_texto:
@@ -1950,45 +2553,76 @@ HISTORIAL:
 
 {historial_limitado}
 
-No repitas personajes ya utilizados.
-No repitas curiosidades ya utilizadas.
-Busca un personaje diferente.
+NO repitas personajes ya utilizados.
+NO repitas curiosidades ya utilizadas.
 
 ============================================================
-ESTRUCTURA OBLIGATORIA
+ESTRUCTURA
 ============================================================
 
-El vídeo tendrá EXACTAMENTE 6 escenas.
+Exactamente 6 escenas.
 
-ESCENA 1:
-APERTURA.
+1 APERTURA
++
+5 CURIOSIDADES
 
-ESCENAS 2, 3, 4, 5 y 6:
-5 curiosidades.
+Nunca generes 7 curiosidades.
 
-TOTAL:
+Nunca generes 7 escenas.
 
-1 APERTURA + 5 CURIOSIDADES = 6 ESCENAS.
-
-NO 7 curiosidades.
-
-NO 7 escenas.
-
-NO 8 escenas.
-
-NO más de 5 curiosidades.
+Nunca generes 8 escenas.
 
 ============================================================
 ESCENA 1 — APERTURA
 ============================================================
 
-La primera frase debe dejar CLARÍSIMO
-de quién va el vídeo.
+La primera frase debe identificar claramente
+de quién trata el vídeo.
+
+MUY IMPORTANTE:
 
 El nombre del personaje debe aparecer
-en la primera frase.
+en las primeras palabras.
 
-Puedes variar entre:
+Mejor aún:
+
+empieza directamente con el personaje.
+
+Ejemplos:
+
+"Batman tiene una de las historias más extrañas..."
+
+"Black Panther esconde cinco detalles..."
+
+"¿Sabías que Spider-Man..."
+
+"Thor tiene un poder que..."
+
+"Deadpool..."
+
+NO hagas:
+
+"Hay cinco curiosidades que..."
+
+y mencionar al personaje mucho después.
+
+El espectador tiene que saber
+en los primeros segundos
+de quién se está hablando.
+
+NO empieces con:
+
+"Hola."
+
+"Hoy vamos a hablar de..."
+
+============================================================
+TÍTULOS Y APERTURAS
+============================================================
+
+No todos deben empezar igual.
+
+Puedes variar:
 
 "¿Sabías que Batman...?"
 
@@ -1996,74 +2630,39 @@ Puedes variar entre:
 
 "Esto es lo que no te contaron sobre Batman."
 
-"Hay cosas de Batman que casi nadie conoce."
+"Batman tiene secretos que..."
 
-"Si creías conocer a Batman, espera a ver esto."
+"Si creías conocer a Batman..."
 
-"No vas a creer estas curiosidades sobre Batman."
-
-NO uses siempre "¿Sabías que?".
-
-NO empieces con "Hola".
-
-NO empieces con "Hoy vamos a hablar de".
-
-La apertura debe ser directa.
+"Hay cinco detalles de Batman..."
 
 ============================================================
-PRIMERA IMAGEN
+5 CURIOSIDADES
 ============================================================
 
-La primera imagen NO debe representar todavía
-una curiosidad concreta.
+Genera exactamente 5.
 
-Debe servir para identificar claramente
-al personaje.
+Tienen que ser:
 
-Debe verse muy bien:
-
-- retrato
-- cuerpo entero
-- arte oficial
-- ilustración
-- cómic
-- imagen promocional
-- pose icónica
-
-NO:
-
-- una portada fotografiada
-- una persona sujetando un cómic
-- una estantería
-- una tienda
-- una foto del cómic físico
-- una imagen donde apenas se vea el personaje
-
-============================================================
-CURIOSIDADES
-============================================================
-
-Genera EXACTAMENTE 5.
-
-Deben ser:
-
-- interesantes
+- diferentes
 - sorprendentes
 - concretas
-- fáciles de entender
-- diferentes entre sí
-- apropiadas para un Short
+- fáciles de narrar
+- interesantes
+- verificables dentro del universo del personaje
 
 No repitas la misma idea.
 
 ============================================================
-IMÁGENES DE LAS CURIOSIDADES
+IMÁGENES
 ============================================================
 
-Cada imagen tiene que representar
-lo que se está contando EN ESA ESCENA.
+Esto es MUY IMPORTANTE.
 
-No hagas búsquedas genéricas.
+Cada escena necesita una imagen
+relacionada con lo que se está diciendo.
+
+NO uses búsquedas genéricas.
 
 NO:
 
@@ -2073,12 +2672,12 @@ NO:
 
 "marvel character"
 
-"dc superhero"
+"dc hero"
 
 La búsqueda debe incluir:
 
 1. nombre exacto del personaje
-2. elemento concreto de la curiosidad
+2. elemento visual exacto de la escena
 
 Ejemplos:
 
@@ -2090,21 +2689,81 @@ Ejemplos:
 
 "Wolverine adamantium skeleton x ray comic"
 
-"Deadpool healing factor comic"
+"Black Panther vibranium suit abilities artwork"
 
-NO es obligatorio que todo sea cómic.
+============================================================
+PRIMERA IMAGEN
+============================================================
 
-Puede ser:
+La imagen de la escena 1 NO debe intentar
+representar todavía una curiosidad.
 
+Su función es presentar al personaje.
+
+Debe ser:
+
+- retrato claro
+- cuerpo entero
+- tres cuartos
 - arte oficial
 - ilustración
-- cómic
 - imagen promocional
-- arte conceptual
-- imagen del personaje
+- arte de cómic limpio
 
-Lo importante es que la imagen
-esté relacionada con la escena.
+El personaje debe estar:
+
+- centrado
+- grande
+- claramente visible
+
+NO:
+
+- personaje cortado a la izquierda
+- personaje cortado a la derecha
+- mitad de imagen negra
+- captura de pantalla
+- foto de móvil
+- interfaz de una app
+- persona sujetando un cómic
+- tienda de cómics
+- portada fotografiada
+- estantería
+- imagen prácticamente vacía
+
+============================================================
+OTRAS IMÁGENES
+============================================================
+
+No hace falta que todas sean cómics.
+
+Pueden ser:
+
+- arte oficial
+- ilustraciones
+- cómics
+- imágenes promocionales
+- conceptos
+- versiones del personaje
+
+Lo importante es que sean relevantes para la curiosidad.
+
+Si se habla de una transformación,
+muestra la transformación.
+
+Si se habla de un objeto,
+muestra el objeto.
+
+Si se habla de un traje,
+muestra el traje.
+
+Si se habla de un poder,
+muestra el poder.
+
+Si se habla de una batalla,
+muestra la batalla.
+
+Si se habla de una versión alternativa,
+muestra esa versión.
 
 ============================================================
 FORMATO
@@ -2113,7 +2772,7 @@ FORMATO
 Devuelve SOLO JSON.
 
 {{
-  "personaje": "Nombre exacto",
+  "personaje": "Nombre exacto del personaje",
 
   "titulo_youtube":
   "Título corto y atractivo",
@@ -2130,13 +2789,13 @@ Devuelve SOLO JSON.
       "tipo": "apertura",
 
       "texto":
-      "Apertura mencionando claramente el personaje.",
+      "Primera frase identificando claramente al personaje.",
 
       "busqueda_internet":
-      "Exact character name + clear character visual in English",
+      "Exact character name + clear centered character portrait in English",
 
       "prompt_emergencia":
-      "Exact character name + clear character portrait in English"
+      "Exact character name + centered full body portrait in English"
     }},
 
     {{
@@ -2146,10 +2805,10 @@ Devuelve SOLO JSON.
       "Primera curiosidad.",
 
       "busqueda_internet":
-      "Exact character name + specific visual subject in English",
+      "Exact character name + exact visual subject in English",
 
       "prompt_emergencia":
-      "Exact character name + specific visual description in English"
+      "Exact character name + exact visual subject in English"
     }},
 
     {{
@@ -2159,10 +2818,10 @@ Devuelve SOLO JSON.
       "Segunda curiosidad.",
 
       "busqueda_internet":
-      "Exact character name + specific visual subject in English",
+      "Exact character name + exact visual subject in English",
 
       "prompt_emergencia":
-      "Exact character name + specific visual description in English"
+      "Exact character name + exact visual subject in English"
     }},
 
     {{
@@ -2172,10 +2831,10 @@ Devuelve SOLO JSON.
       "Tercera curiosidad.",
 
       "busqueda_internet":
-      "Exact character name + specific visual subject in English",
+      "Exact character name + exact visual subject in English",
 
       "prompt_emergencia":
-      "Exact character name + specific visual description in English"
+      "Exact character name + exact visual subject in English"
     }},
 
     {{
@@ -2185,10 +2844,10 @@ Devuelve SOLO JSON.
       "Cuarta curiosidad.",
 
       "busqueda_internet":
-      "Exact character name + specific visual subject in English",
+      "Exact character name + exact visual subject in English",
 
       "prompt_emergencia":
-      "Exact character name + specific visual description in English"
+      "Exact character name + exact visual subject in English"
     }},
 
     {{
@@ -2198,28 +2857,14 @@ Devuelve SOLO JSON.
       "Quinta curiosidad.",
 
       "busqueda_internet":
-      "Exact character name + specific visual subject in English",
+      "Exact character name + exact visual subject in English",
 
       "prompt_emergencia":
-      "Exact character name + specific visual description in English"
+      "Exact character name + exact visual subject in English"
     }}
 
   ]
 }}
-
-REGLAS FINALES:
-
-EXACTAMENTE 6 ESCENAS.
-
-1 APERTURA.
-
-5 CURIOSIDADES.
-
-La primera escena menciona
-al personaje.
-
-La primera imagen muestra
-claramente al personaje.
 """
 
     schema = {
@@ -2248,9 +2893,9 @@ claramente al personaje.
 
                 "type": "array",
 
-                "minItems": TOTAL_ESCENAS,
+                "minItems": 6,
 
-                "maxItems": TOTAL_ESCENAS,
+                "maxItems": 6,
 
                 "items": {
 
@@ -2259,7 +2904,9 @@ claramente al personaje.
                     "properties": {
 
                         "tipo": {
+
                             "type": "string",
+
                             "enum": [
                                 "apertura",
                                 "curiosidad"
@@ -2313,6 +2960,10 @@ claramente al personaje.
         "additionalProperties": False
     }
 
+    # ========================================================
+    # INTENTOS
+    # ========================================================
+
     for intento in range(8):
 
         try:
@@ -2330,8 +2981,11 @@ claramente al personaje.
                     messages=[
 
                         {
-                            "role": "user",
-                            "content": prompt
+                            "role":
+                            "user",
+
+                            "content":
+                            prompt
                         }
 
                     ],
@@ -2340,7 +2994,8 @@ claramente al personaje.
 
                     response_format={
 
-                        "type": "json_schema",
+                        "type":
+                        "json_schema",
 
                         "json_schema": {
 
@@ -2373,8 +3028,7 @@ claramente al personaje.
             ):
 
                 print(
-                    "   ❌ Guion inválido. "
-                    "Reintentando..."
+                    "   ❌ Guion inválido."
                 )
 
                 await asyncio.sleep(
@@ -2384,7 +3038,9 @@ claramente al personaje.
                 continue
 
             personaje = (
-                datos["personaje"]
+                datos[
+                    "personaje"
+                ]
             )
 
             personaje_norm = (
@@ -2392,6 +3048,10 @@ claramente al personaje.
                     personaje
                 )
             )
+
+            # ------------------------------------------------
+            # NO REPETIR PERSONAJE
+            # ------------------------------------------------
 
             repetido = False
 
@@ -2404,8 +3064,8 @@ claramente al personaje.
                 )
 
                 if (
-                    personaje_norm
-                    == usado_norm
+                    usado_norm
+                    == personaje_norm
                 ):
 
                     repetido = True
@@ -2415,7 +3075,7 @@ claramente al personaje.
             if repetido:
 
                 print(
-                    f"   ❌ Personaje repetido: "
+                    f"   ❌ Personaje ya usado: "
                     f"{personaje}"
                 )
 
@@ -2426,7 +3086,7 @@ claramente al personaje.
                 continue
 
             # ------------------------------------------------
-            # FORZAR TIPOS
+            # NORMALIZAR TIPOS
             # ------------------------------------------------
 
             datos["escenas"][0][
@@ -2458,7 +3118,7 @@ claramente al personaje.
 
 
 # ============================================================
-# 20. PROGRAMA PRINCIPAL
+# 21. PROGRAMA PRINCIPAL
 # ============================================================
 
 async def main():
@@ -2487,7 +3147,9 @@ async def main():
         "historial/historial_friki.txt"
     )
 
-    historial = cargar_historial()
+    historial = (
+        cargar_historial()
+    )
 
     personajes_usados = (
         extraer_personajes_historial(
@@ -2501,9 +3163,9 @@ async def main():
     )
 
     print(
-        "2. Personajes recientes bloqueados: "
+        "2. Personajes ya utilizados: "
         + str(
-            personajes_usados[-12:]
+            personajes_usados[-15:]
         )
     )
 
@@ -2551,15 +3213,18 @@ async def main():
     )
 
     print(
-        f"   Personaje: {personaje}"
+        f"   Personaje: "
+        f"{personaje}"
     )
 
     print(
-        f"   Título: {titulo_youtube}"
+        f"   Título: "
+        f"{titulo_youtube}"
     )
 
     print(
-        f"   Escenas: {len(escenas)}"
+        f"   Escenas: "
+        f"{len(escenas)}"
     )
 
     print(
@@ -2581,6 +3246,10 @@ async def main():
 
     urls_imagenes_usadas = set()
 
+    # ========================================================
+    # GENERACIÓN
+    # ========================================================
+
     for i, escena in enumerate(
         escenas
     ):
@@ -2590,22 +3259,27 @@ async def main():
         )
 
         print(
-            "\n--- Preparando escena "
-            f"{i + 1}/{TOTAL_ESCENAS} ---"
+            "\n----------------------------------------"
+        )
+
+        print(
+            f"ESCENA {i + 1}/{TOTAL_ESCENAS}"
+        )
+
+        print(
+            "----------------------------------------"
         )
 
         if es_apertura:
 
             print(
-                "   ⭐ APERTURA: "
-                "buscando imagen clara del personaje"
+                "⭐ APERTURA DEL PERSONAJE"
             )
 
         else:
 
             print(
-                "   🔎 Curiosidad: "
-                "buscando imagen relacionada"
+                "🔎 CURIOSIDAD"
             )
 
         texto = escena[
@@ -2625,7 +3299,7 @@ async def main():
         # ====================================================
 
         print(
-            "Grabando voz..."
+            "🎙️ Grabando voz..."
         )
 
         comunicador = edge_tts.Communicate(
@@ -2644,7 +3318,7 @@ async def main():
         )
 
         # ====================================================
-        # IMAGEN
+        # IMAGEN WEB
         # ====================================================
 
         imagen_descargada = (
@@ -2671,8 +3345,8 @@ async def main():
         if not imagen_descargada:
 
             print(
-                "   [+] Plan B: "
-                "generando imagen con IA..."
+                "\n   🧠 PLAN B: "
+                "GENERANDO IMAGEN CON IA"
             )
 
             imagen_descargada = (
@@ -2691,20 +3365,20 @@ async def main():
             )
 
         # ====================================================
-        # SI NO HAY IMAGEN
+        # SIN IMAGEN = ABORTAR
         # ====================================================
 
         if not imagen_descargada:
 
             print(
                 f"\n❌ No se pudo conseguir "
-                f"una imagen válida para "
+                f"una imagen buena para "
                 f"la escena {i + 1}."
             )
 
             print(
-                "❌ NO se publicará "
-                "el vídeo."
+                "❌ NO SE PUBLICARÁ "
+                "EL VÍDEO."
             )
 
             return
@@ -2723,16 +3397,31 @@ async def main():
 
         palabras = texto.split()
 
+        # Apertura:
+        # bloques de 5 palabras para que
+        # el personaje aparezca visible
+        # desde el primer subtítulo.
+        #
+        # Curiosidades:
+        # bloques de 3 palabras.
+        if es_apertura:
+
+            tamano_chunk = 5
+
+        else:
+
+            tamano_chunk = 3
+
         chunks = [
 
             " ".join(
-                palabras[j:j + 3]
+                palabras[j:j + tamano_chunk]
             )
 
             for j in range(
                 0,
                 len(palabras),
-                3
+                tamano_chunk
             )
         ]
 
@@ -2762,7 +3451,7 @@ async def main():
             chunks
         ):
 
-            num_pal_chunk = len(
+            numero_palabras = len(
                 chunk.split()
             )
 
@@ -2773,13 +3462,13 @@ async def main():
                 *
 
                 (
-                    num_pal_chunk
+                    numero_palabras
                     /
                     palabras_totales
                 )
             )
 
-            ruta_sub = (
+            ruta_subtitulo = (
                 crear_imagen_subtitulo(
 
                     chunk,
@@ -2788,10 +3477,10 @@ async def main():
                 )
             )
 
-            clip_sub = (
+            clip_subtitulo = (
 
                 ImageClip(
-                    ruta_sub
+                    ruta_subtitulo
                 )
 
                 .with_duration(
@@ -2811,7 +3500,7 @@ async def main():
             )
 
             elementos_escena.append(
-                clip_sub
+                clip_subtitulo
             )
 
             tiempo_actual += (
@@ -2843,7 +3532,7 @@ async def main():
 
         print(
             "❌ ERROR: "
-            f"Solo se generaron "
+            f"Se generaron "
             f"{len(clips_de_video)} escenas."
         )
 
@@ -2854,7 +3543,7 @@ async def main():
     # ========================================================
 
     print(
-        "\n🎬 Ensamblando el vídeo final..."
+        "\n🎬 ENSAMBLANDO VÍDEO..."
     )
 
     video_final = (
@@ -2879,26 +3568,31 @@ async def main():
         try:
 
             print(
-                "   [+] Descargando música..."
+                "   🎵 Descargando música..."
             )
 
             musica_path = (
                 "cache/musica.mp3"
             )
 
-            r = requests.get(
+            respuesta_musica = (
+                requests.get(
 
-                musica_url,
+                    musica_url,
 
-                timeout=20,
+                    timeout=20,
 
-                headers={
-                    "User-Agent":
-                    "Mozilla/5.0"
-                }
+                    headers={
+                        "User-Agent":
+                        "Mozilla/5.0"
+                    }
+                )
             )
 
-            if r.status_code == 200:
+            if (
+                respuesta_musica.status_code
+                == 200
+            ):
 
                 with open(
                     musica_path,
@@ -2906,7 +3600,7 @@ async def main():
                 ) as f:
 
                     f.write(
-                        r.content
+                        respuesta_musica.content
                     )
 
                 musica_audio = (
@@ -2922,9 +3616,6 @@ async def main():
                     )
                 )
 
-                # Solo añadirla cuando cubra
-                # todo el vídeo para evitar
-                # problemas de duración.
                 if (
                     musica_audio.duration
                     >= video_final.duration
@@ -2937,11 +3628,7 @@ async def main():
                         )
                     )
 
-                    audio_original = (
-                        video_final.audio
-                    )
-
-                    if audio_original:
+                    if video_final.audio:
 
                         video_final = (
                             video_final
@@ -2950,7 +3637,7 @@ async def main():
                                 CompositeAudioClip(
                                     [
 
-                                        audio_original,
+                                        video_final.audio,
 
                                         musica_audio
 
@@ -2962,11 +3649,11 @@ async def main():
         except Exception as e:
 
             print(
-                f"   [!] No se pudo añadir música: {e}"
+                f"   [!] Error con música: {e}"
             )
 
     # ========================================================
-    # NOMBRE ARCHIVO
+    # NOMBRE DEL ARCHIVO
     # ========================================================
 
     titulo_limpio = re.sub(
@@ -2982,15 +3669,16 @@ async def main():
 
         f"video/Secretos_"
         f"{titulo_limpio}_"
-        f"{random.randint(1000,9999)}.mp4"
+        f"{random.randint(1000, 9999)}"
+        f".mp4"
     )
 
     # ========================================================
-    # EXPORTAR
+    # RENDER
     # ========================================================
 
     print(
-        "\n🎬 Renderizando vídeo..."
+        "\n🎬 RENDERIZANDO VÍDEO..."
     )
 
     video_final.write_videofile(
@@ -3031,20 +3719,22 @@ async def main():
             pass
 
     # ========================================================
-    # SUBIR A YOUTUBE
+    # YOUTUBE
     # ========================================================
 
-    publicado = subir_a_youtube(
+    publicado = (
+        subir_a_youtube(
 
-        archivo_final,
+            archivo_final,
 
-        titulo_youtube,
+            titulo_youtube,
 
-        descripcion_youtube
+            descripcion_youtube
+        )
     )
 
     # ========================================================
-    # ACTUALIZAR HISTORIAL
+    # HISTORIAL
     # ========================================================
 
     if publicado:
@@ -3065,15 +3755,13 @@ async def main():
             )
 
         print(
-            "✅ Historial actualizado."
+            "\n✅ HISTORIAL ACTUALIZADO"
         )
 
     else:
 
         print(
-            "❌ El vídeo no se añadió "
-            "al historial porque "
-            "YouTube no confirmó "
+            "\n❌ YouTube no confirmó "
             "la publicación."
         )
 
@@ -3091,7 +3779,7 @@ async def main():
 
 
 # ============================================================
-# 21. EJECUCIÓN
+# 22. EJECUCIÓN
 # ============================================================
 
 if __name__ == "__main__":

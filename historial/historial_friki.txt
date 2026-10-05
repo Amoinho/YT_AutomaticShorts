@@ -52,3 +52,18 @@ ESCENA: El linaje de Thor fue expandido en Thor #274 (1978) cuando se reveló qu
 ESCENA: Durante los años 90, Thor se unió al equipo Midnight Sons, luchando junto a Blade y Ghost Rider contra amenazas sobrenaturales.
 ESCENA: El diseñador John Buscema rediseñó la armadura de Thor en Thor #207, dándole un aspecto más inspirado en la estética nórdica tradicional y eliminando adornos futuristas.
 ==================================================
+
+==================================================
+FECHA: 2026-10-05 10:51:50
+ID_GUION: 8e15b69c597e72565041250512b03d2f4e834384aca0b4a38f8e7a666ed71ce9
+VIDEO_ID: aOd4wiVT0hM
+PERSONAJE: Batman
+TITULO: 7 curiosidades ocultas de Batman
+ESCENA: El símbolo del murciélago original, usado en el pecho de Batman en Detective Comics #27, mostraba alas totalmente extendidas y estaba dentro de un escudo circular, muy distinto al icónico óvalo amarillo que conocemos hoy.
+ESCENA: El traje original de Batman estaba hecho de una mezcla de lana y algodón, y la capa era de tela pesada, sin los modernos materiales antibalas; la idea del traje impermeable a balas surgió años después.
+ESCENA: En la década de 1940, Batman utilizó un vehículo llamado Batcycle que era en realidad una motocicleta modificada de la marca Harley‑Davidson, y apareció por primera vez en el cómic Detective Comics #61.
+ESCENA: En 1965, la editorial introdujo al primer perro compañero de Batman, Ace the Bat‑Hound, que protagonizó su propia serie de tiras cómicas y apareció en varios números de la serie de TV.
+ESCENA: El famoso Bat‑señal fue inspirado por una luz de advertencia usada por la Marina de los EE. UU. durante la Segunda Guerra Mundial, y su primer uso en los cómics fue en Detective Comics #60 (1942).
+ESCENA: En 1970, Batman tuvo una breve fase de cambio de color: en la serie Batman #232, su capa y su traje fueron dibujados en tonos azules y verdes como parte de una historia experimental de colores.
+ESCENA: En 1998, el guionista Jeph Loeb introdujo en la serie Batman: The Long Halloween una versión del personaje que nunca usa la palabra “Batman”, sino que se refiere a sí mismo como “El Caballero Oscuro”, marcando una rara excepción en los diálogos.
+==================================================

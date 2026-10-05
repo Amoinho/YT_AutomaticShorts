@@ -37,3 +37,18 @@ ESCENA: Deadpool fue el primer personaje de Marvel en romper la cuarta pared de 
 ESCENA: En 2016 se convirtió en el primer héroe de Marvel en protagonizar una película con clasificación R, marcando un hito para el cine de superhéroes.
 ESCENA: Originalmente fue concebido como una parodia del asesino de DC, Deathstroke, antes de que los editores le dieran su propia identidad única.
 ==================================================
+
+==================================================
+FECHA: 2026-10-05 09:05:26
+ID_GUION: 15bd20f4a4576e467a0ec2a00807cec414c54b5fe83bae4aa21499807e8f5a8d
+VIDEO_ID: 52WFpEepTak
+PERSONAJE: Thor
+TITULO: 7 curiosidades ocultas de Thor
+ESCENA: En su primera aparición, el traje de Thor incluía una capa, pero fue eliminada después del número #84 por Stan Lee, que consideró que la capa dificultaba el movimiento del personaje.
+ESCENA: El martillo de Thor no se llamó Mjölnir hasta el número #126 de Journey into Mystery; antes se le conocía simplemente como "The Hammer of the Gods".
+ESCENA: Thor perdió sus poderes y quedó convertido en mortal bajo la identidad de Dr. Donald Blake, cuyo nombre se inspiró en el médico que trató a Stan Lee por una infección en los años 60.
+ESCENA: En la serie Avengers #144 (1975), Thor derrota al Grandmaster en un duelo de poder, marcando una de sus primeras victorias contra un ser cósmico.
+ESCENA: El linaje de Thor fue expandido en Thor #274 (1978) cuando se reveló que su madre es la diosa de la Tierra, Gaea, conectándolo con la mitología griega.
+ESCENA: Durante los años 90, Thor se unió al equipo Midnight Sons, luchando junto a Blade y Ghost Rider contra amenazas sobrenaturales.
+ESCENA: El diseñador John Buscema rediseñó la armadura de Thor en Thor #207, dándole un aspecto más inspirado en la estética nórdica tradicional y eliminando adornos futuristas.
+==================================================

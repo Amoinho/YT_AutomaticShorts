@@ -1,6 +1,6 @@
 - Personaje: Moon Knight | Curiosidades contadas: Un spin‑off rechazado de Batman, un asesinato encubierto a un informante policial, un traje pensado para ser invisible con aleación lunar, la verdadera naturaleza depredadora de Khonshu y un pacto vampírico con Morbius.
 
-- Personaje: The Sentry (Marvel) | Curiosidades contadas: Un superhéroe creado como parodia, con un alter‑ego destructivo, una historia de guerra y una realidad que borró en un instante.
+- 
 - Personaje: Swamp Thing | Curiosidades contadas: Swamp Thing es la encarnación del Green, fue creado como un Frankenstein vegetal, murió y renació como hongo, fue el Avatar de la Naturaleza y su origen original fue mucho más oscuro.
 - Personaje: Eclipso | Curiosidades contadas: Eclipso nació como un cuento de terror, fue pensado para ser el sucesor del Espectro, encarna la verdadera esencia del Starheart, casi tuvo su propia serie de TV con Mike Mignola, y llegó a poseer a la Justice League reescribiendo la realidad.
 
@@ -8,19 +8,6 @@ Silver Surfer - 7 datos asombrosos del Silver Surfer que no conocías
 
 Silver Surfer - 7 datos asombrosos del Silver Surfer que no conocías
 
-==================================================
-FECHA: 2026-10-05 00:34:02
-ID_GUION: adfc8c1e172ef2518824cd528c56e649775bfcda227b4bbc2d8f1b4e6b45c9af
-VIDEO_ID: V1SCrGE5Q8g
-PERSONAJE: Doctor Strange
-TITULO: 7 curiosidades ocultas de Doctor Strange
-ESCENA: El Anciano, mentor de Strange, fue originalmente dibujado como una mujer en los cómics de los años 60.
-ESCENA: La Capa de Levitar no es solo una prenda; tiene conciencia propia y a veces actúa por su cuenta.
-ESCENA: El Ojo de Agamotto empezó como un simple amuleto para concentrar la magia, mucho antes de convertirse en la Piedra del Tiempo.
-ESCENA: En la saga "Infinity Wars" Strange llegó a ser el Hechicero Supremo de todo el multiverso, no solo de la Tierra.
-ESCENA: Steve Ditko y Stan Lee crearon a Strange inspirándose en los escritos ocultistas de Aleister Crowley.
-ESCENA: La Sanctum Sanctorum está basada en una dirección real: 177 Bleecker Street, un edificio que realmente existe en Nueva York.
-ESCENA: En la miniserie "Doctor Strange: The Oath" el Hechicero Supremo muere brevemente y regresa como un fantasma para resolver un misterio.
 ==================================================
 
 ==================================================
@@ -75,7 +62,7 @@ Hawkeye - 5 curiosidades ocultas de Hawkeye
 Batman - 5 curiosidades ocultas de Batman
 Black Panther - 5 curiosidades ocultas de Black Panther
 Doctor Fate - 5 curiosidades ocultas de Doctor Fate
-Spider-Man - 5 curiosidades ocultas de Spider-Man
+
 Daredevil - 5 curiosidades ocultas de Daredevil
 
 Loki - 5 curiosidades ocultas de Loki

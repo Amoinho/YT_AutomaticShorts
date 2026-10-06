@@ -2,27 +2,17 @@ name: Generar y publicar Short
 
 on:
   schedule:
-    # ========================================================
-    # CADA 4 HORAS
-    #
-    # 00:23
-    # 04:23
-    # 08:23
-    # 12:23
-    # 16:23
-    # 20:23
-    #
-    # Hora de Madrid
-    # ========================================================
     - cron: "23 */4 * * *"
       timezone: "Europe/Madrid"
 
-  # Permite ejecutarlo manualmente desde GitHub
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: youtube-bot-friki
+  cancel-in-progress: false
 
 jobs:
 
@@ -30,44 +20,22 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    # El bot puede tardar bastante generando imágenes,
-    # renderizando el vídeo y subiéndolo a YouTube.
-    timeout-minutes: 60
-
+    timeout-minutes: 45
 
     steps:
-
-      # ======================================================
-      # 1. DESCARGAR REPOSITORIO
-      # ======================================================
 
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-
-      # ======================================================
-      # 2. INSTALAR PYTHON
-      # ======================================================
-
       - name: Instalar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-
-      # ======================================================
-      # 3. INSTALAR FFMPEG Y FUENTES
-      # ======================================================
-
       - name: Instalar FFmpeg y fuentes
         run: |
-
-          echo "========================================"
-          echo "📦 INSTALANDO FFMPEG Y FUENTES"
-          echo "========================================"
-
           sudo apt-get update
 
           sudo apt-get install -y \
@@ -75,20 +43,8 @@ jobs:
             fonts-dejavu-core \
             fonts-liberation
 
-          echo "✅ FFmpeg y fuentes instalados"
-
-
-      # ======================================================
-      # 4. INSTALAR DEPENDENCIAS PYTHON
-      # ======================================================
-
       - name: Instalar dependencias
         run: |
-
-          echo "========================================"
-          echo "🐍 INSTALANDO DEPENDENCIAS PYTHON"
-          echo "========================================"
-
           python -m pip install --upgrade pip
 
           pip install \
@@ -103,18 +59,11 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
-          echo "✅ Dependencias instaladas"
-
-
-      # ======================================================
-      # 5. COMPROBAR ARCHIVOS
-      # ======================================================
-
       - name: Comprobar archivos
         run: |
 
           echo "========================================"
-          echo "🔎 COMPROBANDO ARCHIVOS"
+          echo "COMPROBANDO ARCHIVOS"
           echo "========================================"
 
           if [ ! -f "tiktokauto_friki.py" ]; then
@@ -136,213 +85,38 @@ jobs:
           echo "✅ client_secrets.json encontrado"
           echo "✅ token_youtube.pickle encontrado"
 
-
-      # ======================================================
-      # 6. COMPROBAR DDGS
-      # ======================================================
-
       - name: Comprobar DDGS
         run: |
-
-          echo "========================================"
-          echo "🔎 COMPROBANDO DDGS"
-          echo "========================================"
-
-          python -c "
-          from ddgs import DDGS
-          print('✅ DDGS OK')
-          "
-
-
-      # ======================================================
-      # 7. MOSTRAR INFORMACIÓN
-      # ======================================================
-
-      - name: Mostrar información de ejecución
-        run: |
-
-          echo "========================================"
-          echo "🕒 INFORMACIÓN DE EJECUCIÓN"
-          echo "========================================"
-
-          echo ""
-          echo "Hora UTC:"
-          date -u
-
-          echo ""
-          echo "Hora del servidor:"
-          date
-
-          echo ""
-          echo "Workflow:"
-          echo "${{ github.workflow }}"
-
-          echo ""
-          echo "Evento:"
-          echo "${{ github.event_name }}"
-
-          echo ""
-          echo "Rama:"
-          echo "${{ github.ref_name }}"
-
-          echo ""
-          echo "Run ID:"
-          echo "${{ github.run_id }}"
-
-          echo ""
-          echo "========================================"
-
-
-      # ======================================================
-      # 8. PREPARAR CARPETAS
-      # ======================================================
+          python -c "from ddgs import DDGS; print('✅ DDGS OK')"
 
       - name: Preparar carpetas
         run: |
-
-          echo "========================================"
-          echo "📁 PREPARANDO CARPETAS"
-          echo "========================================"
-
           mkdir -p historial
           mkdir -p cache
           mkdir -p video
-          mkdir -p musica_libre
-
-          echo "✅ Carpetas preparadas"
-
-
-      # ======================================================
-      # 9. LIMPIAR CACHE
-      # ======================================================
 
       - name: Limpiar cache
         run: |
-
-          echo "========================================"
-          echo "🧹 LIMPIANDO CACHE"
-          echo "========================================"
-
           rm -f cache/audio_*.mp3
           rm -f cache/imagen_*.jpg
           rm -f cache/subtitulo_*.png
-          rm -f cache/musica.mp3
           rm -f cache/musica_fondo.mp3
-
-          echo "✅ Cache limpiada"
-
-
-      # ======================================================
-      # 10. GENERAR Y PUBLICAR SHORT
-      # ======================================================
 
       - name: Generar y publicar Short
         run: |
 
-          echo ""
           echo "========================================"
           echo "🚀 INICIANDO BOT FRIKI"
           echo "========================================"
 
-          echo ""
-          echo "Hora de inicio:"
-          date
-
-          echo ""
-
-          # ==================================================
-          # IMPORTANTE:
-          #
-          # NO ponemos GROQ_API_KEY aquí.
-          #
-          # tiktokauto_friki.py ya tiene la API configurada
-          # directamente en el código principal.
-          # ==================================================
-
           python tiktokauto_friki.py
 
-          echo ""
           echo "========================================"
           echo "✅ BOT TERMINADO"
           echo "========================================"
 
-          echo ""
-          echo "Hora de finalización:"
-          date
-
-          echo ""
-          echo "========================================"
-
-
-      # ======================================================
-      # 11. MOSTRAR HISTORIAL
-      # ======================================================
-
-      - name: Mostrar historial
-        if: always()
-        run: |
-
-          echo "========================================"
-          echo "📚 HISTORIAL DEL BOT"
-          echo "========================================"
-
-          if [ -f "historial/historial_friki.txt" ]; then
-
-            echo "✅ historial_friki.txt encontrado"
-
-            echo ""
-            echo "Últimas entradas:"
-            echo "----------------------------------------"
-
-            tail -10 historial/historial_friki.txt
-
-            echo "----------------------------------------"
-
-          else
-
-            echo "⚠️ No existe historial_friki.txt"
-
-          fi
-
-
-      # ======================================================
-      # 12. MOSTRAR HISTORIAL DETALLADO
-      # ======================================================
-
-      - name: Comprobar historial detallado
-        if: always()
-        run: |
-
-          echo "========================================"
-          echo "📚 HISTORIAL DETALLADO"
-          echo "========================================"
-
-          if [ -f "historial/historial_friki_detallado.json" ]; then
-
-            echo "✅ Historial detallado encontrado"
-
-            echo ""
-            echo "Tamaño:"
-            wc -c historial/historial_friki_detallado.json
-
-          else
-
-            echo "ℹ️ Todavía no existe historial detallado"
-
-          fi
-
-
-      # ======================================================
-      # 13. GUARDAR HISTORIAL EN GITHUB
-      # ======================================================
-
       - name: Guardar historial
-        if: always()
         run: |
-
-          echo "========================================"
-          echo "💾 GUARDANDO HISTORIAL"
-          echo "========================================"
 
           git config user.name \
             "github-actions[bot]"
@@ -350,87 +124,19 @@ jobs:
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-
-          # --------------------------------------------------
-          # Añadir historial principal
-          # --------------------------------------------------
-
-          if [ -f "historial/historial_friki.txt" ]; then
-
-            git add historial/historial_friki.txt
-
-          fi
-
-
-          # --------------------------------------------------
-          # Añadir historial detallado
-          # --------------------------------------------------
-
-          if [ -f "historial/historial_friki_detallado.json" ]; then
-
-            git add historial/historial_friki_detallado.json
-
-          fi
-
-
-          # --------------------------------------------------
-          # Comprobar cambios
-          # --------------------------------------------------
+          git add historial/historial_friki.txt
 
           if git diff --cached --quiet; then
 
-            echo ""
-            echo "ℹ️ No hay cambios de historial que guardar."
+            echo "ℹ️ El historial no ha cambiado."
 
           else
-
-            echo ""
-            echo "📝 Hay cambios de historial."
 
             git commit \
               -m "Actualizar historial del bot friki"
 
-            echo "✅ Commit creado."
+            git push
 
-            # ------------------------------------------------
-            # Actualizar la rama antes del push
-            # ------------------------------------------------
-
-            git pull --rebase origin main
-
-            # ------------------------------------------------
-            # Intentar push hasta 3 veces
-            # ------------------------------------------------
-
-            for i in 1 2 3
-            do
-
-              echo ""
-              echo "📤 Intento de push $i/3..."
-
-              if git push origin HEAD:main; then
-
-                echo ""
-                echo "========================================"
-                echo "✅ HISTORIAL GUARDADO CORRECTAMENTE"
-                echo "========================================"
-
-                exit 0
-
-              fi
-
-              echo ""
-              echo "⚠️ Push fallido."
-              echo "🔄 Reintentando..."
-
-              sleep 5
-
-              git pull --rebase origin main
-
-            done
-
-            echo ""
-            echo "❌ No se pudo actualizar el repositorio."
-            exit 1
+            echo "✅ Historial actualizado correctamente."
 
           fi

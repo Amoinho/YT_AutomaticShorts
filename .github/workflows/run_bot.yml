@@ -2,17 +2,22 @@ name: Generar y publicar Short
 
 on:
   schedule:
-    # Cada 4 horas.
-    # 00:23, 04:23, 08:23, 12:23, 16:23 y 20:23
-    # hora de Madrid.
+    # Cada 4 horas, hora de Madrid:
+    # 00:23
+    # 04:23
+    # 08:23
+    # 12:23
+    # 16:23
+    # 20:23
     - cron: "23 */4 * * *"
       timezone: "Europe/Madrid"
 
-  # Permite lanzarlo manualmente desde GitHub.
+  # Permite ejecutar el bot manualmente
   workflow_dispatch:
 
 permissions:
   contents: write
+
 
 jobs:
 
@@ -20,9 +25,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    # Damos margen suficiente para búsquedas,
-    # generación, renderizado y subida.
+    # Tiempo máximo de una ejecución.
+    # El horario cada 4 horas NO depende de este valor.
     timeout-minutes: 60
+
 
     steps:
 
@@ -35,8 +41,9 @@ jobs:
         with:
           fetch-depth: 0
 
+
       # ======================================================
-      # 2. PYTHON
+      # 2. INSTALAR PYTHON
       # ======================================================
 
       - name: Instalar Python
@@ -44,8 +51,9 @@ jobs:
         with:
           python-version: "3.11"
 
+
       # ======================================================
-      # 3. FFMPEG Y FUENTES
+      # 3. INSTALAR FFMPEG Y FUENTES
       # ======================================================
 
       - name: Instalar FFmpeg y fuentes
@@ -58,8 +66,9 @@ jobs:
             fonts-dejavu-core \
             fonts-liberation
 
+
       # ======================================================
-      # 4. DEPENDENCIAS PYTHON
+      # 4. INSTALAR DEPENDENCIAS
       # ======================================================
 
       - name: Instalar dependencias
@@ -78,6 +87,7 @@ jobs:
             google-auth \
             google-auth-oauthlib \
             google-auth-httplib2
+
 
       # ======================================================
       # 5. COMPROBAR ARCHIVOS
@@ -109,6 +119,7 @@ jobs:
           echo "✅ client_secrets.json encontrado"
           echo "✅ token_youtube.pickle encontrado"
 
+
       # ======================================================
       # 6. COMPROBAR DDGS
       # ======================================================
@@ -121,17 +132,19 @@ jobs:
           print('✅ DDGS OK')
           "
 
+
       # ======================================================
-      # 7. INFORMACIÓN DE LA EJECUCIÓN
+      # 7. MOSTRAR INFORMACIÓN DE LA EJECUCIÓN
       # ======================================================
 
-      - name: Mostrar horario de ejecución
+      - name: Mostrar información
         run: |
 
           echo "========================================"
-          echo "🕒 INFORMACIÓN DE EJECUCIÓN"
+          echo "🕒 INFORMACIÓN DE LA EJECUCIÓN"
           echo "========================================"
 
+          echo ""
           echo "Hora UTC:"
           date -u
 
@@ -155,6 +168,10 @@ jobs:
           echo "Run ID:"
           echo "${{ github.run_id }}"
 
+          echo ""
+          echo "========================================"
+
+
       # ======================================================
       # 8. PREPARAR CARPETAS
       # ======================================================
@@ -166,6 +183,7 @@ jobs:
           mkdir -p cache
           mkdir -p video
           mkdir -p musica_libre
+
 
       # ======================================================
       # 9. LIMPIAR CACHE
@@ -182,13 +200,46 @@ jobs:
 
           echo "✅ Cache limpiada"
 
+
       # ======================================================
-      # 10. GENERAR Y PUBLICAR SHORT
+      # 10. COMPROBAR GROQ EN EL CÓDIGO
+      # ======================================================
+      #
+      # La API está directamente dentro de
+      # tiktokauto_friki.py.
+      #
+      # NO utilizamos:
+      #
+      # secrets.GROQ_API_KEY
+      #
+      # ======================================================
+
+      - name: Comprobar configuración del bot
+        run: |
+
+          echo "========================================"
+          echo "🔧 COMPROBANDO CONFIGURACIÓN"
+          echo "========================================"
+
+          if grep -q 'GROQ_API_KEY = "gsk_' tiktokauto_friki.py; then
+
+            echo "✅ GROQ_API_KEY encontrada dentro del código."
+
+          else
+
+            echo "❌ No se ha encontrado la GROQ_API_KEY"
+            echo "en tiktokauto_friki.py."
+
+            exit 1
+
+          fi
+
+
+      # ======================================================
+      # 11. GENERAR Y PUBLICAR SHORT
       # ======================================================
 
       - name: Generar y publicar Short
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
 
           echo "========================================"
@@ -212,24 +263,29 @@ jobs:
           echo "Hora de finalización:"
           date
 
+
       # ======================================================
-      # 11. COMPROBAR HISTORIAL
+      # 12. COMPROBAR HISTORIAL
       # ======================================================
 
-      - name: Comprobar historial generado
+      - name: Comprobar historial
         run: |
 
           echo "========================================"
-          echo "📚 HISTORIAL"
+          echo "📚 COMPROBANDO HISTORIAL"
           echo "========================================"
 
           if [ -f "historial/historial_friki.txt" ]; then
 
-            echo "✅ Historial encontrado"
+            echo "✅ historial_friki.txt encontrado"
 
             echo ""
             echo "Últimas entradas:"
+            echo "----------------------------------------"
+
             tail -10 historial/historial_friki.txt
+
+            echo "----------------------------------------"
 
           else
 
@@ -237,8 +293,22 @@ jobs:
 
           fi
 
+
+          if [ -f "historial/historial_friki_detallado.json" ]; then
+
+            echo ""
+            echo "✅ historial_friki_detallado.json encontrado"
+
+          else
+
+            echo ""
+            echo "ℹ️ No existe historial detallado."
+
+          fi
+
+
       # ======================================================
-      # 12. GUARDAR HISTORIAL
+      # 13. GUARDAR HISTORIAL
       # ======================================================
 
       - name: Guardar historial
@@ -254,52 +324,95 @@ jobs:
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Añadimos el historial principal.
-          git add historial/historial_friki.txt
 
-          # Si existe el historial detallado,
-          # también lo guardamos.
-          if [ -f "historial/historial_friki_detallado.json" ]; then
-            git add historial/historial_friki_detallado.json
+          # --------------------------------------------------
+          # Añadir historial principal
+          # --------------------------------------------------
+
+          if [ -f "historial/historial_friki.txt" ]; then
+
+            git add historial/historial_friki.txt
+
           fi
+
+
+          # --------------------------------------------------
+          # Añadir historial detallado
+          # --------------------------------------------------
+
+          if [ -f "historial/historial_friki_detallado.json" ]; then
+
+            git add historial/historial_friki_detallado.json
+
+          fi
+
+
+          # --------------------------------------------------
+          # Comprobar cambios
+          # --------------------------------------------------
 
           if git diff --cached --quiet; then
 
+            echo ""
             echo "ℹ️ El historial no ha cambiado."
 
           else
+
+            echo ""
+            echo "📝 Hay cambios en el historial."
 
             git commit \
               -m "Actualizar historial del bot friki"
 
             echo "✅ Commit creado."
 
-            # Intentamos actualizar la rama antes de subir.
-            git pull --rebase origin main
+            # ------------------------------------------------
+            # Actualizar rama antes del push
+            # ------------------------------------------------
 
-            # Reintentamos el push por si GitHub ha tenido
-            # alguna actualización entre medias.
+            git pull \
+              --rebase \
+              origin main
+
+            # ------------------------------------------------
+            # Intentar push hasta 3 veces
+            # ------------------------------------------------
+
             for i in 1 2 3
             do
 
-              echo "Intento de push $i/3..."
+              echo ""
+              echo "📤 Intento de push $i/3..."
 
               if git push origin HEAD:main; then
 
+                echo ""
                 echo "✅ Historial actualizado correctamente."
+
                 exit 0
 
               fi
 
-              echo "⚠️ Push fallido. Reintentando..."
+              echo ""
+              echo "⚠️ Push fallido."
 
-              sleep 5
+              if [ "$i" -lt 3 ]; then
 
-              git pull --rebase origin main
+                echo "🔄 Reintentando..."
+
+                sleep 5
+
+                git pull \
+                  --rebase \
+                  origin main
+
+              fi
 
             done
 
-            echo "❌ No se pudo hacer push del historial."
+            echo ""
+            echo "❌ No se pudo actualizar el historial."
+
             exit 1
 
           fi

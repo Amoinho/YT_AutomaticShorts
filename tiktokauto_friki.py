@@ -545,7 +545,7 @@ def generar_imagen_emergencia(personaje, ruta_destino):
             y += 100
             
         img.save(ruta_destino, "JPEG", quality=90)
-        print("   ✅ Imagen de emergencia (Fondo oscuro) generada con éxito.")
+        print("   ✅ Imagen de emergencia generada con éxito.")
         return True
     except Exception as e:
         Image.new("RGB", (720, 1280), color=(0,0,0)).save(ruta_destino, "JPEG")
@@ -754,7 +754,8 @@ async def main():
 
         print("🎙️ Generando voz...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
-        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+14%", pitch="+0Hz").save(ruta_audio)
+        # Voz de España (Álvaro) con velocidad ultra rápida (+16%) para retención
+        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+16%", pitch="+0Hz").save(ruta_audio)
 
         encontrada = await buscar_imagen(personaje, escena, ruta_imagen, hashes_usados, urls_usadas, es_apertura)
         if not encontrada:
@@ -768,6 +769,7 @@ async def main():
         audio_voz = AudioFileClip(ruta_audio)
         duracion = audio_voz.duration
 
+        # APLICAR EFECTOS DE SONIDO (SFX)
         audios_escena = [audio_voz]
         ruta_sfx = obtener_sfx()
         
@@ -783,44 +785,69 @@ async def main():
                 
         audio_final_escena = CompositeAudioClip(audios_escena)
 
+        # ============================================================
+        # CÁMARA DINÁMICA EXAGERADA (8 MOVIMIENTOS ALEATORIOS)
+        # ============================================================
         img_pil = Image.open(ruta_imagen).convert("RGB")
         img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
         
-        dir_x = random.choice([-1, 0, 1])
-        dir_y = random.choice([-1, 0, 1])
-        zoom_maximo = 0.08  
-        
-        def crear_efecto_ken_burns(imagen_base, dur, dx, dy, z_max):
+        def crear_efecto_dinamico(imagen_base, dur):
+            tipo_movimiento = random.choice([
+                'zoom_in', 'zoom_out', 
+                'pan_left', 'pan_right', 
+                'pan_up', 'pan_down',
+                'zoom_in_left', 'zoom_in_right'
+            ])
+            
+            # Zoom exagerado (entre 15% y 25%) para que el movimiento sea súper perceptible
+            intensidad = random.uniform(0.15, 0.25) 
+            
             def frame_func(t):
-                progreso = min(t / dur, 1.0) if dur > 0 else 0
-                zoom = 1.0 + (z_max * progreso)
+                progreso = min(t / max(dur, 0.1), 1.0)
+                zoom = 1.0
+                x_offset_pct = 0.5 
+                y_offset_pct = 0.5
+                
+                if tipo_movimiento == 'zoom_in':
+                    zoom = 1.0 + (intensidad * progreso)
+                elif tipo_movimiento == 'zoom_out':
+                    zoom = (1.0 + intensidad) - (intensidad * progreso)
+                elif tipo_movimiento == 'pan_left':
+                    zoom = 1.0 + intensidad
+                    x_offset_pct = 1.0 - progreso
+                elif tipo_movimiento == 'pan_right':
+                    zoom = 1.0 + intensidad
+                    x_offset_pct = progreso
+                elif tipo_movimiento == 'pan_up':
+                    zoom = 1.0 + intensidad
+                    y_offset_pct = 1.0 - progreso
+                elif tipo_movimiento == 'pan_down':
+                    zoom = 1.0 + intensidad
+                    y_offset_pct = progreso
+                elif tipo_movimiento == 'zoom_in_left':
+                    zoom = 1.0 + (intensidad * progreso)
+                    x_offset_pct = 0.2
+                elif tipo_movimiento == 'zoom_in_right':
+                    zoom = 1.0 + (intensidad * progreso)
+                    x_offset_pct = 0.8
+
                 new_w = 720 / zoom
                 new_h = 1280 / zoom
+                max_x = 720 - new_w
+                max_y = 1280 - new_h
                 
-                center_x = 720 / 2
-                center_y = 1280 / 2
-                
-                max_drift_x = (720 - new_w) / 2
-                max_drift_y = (1280 - new_h) / 2
-                
-                offset_x = max_drift_x * progreso * dx
-                offset_y = max_drift_y * progreso * dy
-                
-                x0 = center_x - (new_w / 2) + offset_x
-                y0 = center_y - (new_h / 2) + offset_y
-                x1 = x0 + new_w
-                y1 = y0 + new_h
+                x0 = max_x * x_offset_pct
+                y0 = max_y * y_offset_pct
                 
                 frame = imagen_base.transform(
-                    (720, 1280), 
-                    Image.Transform.EXTENT, 
-                    data=(x0, y0, x1, y1), 
+                    (720, 1280), Image.Transform.EXTENT, 
+                    data=(x0, y0, x0 + new_w, y0 + new_h), 
                     resample=Image.Resampling.BICUBIC
                 )
                 return np.array(frame)
             return frame_func
 
-        efecto = crear_efecto_ken_burns(img_pil, duracion, dir_x, dir_y, zoom_maximo)
+        efecto = crear_efecto_dinamico(img_pil, duracion)
         
         class KenBurnsClip(VideoClip):
             def __init__(self, frame_func, dur):
@@ -833,8 +860,27 @@ async def main():
                 self.has_constant_size = True
 
         clip_base = KenBurnsClip(efecto, duracion)
+        
+        # ============================================================
+        # TRANSICIONES ALEATORIAS (Deslizamiento rápido)
+        # ============================================================
+        if i > 0:
+            tipo_transicion = random.choice(["slide_left", "slide_right", "slide_bottom", "none"])
+            duracion_t = 0.35 # La transición dura 0.35 segundos
+            
+            if tipo_transicion == "slide_left":
+                clip_base = clip_base.with_position(lambda t: (int(720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
+            elif tipo_transicion == "slide_right":
+                clip_base = clip_base.with_position(lambda t: (int(-720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
+            elif tipo_transicion == "slide_bottom":
+                clip_base = clip_base.with_position(lambda t: (0, int(1280 * (1 - t/duracion_t))) if t < duracion_t else (0, 0))
+            
+            # Envolvemos la transición sobre un lienzo negro para que no salgan artefactos
+            clip_base = CompositeVideoClip([clip_base], size=(720, 1280)).with_duration(duracion)
+
         elementos = [clip_base]
         
+        # SUBTÍTULOS EXACTOS
         palabras = texto.split()
         tamaño_chunk = 5 if es_apertura else 4
         chunks = [" ".join(palabras[j:j + tamaño_chunk]) for j in range(0, len(palabras), tamaño_chunk)] or [texto]

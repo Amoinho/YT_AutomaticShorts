@@ -835,7 +835,7 @@ async def main():
             ruta_sfx = obtener_sfx()
             if ruta_sfx:
                 try: 
-                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.4)
+                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.5)
                     if sfx_clip.duration > duracion_total:
                         sfx_clip = sfx_clip.subclipped(0, duracion_total)
                     audios_escena.append(sfx_clip)
@@ -871,34 +871,40 @@ async def main():
     video = concatenate_videoclips(clips, method="compose")
 
     # ============================================================
-    # MÚSICA DE FONDO (Volumen constante, sin fundidos, en bucle si es corta)
+    # MÚSICA DE FONDO (Volumen ALTO y Salto de Intro)
     # ============================================================
     ruta_musica = obtener_musica_libre()
     if ruta_musica:
         try:
             musica = AudioFileClip(ruta_musica)
             
-            # Si la música es más corta que el vídeo, concatenarla (bucle)
+            # 1. Saltar la introducción aburrida si la pista es larga
+            if musica.duration > 45:
+                # Cortar aleatoriamente los primeros 15 a 35 segundos
+                inicio_musica = random.uniform(15, 35)
+                musica = musica.subclipped(inicio_musica, musica.duration)
+            
+            # 2. Si es más corta que el vídeo (o se quedó corta al recortar), la repetimos en bucle
             if musica.duration < video.duration:
                 num_loops = int(video.duration // musica.duration) + 1
                 musica = concatenate_audioclips([musica] * num_loops)
 
-            # Recortarla exacta a la duración del vídeo
+            # 3. Recortarla exacta a la duración del vídeo
             musica = musica.subclipped(0, video.duration)
             
-            # Subir el volumen al 25% garantizado. Atrapa el error si la librería MoviePy es antigua
+            # 4. VOLUMEN AUMENTADO AL 55% para presencia cinemática fuerte
             try:
-                musica = musica.with_volume_scaled(0.25)
+                musica = musica.with_volume_scaled(0.55)
             except AttributeError:
-                musica = musica.volumex(0.25)
+                musica = musica.volumex(0.55)
             
-            # Fusionar con el audio principal
+            # 5. Fusionar con el audio principal
             if video.audio: 
                 video = video.with_audio(CompositeAudioClip([video.audio, musica]))
             else:
                 video = video.with_audio(musica)
                 
-            print("   ✅ Música de fondo aplicada a volumen 25%.")
+            print("   ✅ Música de fondo aplicada (Intro saltada, Vol 55%).")
         except Exception as e:
             print(f"   [!] Error aplicando la música: {e}")
 

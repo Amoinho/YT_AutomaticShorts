@@ -580,7 +580,6 @@ Exactamente 6 escenas (1 Apertura gancho + 5 puntos sobre el tema).
         "additionalProperties": False
     }
 
-    # Reducimos temperatura a 0.75 para que siga el formato estricto sin fallar
     for intento in range(6):
         try:
             print(f"\n🧠 GENERANDO GUION [{formato_elegido[:30]}...] — INTENTO {intento + 1}/6")
@@ -820,29 +819,28 @@ async def main():
             rutas_imgs_escena.append(r_img)
 
         # ENSAMBLAR CLIPS VISUALES Y TRANSICIONES
-        trans_1 = True if i > 0 else False # La escena 1 entra limpia, las demás entran deslizando
-        trans_2 = False # La segunda imagen aparece de golpe a mitad de frase para dinamismo brutal
+        trans_1 = True if i > 0 else False 
+        trans_2 = False 
         
         clip_v1 = crear_clip_visual(rutas_imgs_escena[0], dur_mitad, aplicar_trans=trans_1)
         clip_v2 = crear_clip_visual(rutas_imgs_escena[1], dur_mitad, aplicar_trans=trans_2).with_start(dur_mitad)
         
         elementos = [clip_v1, clip_v2]
 
-        # SFX PARA DOBLE IMPACTO VISUAL
+        # SFX SOLO AL PRINCIPIO Y AL FINAL (Escena 1 y Escena 6)
         audios_escena = [audio_voz]
         
-        # Efecto al inicio de la escena (si hay transición)
-        if trans_1:
-            ruta_sfx1 = obtener_sfx()
-            if ruta_sfx1:
-                try: audios_escena.append(AudioFileClip(ruta_sfx1).with_volume_scaled(0.25).subclipped(0, min(dur_mitad, 2.0)))
-                except: pass
-                
-        # Efecto cuando la imagen corta de golpe a mitad de la frase
-        ruta_sfx2 = obtener_sfx()
-        if ruta_sfx2:
-            try: audios_escena.append(AudioFileClip(ruta_sfx2).with_volume_scaled(0.25).subclipped(0, min(dur_mitad, 2.0)).with_start(dur_mitad))
-            except: pass
+        if i == 0 or i == len(escenas) - 1:
+            ruta_sfx = obtener_sfx()
+            if ruta_sfx:
+                try: 
+                    # SFX a un nivel notable para que impacte
+                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.4)
+                    if sfx_clip.duration > duracion_total:
+                        sfx_clip = sfx_clip.subclipped(0, duracion_total)
+                    audios_escena.append(sfx_clip)
+                    print(f"   🔊 SFX añadido en escena {i+1}.")
+                except Exception: pass
 
         audio_final_escena = CompositeAudioClip(audios_escena)
 
@@ -876,10 +874,15 @@ async def main():
     if ruta_musica:
         try:
             musica = AudioFileClip(ruta_musica)
-            if musica.duration >= video.duration: musica = musica.subclipped(0, video.duration)
-            musica = musica.with_volume_scaled(0.035)
-            if video.audio: video = video.with_audio(CompositeAudioClip([video.audio, musica]))
-        except Exception: pass
+            if musica.duration >= video.duration: 
+                musica = musica.subclipped(0, video.duration)
+            
+            # VOLUMEN DE MÚSICA SUBIDO: de 0.035 al 0.09 para que se escuche claramente por debajo de la voz
+            musica = musica.with_volume_scaled(0.09).with_start(0)
+            
+            if video.audio: 
+                video = video.with_audio(CompositeAudioClip([video.audio, musica]))
+        except Exception as e: print(f"   [!] Error música: {e}")
 
     personaje_archivo = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
     ruta_final = f"video/Secretos_{personaje_archivo}_{random.randint(1000, 9999)}.mp4"

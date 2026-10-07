@@ -2,6 +2,7 @@ import os
 import json
 import asyncio
 import urllib.parse
+import urllib.request
 import requests
 import random
 import hashlib
@@ -88,15 +89,14 @@ def limpiar_texto(texto):
 
 def limpiar_texto_para_voz(texto):
     texto_audio = str(texto)
-    # Eliminar emojis numéricos y caracteres raros
+    # Limpiamos asteriscos que usamos para el color de los subtitulos
+    texto_audio = texto_audio.replace("*", "")
+    
     texto_audio = re.sub(r'\d+[\uFE0F\u20E3]', '', texto_audio)
     texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ]', '', texto_audio)
-    
-    # Eliminar marcadores de lista o viñetas
     texto_audio = re.sub(r'(?i)(curiosidad|número|numero)\s*\d+[\.:\-]*\s*', '', texto_audio)
     texto_audio = re.sub(r'^\s*\d+[\.\-\)]*\s*', '', texto_audio)
     
-    # Diccionario fonético para TTS español
     diccionario_fonetico = {
         "Spider-Man": "Espáiderman", "Spiderman": "Espáiderman",
         "Iron Man": "Airon Man", "Wolverine": "Uólverin",
@@ -117,10 +117,10 @@ def limpiar_texto_para_voz(texto):
     return texto_audio.strip()
 
 def palabras_importantes(texto):
-    texto = normalizar_texto(texto)
+    texto = normalizar_texto(texto).replace("*", "")
     ignorar = {
         "the", "and", "for", "with", "from", "this", "that", "they", "them", "their",
-        "comic", "comics", "comicbook", "book", "books", "art", "artwork", "illustration", "illustrations",
+        "comic", "comics", "comicbook", "book", "books", "art", "artwork", "illustration",
         "image", "images", "picture", "pictures", "character", "characters",
         "official", "promo", "promotional", "marvel", "dc", "superhero", "superheroes",
         "hero", "heroes", "villain", "villains", "wallpaper", "wallpapers", "hd", "4k"
@@ -154,7 +154,6 @@ def cargar_historial():
     try:
         with open(ruta, "r", encoding="utf-8") as f: return f.read()
     except Exception as e:
-        print(f"[!] Error leyendo historial: {e}")
         return ""
 
 def extraer_personajes_historial(historial):
@@ -181,11 +180,8 @@ def obtener_musica_libre():
         ruta = os.path.join("musica_libre", nombre)
         if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_AUDIO:
             archivos.append(ruta)
-    if not archivos:
-        print("   ℹ️ No hay música en 'musica_libre/'. El vídeo irá sin música de fondo.")
-        return None
+    if not archivos: return None
     random.shuffle(archivos)
-    print(f"   🎵 Música libre seleccionada: {os.path.basename(archivos[0])}")
     return archivos[0]
 
 def obtener_sfx():
@@ -226,9 +222,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
         if credentials and credentials.expired and credentials.refresh_token:
             credentials.refresh(Request())
         else:
-            if not os.path.exists("client_secrets.json"):
-                print("[!] Falta client_secrets.json")
-                return False
+            if not os.path.exists("client_secrets.json"): return False
             flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
             credentials = flow.run_local_server(port=0)
 
@@ -300,7 +294,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
     ratio_objetivo = objetivo_ancho / objetivo_alto
     ratio_actual = ancho / alto
 
-    # MODO HÍBRIDO (Panorámicas)
     if ratio_actual > 1.6:
         fondo = img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
         fondo = fondo.filter(ImageFilter.GaussianBlur(radius=25))
@@ -315,7 +308,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
         fondo.paste(img_redim, (0, y_offset))
         return fondo
 
-    # MODO VERTICAL
     if ratio_actual <= ratio_objetivo:
         nuevo_alto = int(ancho / ratio_objetivo)
         if nuevo_alto >= alto: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
@@ -328,7 +320,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
         if mejor is None: mejor = img.crop((0, 0, ancho, nuevo_alto))
         return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
 
-    # MODO HORIZONTAL MODERADO
     nuevo_ancho = int(alto * ratio_objetivo)
     if nuevo_ancho >= ancho: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
     
@@ -370,7 +361,6 @@ def preparar_imagen(ruta):
         recorte_inteligente(img, 720, 1280).save(ruta, "JPEG", quality=95)
         return True
     except Exception as e:
-        print(f"   [!] Error preparando imagen: {e}")
         return False
 
 def puntuacion_imagen(resultado, personaje, tema_visual, consulta, es_apertura=False):
@@ -408,20 +398,15 @@ def puntuacion_imagen(resultado, personaje, tema_visual, consulta, es_apertura=F
 
 def crear_consultas_apertura(personaje):
     p = limpiar_texto(personaje)
-    if es_personaje_ambiguo(p):
-        p = f"{p} comic superhero"
-        
+    if es_personaje_ambiguo(p): p = f"{p} comic superhero"
     return [f'"{p}" official character portrait', f'"{p}" official character art', f'"{p}" full body character', f'"{p}" full body artwork', f'"{p}" comic character art', f'"{p}" movie still character', f'"{p}" film still', f'"{p}" promotional image', f'"{p}" iconic pose', f'"{p}" official poster']
 
 def crear_consultas_curiosidad(personaje, tema_visual, escena):
     p = limpiar_texto(personaje)
-    if es_personaje_ambiguo(p):
-        p = f"{p} comic superhero"
-        
+    if es_personaje_ambiguo(p): p = f"{p} comic superhero"
     t = limpiar_texto(tema_visual)
     b = limpiar_texto(escena.get("busqueda_internet", ""))
     consultas = []
-    
     if t: consultas.extend([f'"{p}" "{t}"', f'"{p}" {t} official', f'"{p}" {t} artwork', f'"{p}" {t} comic', f'"{p}" {t} movie still', f'"{p}" {t} illustration'])
     if b: consultas.extend([f'"{p}" {b}', f'"{p}" {b} artwork', f'"{p}" {b} comic art', f'"{p}" {b} movie still'])
     consultas.append(f'"{p}" character artwork')
@@ -439,8 +424,6 @@ async def buscar_imagen(personaje, escena, ruta_destino, hashes_usados, urls_usa
     consultas = crear_consultas_apertura(personaje) if es_apertura else crear_consultas_curiosidad(personaje, tema_visual, escena)
 
     print("\n   🔎 BUSCANDO IMAGEN")
-    if tema_visual: print("   🎯 Tema visual: " + tema_visual)
-
     candidatos = []
     for numero, consulta in enumerate(consultas, start=1):
         try:
@@ -449,15 +432,13 @@ async def buscar_imagen(personaje, escena, ruta_destino, hashes_usados, urls_usa
             try: resultados = list(buscador.images(consulta, region="us-en", safesearch="off", max_results=30, backend="bing"))
             except TypeError: resultados = list(buscador.images(consulta, max_results=30))
             
-            print(f"   [+] Búsqueda {numero}: {len(resultados)} resultados")
             for resultado in resultados:
                 url = resultado.get("image")
                 if url and url not in urls_usadas:
                     candidatos.append((puntuacion_imagen(resultado, personaje, tema_visual, consulta, es_apertura), resultado, consulta))
-        except Exception as e: print(f"   [!] Error búsqueda: {e}")
+        except Exception as e: pass
 
     candidatos.sort(key=lambda item: item[0], reverse=True)
-    print(f"   [+] Candidatos totales: {len(candidatos)}")
 
     minimo_score = 45 if es_apertura else 18
     probados = 0
@@ -470,40 +451,28 @@ async def buscar_imagen(personaje, escena, ruta_destino, hashes_usados, urls_usa
         if not url: continue
 
         try:
-            print(f"   [>] Probando score={score}: {str(resultado.get('title', ''))[:100]}")
-            respuesta = requests.get(
-                url,
-                headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)", "Referer": "https://www.bing.com/"},
-                timeout=12, allow_redirects=True
-            )
+            respuesta = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}, timeout=12, allow_redirects=True)
             if respuesta.status_code != 200 or len(respuesta.content) < 7000: continue
             with open(ruta_destino, "wb") as f: f.write(respuesta.content)
             if not imagen_valida(ruta_destino) or not preparar_imagen(ruta_destino): continue
 
             hash_actual = hash_imagen(ruta_destino)
-            if not hash_actual: continue
-            if hash_actual in hashes_usados:
-                print("      [-] Imagen repetida.")
-                continue
+            if not hash_actual or hash_actual in hashes_usados: continue
 
             hashes_usados.add(hash_actual)
             urls_usadas.add(url)
             print("   ✅ IMAGEN ACEPTADA")
             return True
-        except Exception as e:
-            continue
+        except Exception: continue
 
-    print("   ❌ No se encontró imagen web suficientemente relacionada.")
     return False
 
 async def generar_imagen_ia(personaje, escena, ruta_destino, hashes_usados, es_apertura=False):
     tema_visual = limpiar_texto(escena.get("tema_visual", ""))
     prompt = limpiar_texto(escena.get("prompt_emergencia", ""))
     
-    if es_apertura:
-        prompt_final = f"Vertical 9:16 professional character artwork of {personaje}. {tema_visual}. {prompt}. The main subject is clearly {personaje}. Large character. Centered or naturally composed. Face and costume clearly visible. Three-quarter body or full body. Professional Marvel or DC style promotional artwork."
-    else:
-        prompt_final = f"Vertical 9:16 professional superhero artwork. The main character is {personaje}. Visual subject: {tema_visual}. {prompt}. The image must visually represent the specific fact being discussed. The character and important object or action must be clearly visible. Professional comic, promotional, cinematic or concept artwork."
+    if es_apertura: prompt_final = f"Vertical 9:16 professional character artwork of {personaje}. {tema_visual}. {prompt}. The main subject is clearly {personaje}. Large character. Centered or naturally composed. Face and costume clearly visible. Three-quarter body or full body. Professional Marvel or DC style promotional artwork."
+    else: prompt_final = f"Vertical 9:16 professional superhero artwork. The main character is {personaje}. Visual subject: {tema_visual}. {prompt}. The image must visually represent the specific fact being discussed. The character and important object or action must be clearly visible. Professional comic, promotional, cinematic or concept artwork."
 
     prompt_seguro = f"A comic book panel of {personaje}, marvel dc style, high quality"
 
@@ -524,7 +493,6 @@ async def generar_imagen_ia(personaje, escena, ruta_destino, hashes_usados, es_a
                 print("   ✅ Imagen IA aceptada.")
                 return True
         except Exception as e:
-            print(f"   [!] Error IA: {e}")
             await asyncio.sleep(2)
     return False
 
@@ -543,11 +511,9 @@ def generar_imagen_emergencia(personaje, ruta_destino):
             w = bbox[2] - bbox[0]
             draw.text(((720 - w) / 2, y), linea, font=font, fill=(80, 90, 100))
             y += 100
-            
         img.save(ruta_destino, "JPEG", quality=90)
-        print("   ✅ Imagen de emergencia generada con éxito.")
         return True
-    except Exception as e:
+    except Exception:
         Image.new("RGB", (720, 1280), color=(0,0,0)).save(ruta_destino, "JPEG")
         return True
 
@@ -580,7 +546,7 @@ def validar_guion(datos):
         if not isinstance(escena, dict) or not escena.get("texto") or not escena.get("busqueda_internet") or not escena.get("prompt_emergencia") or not escena.get("tema_visual"): return False
         if personaje_norm not in normalizar_texto(escena["busqueda_internet"]): return False
 
-    if personaje_norm not in " ".join(normalizar_texto(escenas[0]["texto"]).split()[:10]): return False
+    if personaje_norm not in " ".join(normalizar_texto(escenas[0]["texto"]).replace("*","").split()[:10]): return False
     return True
 
 async def generar_guion(historial, personajes_usados):
@@ -593,27 +559,21 @@ PERSONAJES YA UTILIZADOS: {personajes}
 NO repitas esos personajes.
 HISTORIAL: {historial_limitado}
 ==========================================================
-ESTRUCTURA
-EXACTAMENTE 6 ESCENAS.
-ESCENA 1: APERTURA.
-ESCENAS 2, 3, 4, 5 y 6: 5 CURIOSIDADES.
+ESTRUCTURA Y ESTILO
+EXACTAMENTE 6 ESCENAS: 1 APERTURA + 5 CURIOSIDADES.
+PROHIBIDO usar emojis, viñetas, listas, o encabezados.
+Narra de forma orgánica y fluida.
 ==========================================================
-REGLAS ESTRICTAS DE NARRACIÓN (CRÍTICO)
-==========================================================
-PROHIBIDO usar emojis de teclas o números (como 1️⃣, 2️⃣).
-PROHIBIDO escribir viñetas, listas, o encabezados como "Curiosidad 1:" o "Número 2:".
-Narra todas las curiosidades de forma orgánica y fluida como si fuera un único discurso narrativo.
-Ejemplo de transición: "Además, en otra ocasión..." o "Otro detalle increíble es que..."
+SUBTÍTULOS DESTACADOS (¡NUEVO!)
+Encierra la palabra o frase más importante de cada texto entre asteriscos para resaltarla en el vídeo.
+Ejemplo: "Wolverine *NUNCA* usó su traje original."
+Usa los asteriscos de forma estratégica en cada escena.
 ==========================================================
 APERTURA
 El espectador debe saber inmediatamente de quién trata el vídeo.
-El nombre del personaje debe aparecer en las primeras palabras.
-==========================================================
-IMÁGENES
-Para cada escena, describe en "tema_visual" qué debería verse. Ej: "Wolverine fighting the Hulk in his first comic appearance". NO uses genéricos.
 ==========================================================
 FORMATO JSON
-Devuelve SOLO JSON estricto con las 6 escenas (la 1ra apertura, las 5 restantes curiosidades).
+Devuelve SOLO JSON estricto con las 6 escenas.
 """
     schema = {
         "type": "object",
@@ -674,49 +634,127 @@ Devuelve SOLO JSON estricto con las 6 escenas (la 1ra apertura, las 5 restantes 
 
 
 # ============================================================
-# SUBTÍTULOS
+# NUEVO MOTOR DE SUBTÍTULOS (Pop-in, Fuentes, Colores)
 # ============================================================
 
-def obtener_fuentes():
-    return [
-        "impact.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "C:/Windows/Fonts/impact.ttf",
-        "C:/Windows/Fonts/arialbd.ttf"
-    ]
+def descargar_fuente_premium():
+    ruta_fuente = "fuente_bold.ttf"
+    if not os.path.exists(ruta_fuente):
+        try:
+            print("   [+] Descargando fuente Premium (Montserrat Black)...")
+            url_fuente = "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat-Black.ttf"
+            urllib.request.urlretrieve(url_fuente, ruta_fuente)
+        except Exception as e:
+            pass
+    return ruta_fuente
 
-def cargar_fuente(texto, max_width=660):
-    canvas = Image.new("RGB", (720, 200))
-    draw = ImageDraw.Draw(canvas)
-    for tamaño in range(76, 40, -2):
-        for ruta in obtener_fuentes():
-            try:
-                font = ImageFont.truetype(ruta, tamaño)
-                if (draw.textbbox((0, 0), texto, font=font)[2] - draw.textbbox((0, 0), texto, font=font)[0]) <= max_width:
-                    return font
-            except Exception: continue
-    return ImageFont.load_default()
+def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
+    ruta_fuente = descargar_fuente_premium()
+    
+    # 1. Configuración de tamaño (Apertura un 25% más grande)
+    tam_fuente = 85 if es_apertura else 68
+    
+    try: font = ImageFont.truetype(ruta_fuente, tam_fuente)
+    except: font = ImageFont.load_default()
 
-def crear_subtitulo(texto, indice):
-    img = Image.new("RGBA", (720, 400), (0, 0, 0, 0))
+    # 2. Parseo de colores por asteriscos
+    tokens = []
+    palabras = texto_crudo.split()
+    for word in palabras:
+        if "*" in word:
+            clean_word = word.replace("*", "")
+            # Color de impacto: Amarillo Neón
+            tokens.append({"text": clean_word, "color": "#FFEA00"})
+        else:
+            tokens.append({"text": word, "color": "#FFFFFF"})
+
+    # 3. Lienzo ajustado
+    img = Image.new("RGBA", (720, 350), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    lineas = textwrap.wrap(texto, width=18) or [texto]
-    font = cargar_fuente(max(lineas, key=len))
+    space_width = draw.textlength(" ", font=font)
+    max_width = 660
+    
+    # 4. Envoltura de líneas manteniendo el color asignado
+    lines = []
+    current_line = []
+    current_w = 0
+    
+    for t in tokens:
+        w = draw.textlength(t["text"], font=font)
+        if current_w + w <= max_width or not current_line:
+            current_line.append(t)
+            current_w += w + space_width
+        else:
+            lines.append(current_line)
+            current_line = [t]
+            current_w = w + space_width
+    if current_line: lines.append(current_line)
 
-    alturas = [draw.textbbox((0, 0), linea, font=font, stroke_width=4)[3] - draw.textbbox((0, 0), linea, font=font, stroke_width=4)[1] for linea in lineas]
-    y = (400 - (sum(alturas) + (len(lineas) - 1) * 12)) // 2
+    # 5. Cálculo de alturas
+    alturas = []
+    for line in lines:
+        line_text = " ".join([t["text"] for t in line])
+        bbox = draw.textbbox((0, 0), line_text, font=font, stroke_width=6)
+        alturas.append(bbox[3] - bbox[1])
+        
+    alto_total = sum(alturas) + (len(lines) - 1) * 15
+    y = (350 - alto_total) // 2
 
-    for linea in lineas:
-        bbox = draw.textbbox((0, 0), linea, font=font, stroke_width=4)
-        x = (720 - (bbox[2] - bbox[0])) / 2
-        draw.text((x, y), linea, font=font, fill="#FFEA00", stroke_width=4, stroke_fill="black")
-        y += (bbox[3] - bbox[1] + 12)
+    # 6. Dibujado de palabras
+    for i, line in enumerate(lines):
+        line_text = " ".join([t["text"] for t in line])
+        line_w = draw.textlength(line_text, font=font)
+        x = (720 - line_w) / 2
+        
+        for t in line:
+            # Trazo negro súper grueso para máxima legibilidad
+            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=7, stroke_fill="black")
+            x += draw.textlength(t["text"], font=font) + space_width
+        
+        y += alturas[i] + 15
 
     ruta = f"cache/subtitulo_{indice}.png"
     img.save(ruta)
     return ruta
+
+
+# Clase especial que aplica el efecto de entrada "Punch-in"
+class PopInSubtitleClip(VideoClip):
+    def __init__(self, img_path, dur):
+        super().__init__()
+        self.img_pil = Image.open(img_path).convert("RGBA")
+        self.duration = dur
+        self.end = dur
+        self.size = (720, 350)
+        self.has_constant_size = False
+        
+        def make_color_frame(t):
+            # Escala del 115% que vuelve al 100% en 0.15 segundos
+            scale = 1.15 - (t / 0.15) * 0.15 if t < 0.15 else 1.0
+            new_w, new_h = int(720 * scale), int(350 * scale)
+            res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGB", (720, 350), (0,0,0))
+            canvas.paste(res.convert("RGB"), ((720-new_w)//2, (350-new_h)//2))
+            return np.array(canvas)
+
+        def make_mask_frame(t):
+            scale = 1.15 - (t / 0.15) * 0.15 if t < 0.15 else 1.0
+            new_w, new_h = int(720 * scale), int(350 * scale)
+            res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            canvas = Image.new("L", (720, 350), 0)
+            # Extraemos el canal Alpha para la máscara
+            canvas.paste(res.split()[3], ((720-new_w)//2, (350-new_h)//2))
+            return np.array(canvas) / 255.0
+
+        self.make_frame = make_color_frame
+        self.frame_function = make_color_frame
+        
+        mask_clip = VideoClip(is_mask=True)
+        mask_clip.make_frame = make_mask_frame
+        mask_clip.frame_function = make_mask_frame
+        mask_clip.duration = dur
+        mask_clip.end = dur
+        self.mask = mask_clip
 
 
 # ============================================================
@@ -725,10 +763,9 @@ def crear_subtitulo(texto, indice):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI")
+    print("🚀 INICIANDO BOT FRIKI (VERSIÓN ALTA RETENCIÓN)")
     print("========================================")
 
-    print("\n1. Revisando historial friki...")
     ruta_historial = "historial/historial_friki.txt"
     historial = cargar_historial()
     personajes_usados = extraer_personajes_historial(historial)
@@ -754,7 +791,6 @@ async def main():
 
         print("🎙️ Generando voz...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
-        # Voz de España (Álvaro) con velocidad ultra rápida (+16%) para retención
         await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+16%", pitch="+0Hz").save(ruta_audio)
 
         encontrada = await buscar_imagen(personaje, escena, ruta_imagen, hashes_usados, urls_usadas, es_apertura)
@@ -775,69 +811,41 @@ async def main():
         
         if ruta_sfx:
             try:
-                sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.2)
+                sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.25)
                 if sfx_clip.duration > duracion:
                     sfx_clip = sfx_clip.subclipped(0, duracion)
                 audios_escena.append(sfx_clip)
                 print("   🔊 Efecto de sonido (SFX) añadido.")
-            except Exception as e:
-                pass
+            except Exception: pass
                 
         audio_final_escena = CompositeAudioClip(audios_escena)
 
-        # ============================================================
-        # CÁMARA DINÁMICA EXAGERADA (8 MOVIMIENTOS ALEATORIOS)
-        # ============================================================
+        # CÁMARA DINÁMICA EXAGERADA
         img_pil = Image.open(ruta_imagen).convert("RGB")
         img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
         
         def crear_efecto_dinamico(imagen_base, dur):
             tipo_movimiento = random.choice([
-                'zoom_in', 'zoom_out', 
-                'pan_left', 'pan_right', 
-                'pan_up', 'pan_down',
-                'zoom_in_left', 'zoom_in_right'
+                'zoom_in', 'zoom_out', 'pan_left', 'pan_right', 
+                'pan_up', 'pan_down', 'zoom_in_left', 'zoom_in_right'
             ])
-            
-            # Zoom exagerado (entre 15% y 25%) para que el movimiento sea súper perceptible
             intensidad = random.uniform(0.15, 0.25) 
             
             def frame_func(t):
                 progreso = min(t / max(dur, 0.1), 1.0)
-                zoom = 1.0
-                x_offset_pct = 0.5 
-                y_offset_pct = 0.5
+                zoom, x_offset_pct, y_offset_pct = 1.0, 0.5, 0.5
                 
-                if tipo_movimiento == 'zoom_in':
-                    zoom = 1.0 + (intensidad * progreso)
-                elif tipo_movimiento == 'zoom_out':
-                    zoom = (1.0 + intensidad) - (intensidad * progreso)
-                elif tipo_movimiento == 'pan_left':
-                    zoom = 1.0 + intensidad
-                    x_offset_pct = 1.0 - progreso
-                elif tipo_movimiento == 'pan_right':
-                    zoom = 1.0 + intensidad
-                    x_offset_pct = progreso
-                elif tipo_movimiento == 'pan_up':
-                    zoom = 1.0 + intensidad
-                    y_offset_pct = 1.0 - progreso
-                elif tipo_movimiento == 'pan_down':
-                    zoom = 1.0 + intensidad
-                    y_offset_pct = progreso
-                elif tipo_movimiento == 'zoom_in_left':
-                    zoom = 1.0 + (intensidad * progreso)
-                    x_offset_pct = 0.2
-                elif tipo_movimiento == 'zoom_in_right':
-                    zoom = 1.0 + (intensidad * progreso)
-                    x_offset_pct = 0.8
+                if tipo_movimiento == 'zoom_in': zoom = 1.0 + (intensidad * progreso)
+                elif tipo_movimiento == 'zoom_out': zoom = (1.0 + intensidad) - (intensidad * progreso)
+                elif tipo_movimiento == 'pan_left': zoom = 1.0 + intensidad; x_offset_pct = 1.0 - progreso
+                elif tipo_movimiento == 'pan_right': zoom = 1.0 + intensidad; x_offset_pct = progreso
+                elif tipo_movimiento == 'pan_up': zoom = 1.0 + intensidad; y_offset_pct = 1.0 - progreso
+                elif tipo_movimiento == 'pan_down': zoom = 1.0 + intensidad; y_offset_pct = progreso
+                elif tipo_movimiento == 'zoom_in_left': zoom = 1.0 + (intensidad * progreso); x_offset_pct = 0.2
+                elif tipo_movimiento == 'zoom_in_right': zoom = 1.0 + (intensidad * progreso); x_offset_pct = 0.8
 
-                new_w = 720 / zoom
-                new_h = 1280 / zoom
-                max_x = 720 - new_w
-                max_y = 1280 - new_h
-                
-                x0 = max_x * x_offset_pct
-                y0 = max_y * y_offset_pct
+                new_w, new_h = 720 / zoom, 1280 / zoom
+                x0, y0 = (720 - new_w) * x_offset_pct, (1280 - new_h) * y_offset_pct
                 
                 frame = imagen_base.transform(
                     (720, 1280), Image.Transform.EXTENT, 
@@ -847,8 +855,6 @@ async def main():
                 return np.array(frame)
             return frame_func
 
-        efecto = crear_efecto_dinamico(img_pil, duracion)
-        
         class KenBurnsClip(VideoClip):
             def __init__(self, frame_func, dur):
                 super().__init__()
@@ -859,28 +865,20 @@ async def main():
                 self.size = (720, 1280)
                 self.has_constant_size = True
 
-        clip_base = KenBurnsClip(efecto, duracion)
+        clip_base = KenBurnsClip(crear_efecto_dinamico(img_pil, duracion), duracion)
         
-        # ============================================================
-        # TRANSICIONES ALEATORIAS (Deslizamiento rápido)
-        # ============================================================
+        # TRANSICIONES ALEATORIAS
         if i > 0:
             tipo_transicion = random.choice(["slide_left", "slide_right", "slide_bottom", "none"])
-            duracion_t = 0.35 # La transición dura 0.35 segundos
-            
-            if tipo_transicion == "slide_left":
-                clip_base = clip_base.with_position(lambda t: (int(720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
-            elif tipo_transicion == "slide_right":
-                clip_base = clip_base.with_position(lambda t: (int(-720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
-            elif tipo_transicion == "slide_bottom":
-                clip_base = clip_base.with_position(lambda t: (0, int(1280 * (1 - t/duracion_t))) if t < duracion_t else (0, 0))
-            
-            # Envolvemos la transición sobre un lienzo negro para que no salgan artefactos
+            duracion_t = 0.35 
+            if tipo_transicion == "slide_left": clip_base = clip_base.with_position(lambda t: (int(720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
+            elif tipo_transicion == "slide_right": clip_base = clip_base.with_position(lambda t: (int(-720 * (1 - t/duracion_t)), 0) if t < duracion_t else (0, 0))
+            elif tipo_transicion == "slide_bottom": clip_base = clip_base.with_position(lambda t: (0, int(1280 * (1 - t/duracion_t))) if t < duracion_t else (0, 0))
             clip_base = CompositeVideoClip([clip_base], size=(720, 1280)).with_duration(duracion)
 
         elementos = [clip_base]
         
-        # SUBTÍTULOS EXACTOS
+        # FRAGMENTACIÓN Y POSICIÓN DINÁMICA DE LOS SUBTÍTULOS
         palabras = texto.split()
         tamaño_chunk = 5 if es_apertura else 4
         chunks = [" ".join(palabras[j:j + tamaño_chunk]) for j in range(0, len(palabras), tamaño_chunk)] or [texto]
@@ -888,21 +886,21 @@ async def main():
         texto_sin_espacios = texto.replace(" ", "")
         total_caracteres = max(len(texto_sin_espacios), 1)
 
+        # Posicionamiento: Apertura en el centro (Y=525 visuales), resto abajo (Y=880 visuales)
+        pos_y = 350 if es_apertura else 750
+        
         tiempo_actual = 0
         for n, chunk in enumerate(chunks):
-            chunk_sin_espacios = chunk.replace(" ", "")
-            caracteres_chunk = len(chunk_sin_espacios)
-            
+            caracteres_chunk = len(chunk.replace(" ", ""))
             duracion_chunk = duracion * (caracteres_chunk / total_caracteres)
-            ruta_subtitulo = crear_subtitulo(chunk, f"{i}_{n}")
             
-            subtitulo = (
-                ImageClip(ruta_subtitulo)
-                .with_duration(duracion_chunk)
-                .with_start(tiempo_actual)
-                .with_position(("center", 800))
-            )
-            elementos.append(subtitulo)
+            ruta_subtitulo = crear_subtitulo_rich_text(chunk, f"{i}_{n}", es_apertura)
+            
+            # Integrar la clase animada con el Pop-in
+            sub_clip = PopInSubtitleClip(ruta_subtitulo, duracion_chunk)
+            sub_clip = sub_clip.with_start(tiempo_actual).with_position(("center", pos_y))
+            
+            elementos.append(sub_clip)
             tiempo_actual += duracion_chunk
 
         clips.append(CompositeVideoClip(elementos, size=(720, 1280)).with_audio(audio_final_escena))
@@ -929,9 +927,6 @@ async def main():
 
     try: video.close()
     except Exception: pass
-    for clip in clips:
-        try: clip.close()
-        except Exception: pass
 
     publicado = subir_a_youtube(ruta_final, titulo, descripcion)
     if publicado:

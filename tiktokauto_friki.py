@@ -892,11 +892,11 @@ async def main():
             # 3. Recortarla exacta a la duración del vídeo
             musica = musica.subclipped(0, video.duration)
             
-            # 4. VOLUMEN AUMENTADO AL 55% para presencia cinemática fuerte
+            # 4. VOLUMEN AUMENTADO AL 25% para presencia cinemática fuerte
             try:
-                musica = musica.with_volume_scaled(0.55)
+                musica = musica.with_volume_scaled(0.25)
             except AttributeError:
-                musica = musica.volumex(0.55)
+                musica = musica.volumex(0.25)
             
             # 5. Fusionar con el audio principal
             if video.audio: 
@@ -904,7 +904,7 @@ async def main():
             else:
                 video = video.with_audio(musica)
                 
-            print("   ✅ Música de fondo aplicada (Intro saltada, Vol 55%).")
+            print("   ✅ Música de fondo aplicada (Intro saltada, Vol 25%).")
         except Exception as e:
             print(f"   [!] Error aplicando la música: {e}")
 

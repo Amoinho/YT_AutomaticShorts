@@ -31,7 +31,8 @@ from moviepy import (
     concatenate_videoclips,
     CompositeVideoClip,
     CompositeAudioClip,
-    VideoClip
+    VideoClip,
+    concatenate_audioclips
 )
 
 
@@ -827,19 +828,18 @@ async def main():
         
         elementos = [clip_v1, clip_v2]
 
-        # SFX SOLO AL PRINCIPIO Y AL FINAL (Escena 1 y Escena 6)
+        # SFX EXCLUSIVO PARA LA PRIMERA ESCENA (i == 0)
         audios_escena = [audio_voz]
         
-        if i == 0 or i == len(escenas) - 1:
+        if i == 0:
             ruta_sfx = obtener_sfx()
             if ruta_sfx:
                 try: 
-                    # SFX a un nivel notable para que impacte
                     sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.4)
                     if sfx_clip.duration > duracion_total:
                         sfx_clip = sfx_clip.subclipped(0, duracion_total)
                     audios_escena.append(sfx_clip)
-                    print(f"   🔊 SFX añadido en escena {i+1}.")
+                    print("   🔊 SFX inicial de impacto añadido.")
                 except Exception: pass
 
         audio_final_escena = CompositeAudioClip(audios_escena)
@@ -870,19 +870,37 @@ async def main():
     print("\n🎬 ENSAMBLANDO VÍDEO...")
     video = concatenate_videoclips(clips, method="compose")
 
+    # ============================================================
+    # MÚSICA DE FONDO (Volumen constante, sin fundidos, en bucle si es corta)
+    # ============================================================
     ruta_musica = obtener_musica_libre()
     if ruta_musica:
         try:
             musica = AudioFileClip(ruta_musica)
-            if musica.duration >= video.duration: 
-                musica = musica.subclipped(0, video.duration)
             
-            # VOLUMEN DE MÚSICA SUBIDO: de 0.035 al 0.09 para que se escuche claramente por debajo de la voz
-            musica = musica.with_volume_scaled(0.13).with_start(0.12)
+            # Si la música es más corta que el vídeo, concatenarla (bucle)
+            if musica.duration < video.duration:
+                num_loops = int(video.duration // musica.duration) + 1
+                musica = concatenate_audioclips([musica] * num_loops)
+
+            # Recortarla exacta a la duración del vídeo
+            musica = musica.subclipped(0, video.duration)
             
+            # Subir el volumen al 25% garantizado. Atrapa el error si la librería MoviePy es antigua
+            try:
+                musica = musica.with_volume_scaled(0.25)
+            except AttributeError:
+                musica = musica.volumex(0.25)
+            
+            # Fusionar con el audio principal
             if video.audio: 
                 video = video.with_audio(CompositeAudioClip([video.audio, musica]))
-        except Exception as e: print(f"   [!] Error música: {e}")
+            else:
+                video = video.with_audio(musica)
+                
+            print("   ✅ Música de fondo aplicada a volumen 25%.")
+        except Exception as e:
+            print(f"   [!] Error aplicando la música: {e}")
 
     personaje_archivo = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
     ruta_final = f"video/Secretos_{personaje_archivo}_{random.randint(1000, 9999)}.mp4"

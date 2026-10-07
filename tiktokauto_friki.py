@@ -835,7 +835,7 @@ async def main():
             ruta_sfx = obtener_sfx()
             if ruta_sfx:
                 try: 
-                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.5)
+                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.6)
                     if sfx_clip.duration > duracion_total:
                         sfx_clip = sfx_clip.subclipped(0, duracion_total)
                     audios_escena.append(sfx_clip)
@@ -894,9 +894,9 @@ async def main():
             
             # 4. VOLUMEN AUMENTADO AL 40% para presencia cinemática fuerte
             try:
-                musica = musica.with_volume_scaled(0.4)
+                musica = musica.with_volume_scaled(0.32)
             except AttributeError:
-                musica = musica.volumex(0.4)
+                musica = musica.volumex(0.32)
             
             # 5. Fusionar con el audio principal
             if video.audio: 

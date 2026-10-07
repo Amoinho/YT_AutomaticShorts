@@ -878,7 +878,7 @@ async def main():
                 musica = musica.subclipped(0, video.duration)
             
             # VOLUMEN DE MÚSICA SUBIDO: de 0.035 al 0.09 para que se escuche claramente por debajo de la voz
-            musica = musica.with_volume_scaled(0.09).with_start(0)
+            musica = musica.with_volume_scaled(0.13).with_start(0.12)
             
             if video.audio: 
                 video = video.with_audio(CompositeAudioClip([video.audio, musica]))

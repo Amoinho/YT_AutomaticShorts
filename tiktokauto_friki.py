@@ -129,41 +129,35 @@ def es_personaje_ambiguo(personaje):
 
 
 # ============================================================
-# NUEVO HISTORIAL (JSON ESTRUCTURADO)
+# HISTORIAL AVANZADO EN TXT
 # ============================================================
 
 def cargar_historial():
-    ruta_json = "historial/historial_friki.json"
-    ruta_txt = "historial/historial_friki.txt"
-    historial = {}
+    ruta = "historial/historial_friki.txt"
+    personajes_usados = []
+    historial_texto = ""
     
-    if os.path.exists(ruta_json):
+    if os.path.exists(ruta):
         try:
-            with open(ruta_json, "r", encoding="utf-8") as f:
-                historial = json.load(f)
-        except Exception: pass
-    elif os.path.exists(ruta_txt):
-        # Migración automática del antiguo TXT al nuevo JSON
-        try:
-            with open(ruta_txt, "r", encoding="utf-8") as f:
-                for linea in f.read().splitlines():
-                    if " - " in linea:
-                        pers, tit = linea.split(" - ", 1)
-                        pers = pers.strip()
-                        if pers not in historial: historial[pers] = []
-                        historial[pers].append(tit.strip())
+            with open(ruta, "r", encoding="utf-8") as f:
+                historial_texto = f.read()
+                
+            for linea in historial_texto.splitlines():
+                if " | " in linea:
+                    pers = linea.split(" | ")[0].strip()
+                    if pers and pers not in personajes_usados: personajes_usados.append(pers)
+                elif " - " in linea:
+                    pers = linea.split(" - ")[0].strip()
+                    if pers and pers not in personajes_usados: personajes_usados.append(pers)
         except Exception: pass
         
-    return historial
+    historial_limitado = historial_texto[-12000:] if len(historial_texto) > 12000 else historial_texto
+    return personajes_usados, historial_limitado
 
-def guardar_historial(personaje, resumen_curiosidades):
-    ruta = "historial/historial_friki.json"
-    hist = cargar_historial()
-    if personaje not in hist: hist[personaje] = []
-    hist[personaje].append(resumen_curiosidades)
-    
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(hist, f, ensure_ascii=False, indent=4)
+def guardar_historial(personaje, titulo, resumen):
+    ruta = "historial/historial_friki.txt"
+    with open(ruta, "a", encoding="utf-8") as f:
+        f.write(f"{personaje} | {titulo} | {resumen}\n")
 
 
 # ============================================================
@@ -517,14 +511,11 @@ def validar_guion(datos):
     if not isinstance(datos, dict): return False
     if not datos.get("personaje") or not isinstance(datos.get("escenas"), list) or len(datos["escenas"]) != 6: return False
     for escena in datos["escenas"]:
-        for key in ["texto", "tema_visual_1", "busqueda_internet_1", "prompt_emergencia_1", "tema_visual_2"]:
+        for key in ["texto", "tema_visual_1", "busqueda_internet_1", "prompt_emergencia_1", "tema_visual_2", "busqueda_internet_2", "prompt_emergencia_2"]:
             if not escena.get(key): return False
     return True
 
-async def generar_guion(historial):
-    hist_str = json.dumps(historial, ensure_ascii=False)
-    hist_limitado = hist_str[-12000:] if len(hist_str) > 12000 else hist_str
-
+async def generar_guion(personajes_usados, historial_limitado):
     formatos_disponibles = [
         "5 CURIOSIDADES OCULTAS y poco conocidas que casi nadie sabe sobre el personaje.",
         "ENFRENTAMIENTO ÉPICO: Compara o relata cómo fue la vez que peleó contra un rival muy famoso.",
@@ -538,24 +529,25 @@ ACTÚA COMO UN GUIONISTA EXPERTO DE YOUTUBE SHORTS SOBRE CÓMICS (MARVEL/DC).
 
 FORMATO ELEGIDO PARA ESTE VÍDEO: {formato_elegido}
 
-HISTORIAL DE DATOS YA UTILIZADOS: 
-{hist_limitado}
+PERSONAJES YA UTILIZADOS (puedes repetir a tus mejores héroes si cuentas historias nuevas): 
+{', '.join(personajes_usados) if personajes_usados else 'Ninguno'}
+
+HISTORIAL DE DATOS YA CONTADOS (PROHIBIDO REPETIR CUALQUIER COSA DE ESTA LISTA): 
+{historial_limitado if historial_limitado else 'Sin historial previo.'}
 
 REGLAS DE ORO:
-1. PUEDES ELEGIR a cualquier personaje (Batman, Spider-Man, Venom, etc.) INCLUSO SI ESTÁ EN EL HISTORIAL.
-2. PERO ESTÁ TOTALMENTE PROHIBIDO REPETIR las curiosidades o historias listadas en su historial. Cuenta cosas nuevas.
-3. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o escribir viñetas ("Curiosidad 1:", "Número 2:").
-4. Narra TODO de forma orgánica y conectada (ej: "Además, en otra ocasión...", "Otro detalle loco es...").
-5. SUBTÍTULOS DESTACADOS: Encierra la palabra más importante de cada frase entre asteriscos (Ej: "Wolverine *NUNCA* usó...").
+1. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o escribir viñetas ("Curiosidad 1:", "Número 2:").
+2. Narra TODO de forma orgánica y conectada (ej: "Además, en otra ocasión...", "Otro detalle loco es...").
+3. SUBTÍTULOS DESTACADOS: Encierra la palabra más importante de cada frase entre asteriscos (Ej: "Wolverine *NUNCA* usó...").
 
 DOBLE IMAGEN POR ESCENA (¡MUY IMPORTANTE!):
-Para mantener un ritmo visual vertiginoso, cada escena tendrá DOS imágenes que se alternarán.
-Debes rellenar los campos visuales para la imagen 1 y la imagen 2 de cada escena.
+Para mantener un ritmo visual vertiginoso, cada escena tendrá DOS imágenes. Debes rellenar:
+- tema_visual_1 y tema_visual_2: Descripción en inglés de lo que se debe ver.
+- busqueda_internet_1 y busqueda_internet_2: Término corto en inglés.
+- prompt_emergencia_1 y prompt_emergencia_2: Prompt detallado en inglés para IA.
 
 ESTRUCTURA:
 Exactamente 6 escenas (1 Apertura gancho + 5 puntos sobre el tema).
-
-DEVUELVE SOLO JSON ESTRICTO bajo este esquema:
 """
     schema = {
         "type": "object",
@@ -579,20 +571,23 @@ DEVUELVE SOLO JSON ESTRICTO bajo este esquema:
                         "busqueda_internet_2": {"type": "string"},
                         "prompt_emergencia_2": {"type": "string"}
                     },
-                    "required": ["texto", "tema_visual_1", "busqueda_internet_1", "prompt_emergencia_1", "tema_visual_2", "busqueda_internet_2", "prompt_emergencia_2"]
+                    "required": ["texto", "tema_visual_1", "busqueda_internet_1", "prompt_emergencia_1", "tema_visual_2", "busqueda_internet_2", "prompt_emergencia_2"],
+                    "additionalProperties": False
                 }
             }
         },
-        "required": ["personaje", "titulo_youtube", "descripcion_youtube", "resumen_curiosidades", "escenas"]
+        "required": ["personaje", "titulo_youtube", "descripcion_youtube", "resumen_curiosidades", "escenas"],
+        "additionalProperties": False
     }
 
+    # Reducimos temperatura a 0.75 para que siga el formato estricto sin fallar
     for intento in range(6):
         try:
             print(f"\n🧠 GENERANDO GUION [{formato_elegido[:30]}...] — INTENTO {intento + 1}/6")
             respuesta = client.chat.completions.create(
                 model=MODELO_ELEGIDO,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.9,
+                temperature=0.75,
                 response_format={"type": "json_schema", "json_schema": {"name": "guion_avanzado", "strict": True, "schema": schema}}
             )
             datos = extraer_json(respuesta.choices[0].message.content)
@@ -611,7 +606,9 @@ def obtener_fuentes():
         "impact.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "C:/Windows/Fonts/impact.ttf",
+        "C:/Windows/Fonts/arialbd.ttf"
     ]
 
 def cargar_fuente(texto, max_width=660, es_apertura=False):
@@ -777,10 +774,10 @@ async def main():
     print("🚀 INICIANDO BOT FRIKI (VERSIÓN DEFINITIVA V3)")
     print("========================================")
 
-    historial = cargar_historial()
-    print(f"\n1. Historial JSON cargado: {len(historial)} personajes registrados.")
+    personajes_usados, historial_limitado = cargar_historial()
+    print(f"\n1. Historial TXT cargado: {len(personajes_usados)} personajes registrados.")
     
-    datos = await generar_guion(historial)
+    datos = await generar_guion(personajes_usados, historial_limitado)
     if not datos:
         print("❌ No se pudo generar un guion válido.")
         return
@@ -823,22 +820,25 @@ async def main():
             rutas_imgs_escena.append(r_img)
 
         # ENSAMBLAR CLIPS VISUALES Y TRANSICIONES
-        trans_1 = True if i > 0 else False # La escena 1 (apertura) entra limpia, el resto desliza
-        trans_2 = True # La segunda mitad de la escena siempre desliza
+        trans_1 = True if i > 0 else False # La escena 1 entra limpia, las demás entran deslizando
+        trans_2 = False # La segunda imagen aparece de golpe a mitad de frase para dinamismo brutal
         
         clip_v1 = crear_clip_visual(rutas_imgs_escena[0], dur_mitad, aplicar_trans=trans_1)
         clip_v2 = crear_clip_visual(rutas_imgs_escena[1], dur_mitad, aplicar_trans=trans_2).with_start(dur_mitad)
         
         elementos = [clip_v1, clip_v2]
 
-        # SFX PARA DOBLE IMPACTO
+        # SFX PARA DOBLE IMPACTO VISUAL
         audios_escena = [audio_voz]
+        
+        # Efecto al inicio de la escena (si hay transición)
         if trans_1:
             ruta_sfx1 = obtener_sfx()
             if ruta_sfx1:
                 try: audios_escena.append(AudioFileClip(ruta_sfx1).with_volume_scaled(0.25).subclipped(0, min(dur_mitad, 2.0)))
                 except: pass
                 
+        # Efecto cuando la imagen corta de golpe a mitad de la frase
         ruta_sfx2 = obtener_sfx()
         if ruta_sfx2:
             try: audios_escena.append(AudioFileClip(ruta_sfx2).with_volume_scaled(0.25).subclipped(0, min(dur_mitad, 2.0)).with_start(dur_mitad))
@@ -892,8 +892,8 @@ async def main():
 
     publicado = subir_a_youtube(ruta_final, titulo, descripcion)
     if publicado:
-        guardar_historial(personaje, resumen_historial)
-        print("✅ Historial JSON actualizado.")
+        guardar_historial(personaje, titulo, resumen_historial)
+        print("✅ Historial TXT actualizado con la nueva estructura.")
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -656,20 +656,16 @@ async def main():
         # ============================================================
         
         img_pil = Image.open(ruta_imagen).convert("RGB")
-        # Aseguramos el tamaño base de 720x1280
         img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
         
-        # Dirección de paneo aleatoria para dar variedad a cada escena
         dir_x = random.choice([-1, 0, 1])
         dir_y = random.choice([-1, 0, 1])
-        zoom_maximo = 0.08  # 8% de zoom. Se nota pero es elegante.
+        zoom_maximo = 0.08  # 8% de zoom. Se nota con total nitidez pero sin marear.
         
         def crear_efecto_ken_burns(imagen_base, dur, dx, dy, z_max):
-            def make_frame(t):
-                progreso = t / dur
+            def frame_func(t):
+                progreso = min(t / dur, 1.0) if dur > 0 else 0
                 zoom = 1.0 + (z_max * progreso)
-                
-                # Tamaño de la "ventana" de recorte en la imagen original
                 new_w = 720 / zoom
                 new_h = 1280 / zoom
                 
@@ -682,7 +678,6 @@ async def main():
                 offset_x = max_drift_x * progreso * dx
                 offset_y = max_drift_y * progreso * dy
                 
-                # Coordenadas exactas flotantes para sub-píxeles (cero temblor)
                 x0 = center_x - (new_w / 2) + offset_x
                 y0 = center_y - (new_h / 2) + offset_y
                 x1 = x0 + new_w
@@ -695,10 +690,20 @@ async def main():
                     resample=Image.Resampling.BICUBIC
                 )
                 return np.array(frame)
-            return make_frame
+            return frame_func
 
         efecto = crear_efecto_ken_burns(img_pil, duracion, dir_x, dir_y, zoom_maximo)
-        clip_base = VideoClip(make_frame=efecto, duration=duracion)
+        
+        # Clase personalizada que esquiva las incompatibilidades del constructor en las versiones de MoviePy
+        class KenBurnsClip(VideoClip):
+            def __init__(self, frame_func, dur):
+                super().__init__()
+                self.make_frame = frame_func
+                self.duration = dur
+                self.end = dur
+                self.size = (720, 1280)
+
+        clip_base = KenBurnsClip(efecto, duracion)
         elementos = [clip_base]
         
         # ============================================================

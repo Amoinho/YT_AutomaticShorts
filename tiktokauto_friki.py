@@ -652,7 +652,7 @@ async def main():
         duracion = audio.duration
 
         # ============================================================
-        # NUEVO EFECTO KEN BURNS FLUIDO (SIN TEMBLORES)
+        # NUEVO EFECTO KEN BURNS FLUIDO (COMPATIBLE CON MOVIEPY 2.X)
         # ============================================================
         
         img_pil = Image.open(ruta_imagen).convert("RGB")
@@ -660,7 +660,7 @@ async def main():
         
         dir_x = random.choice([-1, 0, 1])
         dir_y = random.choice([-1, 0, 1])
-        zoom_maximo = 0.08  # 8% de zoom. Se nota con total nitidez pero sin marear.
+        zoom_maximo = 0.08  
         
         def crear_efecto_ken_burns(imagen_base, dur, dx, dy, z_max):
             def frame_func(t):
@@ -694,14 +694,16 @@ async def main():
 
         efecto = crear_efecto_ken_burns(img_pil, duracion, dir_x, dir_y, zoom_maximo)
         
-        # Clase personalizada que esquiva las incompatibilidades del constructor en las versiones de MoviePy
+        # Clase puente blindada para MoviePy v1.x y v2.x
         class KenBurnsClip(VideoClip):
             def __init__(self, frame_func, dur):
                 super().__init__()
                 self.make_frame = frame_func
+                self.frame_function = frame_func
                 self.duration = dur
                 self.end = dur
                 self.size = (720, 1280)
+                self.has_constant_size = True
 
         clip_base = KenBurnsClip(efecto, duracion)
         elementos = [clip_base]

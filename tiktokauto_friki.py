@@ -894,9 +894,9 @@ async def main():
             
             # 4. VOLUMEN AUMENTADO AL 40% para presencia cinemática fuerte
             try:
-                musica = musica.with_volume_scaled(0.32)
+                musica = musica.with_volume_scaled(0.23)
             except AttributeError:
-                musica = musica.volumex(0.32)
+                musica = musica.volumex(0.23)
             
             # 5. Fusionar con el audio principal
             if video.audio: 

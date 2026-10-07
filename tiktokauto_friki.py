@@ -2,7 +2,6 @@ import os
 import json
 import asyncio
 import urllib.parse
-import urllib.request
 import requests
 import random
 import hashlib
@@ -360,8 +359,7 @@ def preparar_imagen(ruta):
         if img.width < 250 or img.height < 250: return False
         recorte_inteligente(img, 720, 1280).save(ruta, "JPEG", quality=95)
         return True
-    except Exception as e:
-        return False
+    except Exception: return False
 
 def puntuacion_imagen(resultado, personaje, tema_visual, consulta, es_apertura=False):
     texto = normalizar_texto(" ".join(str(resultado.get(c, "")) for c in ["title", "url", "source", "image", "thumbnail"]))
@@ -436,7 +434,7 @@ async def buscar_imagen(personaje, escena, ruta_destino, hashes_usados, urls_usa
                 url = resultado.get("image")
                 if url and url not in urls_usadas:
                     candidatos.append((puntuacion_imagen(resultado, personaje, tema_visual, consulta, es_apertura), resultado, consulta))
-        except Exception as e: pass
+        except Exception: pass
 
     candidatos.sort(key=lambda item: item[0], reverse=True)
 
@@ -492,8 +490,7 @@ async def generar_imagen_ia(personaje, escena, ruta_destino, hashes_usados, es_a
                 hashes_usados.add(hash_actual)
                 print("   ✅ Imagen IA aceptada.")
                 return True
-        except Exception as e:
-            await asyncio.sleep(2)
+        except Exception: await asyncio.sleep(2)
     return False
 
 def generar_imagen_emergencia(personaje, ruta_destino):
@@ -615,49 +612,63 @@ Devuelve SOLO JSON estricto con las 6 escenas.
             )
             datos = extraer_json(respuesta.choices[0].message.content)
             if not validar_guion(datos):
-                print("   ❌ Guion inválido.")
                 await asyncio.sleep(2)
                 continue
 
             if any(normalizar_texto(usado) == normalizar_texto(datos["personaje"]) for usado in personajes_usados):
-                print(f"   ❌ Personaje repetido: {datos['personaje']}")
                 await asyncio.sleep(1)
                 continue
 
             datos["escenas"][0]["tipo"] = "apertura"
             for i in range(1, 6): datos["escenas"][i]["tipo"] = "curiosidad"
             return datos
-        except Exception as e:
-            print(f"   ❌ Error Groq: {e}")
-            await asyncio.sleep(4)
+        except Exception: await asyncio.sleep(4)
     return None
 
 
 # ============================================================
-# NUEVO MOTOR DE SUBTÍTULOS (Pop-in, Fuentes, Colores)
+# NUEVO MOTOR DE SUBTÍTULOS ROBUSTO (Pop-in, Fuentes Nativas, Colores)
 # ============================================================
 
-def descargar_fuente_premium():
-    ruta_fuente = "fuente_bold.ttf"
-    if not os.path.exists(ruta_fuente):
-        try:
-            print("   [+] Descargando fuente Premium (Montserrat Black)...")
-            url_fuente = "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat-Black.ttf"
-            urllib.request.urlretrieve(url_fuente, ruta_fuente)
-        except Exception as e:
-            pass
-    return ruta_fuente
+def obtener_fuentes():
+    return [
+        "impact.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "C:/Windows/Fonts/impact.ttf",
+        "C:/Windows/Fonts/arialbd.ttf"
+    ]
+
+def cargar_fuente(texto, max_width=660, es_apertura=False):
+    canvas = Image.new("RGB", (720, 200))
+    draw = ImageDraw.Draw(canvas)
+    
+    # Ajustamos el tamaño base, la apertura es más grande
+    max_size = 95 if es_apertura else 76
+    min_size = 50 if es_apertura else 40
+
+    for tamaño in range(max_size, min_size, -2):
+        for ruta in obtener_fuentes():
+            try:
+                font = ImageFont.truetype(ruta, tamaño)
+                bbox = draw.textbbox((0, 0), texto, font=font)
+                if (bbox[2] - bbox[0]) <= max_width:
+                    return font
+            except Exception: continue
+    return ImageFont.load_default()
 
 def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
-    ruta_fuente = descargar_fuente_premium()
     
-    # 1. Configuración de tamaño (Apertura un 25% más grande)
-    tam_fuente = 85 if es_apertura else 68
+    # 1. Quitar asteriscos para calcular la fuente dinámica correctamente
+    texto_limpio = texto_crudo.replace("*", "")
+    lineas_prueba = textwrap.wrap(texto_limpio, width=18) or [texto_limpio]
+    linea_mas_larga = max(lineas_prueba, key=len)
     
-    try: font = ImageFont.truetype(ruta_fuente, tam_fuente)
-    except: font = ImageFont.load_default()
+    # 2. Cargar fuente garantizada nativa del servidor con su tamaño adaptado
+    font = cargar_fuente(linea_mas_larga, max_width=660, es_apertura=es_apertura)
 
-    # 2. Parseo de colores por asteriscos
+    # 3. Parseo de colores por asteriscos
     tokens = []
     palabras = texto_crudo.split()
     for word in palabras:
@@ -668,13 +679,13 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
         else:
             tokens.append({"text": word, "color": "#FFFFFF"})
 
-    # 3. Lienzo ajustado
+    # 4. Lienzo ajustado
     img = Image.new("RGBA", (720, 350), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     space_width = draw.textlength(" ", font=font)
     max_width = 660
     
-    # 4. Envoltura de líneas manteniendo el color asignado
+    # 5. Envoltura de líneas manteniendo el color asignado
     lines = []
     current_line = []
     current_w = 0
@@ -690,7 +701,7 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
             current_w = w + space_width
     if current_line: lines.append(current_line)
 
-    # 5. Cálculo de alturas
+    # 6. Cálculo de alturas
     alturas = []
     for line in lines:
         line_text = " ".join([t["text"] for t in line])
@@ -700,7 +711,7 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
     alto_total = sum(alturas) + (len(lines) - 1) * 15
     y = (350 - alto_total) // 2
 
-    # 6. Dibujado de palabras
+    # 7. Dibujado de palabras
     for i, line in enumerate(lines):
         line_text = " ".join([t["text"] for t in line])
         line_w = draw.textlength(line_text, font=font)
@@ -708,7 +719,7 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
         
         for t in line:
             # Trazo negro súper grueso para máxima legibilidad
-            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=7, stroke_fill="black")
+            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=6, stroke_fill="black")
             x += draw.textlength(t["text"], font=font) + space_width
         
         y += alturas[i] + 15

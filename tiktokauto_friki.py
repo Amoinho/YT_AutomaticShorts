@@ -892,11 +892,11 @@ async def main():
             # 3. Recortarla exacta a la duración del vídeo
             musica = musica.subclipped(0, video.duration)
             
-            # 4. VOLUMEN AUMENTADO AL 25% para presencia cinemática fuerte
+            # 4. VOLUMEN AUMENTADO AL 35% para presencia cinemática fuerte
             try:
-                musica = musica.with_volume_scaled(0.25)
+                musica = musica.with_volume_scaled(0.35)
             except AttributeError:
-                musica = musica.volumex(0.25)
+                musica = musica.volumex(0.35)
             
             # 5. Fusionar con el audio principal
             if video.audio: 

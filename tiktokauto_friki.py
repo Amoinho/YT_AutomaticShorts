@@ -70,7 +70,7 @@ os.makedirs("sfx_libre", exist_ok=True)
 
 
 # ============================================================
-# TEXTO
+# TEXTO Y VOZ
 # ============================================================
 
 def normalizar_texto(texto):
@@ -91,7 +91,8 @@ def limpiar_texto_para_voz(texto):
     # Eliminar emojis numéricos y caracteres raros
     texto_audio = re.sub(r'\d+[\uFE0F\u20E3]', '', texto_audio)
     texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ]', '', texto_audio)
-    # Eliminar marcadores de lista
+    
+    # Eliminar marcadores de lista o viñetas
     texto_audio = re.sub(r'(?i)(curiosidad|número|numero)\s*\d+[\.:\-]*\s*', '', texto_audio)
     texto_audio = re.sub(r'^\s*\d+[\.\-\)]*\s*', '', texto_audio)
     
@@ -105,10 +106,14 @@ def limpiar_texto_para_voz(texto):
         "Swamp Thing": "Suamp Zing", "Moon Knight": "Mun Nait",
         "X-Men": "Eks Men", "Avengers": "Avényers",
         "Flash": "Flash", "Cyborg": "Sáiborg",
-        "Justice League": "Yustis Lig", "Gotham": "Gótam"
+        "Justice League": "Yustis Lig", "Gotham": "Gótam",
+        "Shazam": "Shazám", "Daredevil": "Dárdevil",
+        "Punisher": "Púnisher", "Green Lantern": "Grin Lántern"
     }
+    
     for original, pronunciacion in diccionario_fonetico.items():
         texto_audio = re.sub(fr'(?i)\b{original}\b', pronunciacion, texto_audio)
+        
     return texto_audio.strip()
 
 def palabras_importantes(texto):
@@ -165,7 +170,7 @@ def obtener_musica_libre():
         if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_AUDIO:
             archivos.append(ruta)
     if not archivos:
-        print("   ℹ️ No hay música en 'musica_libre/'. El vídeo irá sin música.")
+        print("   ℹ️ No hay música en 'musica_libre/'. El vídeo irá sin música de fondo.")
         return None
     random.shuffle(archivos)
     print(f"   🎵 Música libre seleccionada: {os.path.basename(archivos[0])}")
@@ -278,52 +283,40 @@ def porcentaje_negro(img):
         return negros / len(datos)
     except Exception: return 0
 
-# ============================================================
-# NUEVO RECORTE INTELIGENTE (MODO HÍBRIDO + GAUSSIANO + TERCIO SUPERIOR)
-# ============================================================
 def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
     ancho, alto = img.size
     ratio_objetivo = objetivo_ancho / objetivo_alto
     ratio_actual = ancho / alto
 
-    # 1. MODO HÍBRIDO: Si la imagen es muy panorámica (Ratio > 1.6), evitamos recortar.
-    # Metemos la imagen entera centrada y creamos un fondo desenfocado oscuro.
+    # MODO HÍBRIDO (Panorámicas)
     if ratio_actual > 1.6:
         fondo = img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
         fondo = fondo.filter(ImageFilter.GaussianBlur(radius=25))
-        
-        # Capa oscura para que resalte la imagen central
         capa_oscura = Image.new("RGBA", fondo.size, (0, 0, 0, 150))
         fondo = fondo.convert("RGBA")
         fondo.alpha_composite(capa_oscura)
         fondo = fondo.convert("RGB")
         
-        # Redimensionamos la original para encajar a lo ancho
         nuevo_h_orig = int(objetivo_ancho / ratio_actual)
         img_redim = img.resize((objetivo_ancho, nuevo_h_orig), Image.Resampling.LANCZOS)
-        
-        # Pegamos en el centro exacto
         y_offset = (objetivo_alto - nuevo_h_orig) // 2
         fondo.paste(img_redim, (0, y_offset))
         return fondo
 
-    # 2. MODO RECORTE VERTICAL (La imagen es más alta que 9:16)
+    # MODO VERTICAL
     if ratio_actual <= ratio_objetivo:
         nuevo_alto = int(ancho / ratio_objetivo)
         if nuevo_alto >= alto: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
-        
-        # Priorizamos arriba porque en retratos ahí está la cara
         posiciones = [0, int((alto - nuevo_alto)*0.15), int((alto - nuevo_alto)*0.30)]
         mejor, mejor_score = None, -999999
         for y in posiciones:
             recorte = img.crop((0, y, ancho, y + nuevo_alto))
             score = calcular_bordes(recorte) - (porcentaje_negro(recorte) * 60)
             if score > mejor_score: mejor_score, mejor = score, recorte
-            
         if mejor is None: mejor = img.crop((0, 0, ancho, nuevo_alto))
         return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
 
-    # 3. MODO RECORTE HORIZONTAL MODERADO (Evaluación con sesgo central y ponderación superior)
+    # MODO HORIZONTAL MODERADO
     nuevo_ancho = int(alto * ratio_objetivo)
     if nuevo_ancho >= ancho: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
     
@@ -334,29 +327,21 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
     for i in range(pasos + 1):
         x = int((margen / pasos) * i)
         recorte = img.crop((x, 0, x + nuevo_ancho, alto))
-        
-        # Dividimos la imagen en mitad superior e inferior
         mitad_y = alto // 2
         top_part = recorte.crop((0, 0, nuevo_ancho, mitad_y))
         bottom_part = recorte.crop((0, mitad_y, nuevo_ancho, alto))
         
-        # Doble puntuación a los bordes de la parte superior (Caras y Torsos)
         edges_top = calcular_bordes(top_part)
         edges_bottom = calcular_bordes(bottom_part)
         score_base = (edges_top * 2.0) + (edges_bottom * 0.5)
-        
-        # Penalización de zonas muertas
         score_base -= (porcentaje_negro(recorte) * 60)
         
-        # Penalización Central Gaussiana (evita los laterales extremos)
         centro_recorte = x + (nuevo_ancho / 2)
         centro_original = ancho / 2
         distancia_normalizada = abs(centro_recorte - centro_original) / centro_original
-        # Resta hasta un 40% de la puntuación si el recorte toca el borde izquierdo/derecho total
         penalizacion_centro = (distancia_normalizada ** 2) * 0.4 
         
         score_final = score_base * (1.0 - penalizacion_centro)
-        
         if (edges_top + edges_bottom) < 5: score_final -= 50
         
         if score_final > mejor_score:
@@ -365,7 +350,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
 
     if mejor is None: mejor = img.crop((margen // 2, 0, margen // 2 + nuevo_ancho, alto))
     return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
-
 
 def preparar_imagen(ruta):
     try:
@@ -497,16 +481,22 @@ async def buscar_imagen(personaje, escena, ruta_destino, hashes_usados, urls_usa
 async def generar_imagen_ia(personaje, escena, ruta_destino, hashes_usados, es_apertura=False):
     tema_visual = limpiar_texto(escena.get("tema_visual", ""))
     prompt = limpiar_texto(escena.get("prompt_emergencia", ""))
+    
+    # Intento 1 y 2 con detalles
     if es_apertura:
-        prompt_final = f"Vertical 9:16 professional character artwork of {personaje}. {tema_visual}. {prompt}. The main subject is clearly {personaje}. Large character. Centered or naturally composed. Face and costume clearly visible. Three-quarter body or full body. Professional Marvel or DC style promotional artwork. No huge empty black area. No character cut off at the edge. No screenshot. No smartphone photograph. No person holding a comic. No comic store. No random characters."
+        prompt_final = f"Vertical 9:16 professional character artwork of {personaje}. {tema_visual}. {prompt}. The main subject is clearly {personaje}. Large character. Centered or naturally composed. Face and costume clearly visible. Three-quarter body or full body. Professional Marvel or DC style promotional artwork."
     else:
-        prompt_final = f"Vertical 9:16 professional superhero artwork. The main character is {personaje}. Visual subject: {tema_visual}. {prompt}. The image must visually represent the specific fact being discussed. The character and important object or action must be clearly visible. Professional comic, promotional, cinematic or concept artwork. No generic landscape. No unrelated people."
+        prompt_final = f"Vertical 9:16 professional superhero artwork. The main character is {personaje}. Visual subject: {tema_visual}. {prompt}. The image must visually represent the specific fact being discussed. The character and important object or action must be clearly visible. Professional comic, promotional, cinematic or concept artwork."
 
-    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt_final) + "?width=720&height=1280&nologo=true&model=flux"
+    # Intento 3 simplificado para evitar filtros de seguridad/copyright
+    prompt_seguro = f"A comic book panel of {personaje}, marvel dc style, high quality"
 
-    for intento in range(2):
+    for intento in range(3):
         try:
-            print(f"   [IA] Intento {intento + 1}/2")
+            prompt_actual = prompt_final if intento < 2 else prompt_seguro
+            print(f"   [IA] Intento {intento + 1}/3")
+            url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt_actual) + "?width=720&height=1280&nologo=true&model=flux"
+            
             respuesta = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=45)
             if respuesta.status_code != 200 or len(respuesta.content) < 10000: continue
             with open(ruta_destino, "wb") as f: f.write(respuesta.content)
@@ -521,6 +511,30 @@ async def generar_imagen_ia(personaje, escena, ruta_destino, hashes_usados, es_a
             print(f"   [!] Error IA: {e}")
             await asyncio.sleep(2)
     return False
+
+def generar_imagen_emergencia(personaje, ruta_destino):
+    """ Genera un fondo oscuro con texto si fallan DDGS y la IA """
+    try:
+        img = Image.new("RGB", (720, 1280), color=(20, 24, 30))
+        draw = ImageDraw.Draw(img)
+        try: font = ImageFont.truetype("impact.ttf", 80)
+        except: font = ImageFont.load_default()
+        
+        texto = f"ARCHIVOS\nSECRETOS:\n{personaje.upper()}"
+        lineas = texto.split('\n')
+        y = 500
+        for linea in lineas:
+            bbox = draw.textbbox((0, 0), linea, font=font)
+            w = bbox[2] - bbox[0]
+            draw.text(((720 - w) / 2, y), linea, font=font, fill=(80, 90, 100))
+            y += 100
+            
+        img.save(ruta_destino, "JPEG", quality=90)
+        print("   ✅ Imagen de emergencia (Fondo oscuro) generada con éxito.")
+        return True
+    except Exception as e:
+        Image.new("RGB", (720, 1280), color=(0,0,0)).save(ruta_destino, "JPEG")
+        return True
 
 
 # ============================================================
@@ -725,16 +739,18 @@ async def main():
 
         print("🎙️ Generando voz...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
-        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+10%", pitch="+0Hz").save(ruta_audio)
+        # Cambio de voz a Jorge, más dinámica y con ritmo acelerado (+14%)
+        await edge_tts.Communicate(texto_limpio_audio, "es-MX-JorgeNeural", rate="+14%", pitch="+0Hz").save(ruta_audio)
 
         encontrada = await buscar_imagen(personaje, escena, ruta_imagen, hashes_usados, urls_usadas, es_apertura)
         if not encontrada:
             print("\n   🧠 PLAN B: IMAGEN IA")
             encontrada = await generar_imagen_ia(personaje, escena, ruta_imagen, hashes_usados, es_apertura)
 
+        # Si fallan DDGS y la IA (por filtros de seguridad), entra el Plan C
         if not encontrada:
-            print(f"\n❌ No se consiguió imagen para escena {i + 1}. NO SE PUBLICARÁ.")
-            return
+            print("\n   🚨 PLAN C: IMAGEN DE EMERGENCIA")
+            encontrada = generar_imagen_emergencia(personaje, ruta_imagen)
 
         audio_voz = AudioFileClip(ruta_audio)
         duracion = audio_voz.duration
@@ -757,7 +773,6 @@ async def main():
 
         # EFECTO KEN BURNS FLUIDO
         img_pil = Image.open(ruta_imagen).convert("RGB")
-        # Aseguramos que tenga el tamaño 720x1280 (Garantizado por el recorte híbrido)
         img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
         
         dir_x = random.choice([-1, 0, 1])

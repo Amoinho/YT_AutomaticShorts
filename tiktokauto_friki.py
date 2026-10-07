@@ -66,6 +66,7 @@ os.makedirs("historial", exist_ok=True)
 os.makedirs("cache", exist_ok=True)
 os.makedirs("video", exist_ok=True)
 os.makedirs("musica_libre", exist_ok=True)
+os.makedirs("sfx_libre", exist_ok=True)
 
 
 # ============================================================
@@ -86,64 +87,38 @@ def limpiar_texto(texto):
     return re.sub(r"\s+", " ", str(texto)).strip()
 
 def limpiar_texto_para_voz(texto):
-    """
-    Filtra el texto exclusivamente para que el motor TTS lo lea natural,
-    eliminando emojis numéricos, viñetas y aplicando pronunciaciones en inglés.
-    """
     texto_audio = str(texto)
-    
-    # 1. Eliminar emojis numéricos (1️⃣, 2️⃣, etc.) y caracteres raros
+    # Eliminar emojis numéricos y caracteres raros
     texto_audio = re.sub(r'\d+[\uFE0F\u20E3]', '', texto_audio)
     texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ]', '', texto_audio)
-    
-    # 2. Eliminar "Curiosidad 1:", "Número 2.", etc.
+    # Eliminar marcadores de lista
     texto_audio = re.sub(r'(?i)(curiosidad|número|numero)\s*\d+[\.:\-]*\s*', '', texto_audio)
-    
-    # 3. Eliminar números sueltos al inicio de la frase (ej: "1. Batman...")
     texto_audio = re.sub(r'^\s*\d+[\.\-\)]*\s*', '', texto_audio)
     
-    # 4. Diccionario fonético para forzar pronunciación correcta en el TTS español
+    # Diccionario fonético para TTS español
     diccionario_fonetico = {
-        "Spider-Man": "Espáiderman",
-        "Spiderman": "Espáiderman",
-        "Iron Man": "Airon Man",
-        "Wolverine": "Uólverin",
-        "Doctor Doom": "Doctor Dum",
-        "Deadpool": "Dédpul",
-        "Batman": "Bátman",
-        "Superman": "Súperman",
-        "Joker": "Yóker",
-        "Wonder Woman": "Uónder Uóman",
-        "Swamp Thing": "Suamp Zing",
-        "Moon Knight": "Mun Nait",
-        "X-Men": "Eks Men",
-        "Avengers": "Avényers",
-        "Flash": "Flash",
-        "Cyborg": "Sáiborg",
-        "Justice League": "Yustis Lig",
-        "Gotham": "Gótam"
+        "Spider-Man": "Espáiderman", "Spiderman": "Espáiderman",
+        "Iron Man": "Airon Man", "Wolverine": "Uólverin",
+        "Doctor Doom": "Doctor Dum", "Deadpool": "Dédpul",
+        "Batman": "Bátman", "Superman": "Súperman",
+        "Joker": "Yóker", "Wonder Woman": "Uónder Uóman",
+        "Swamp Thing": "Suamp Zing", "Moon Knight": "Mun Nait",
+        "X-Men": "Eks Men", "Avengers": "Avényers",
+        "Flash": "Flash", "Cyborg": "Sáiborg",
+        "Justice League": "Yustis Lig", "Gotham": "Gótam"
     }
-    
     for original, pronunciacion in diccionario_fonetico.items():
-        # Reemplazo ignorando mayúsculas/minúsculas usando límite de palabra \b
         texto_audio = re.sub(fr'(?i)\b{original}\b', pronunciacion, texto_audio)
-        
     return texto_audio.strip()
 
 def palabras_importantes(texto):
     texto = normalizar_texto(texto)
     ignorar = {
-        "the", "and", "for", "with", "from",
-        "this", "that", "they", "them", "their",
-        "comic", "comics", "comicbook", "book", "books",
-        "art", "artwork", "illustration", "illustrations",
-        "image", "images", "picture", "pictures",
-        "character", "characters",
-        "official", "promo", "promotional",
-        "marvel", "dc",
-        "superhero", "superheroes",
-        "hero", "heroes", "villain", "villains",
-        "wallpaper", "wallpapers", "hd", "4k"
+        "the", "and", "for", "with", "from", "this", "that", "they", "them", "their",
+        "comic", "comics", "comicbook", "book", "books", "art", "artwork", "illustration", "illustrations",
+        "image", "images", "picture", "pictures", "character", "characters",
+        "official", "promo", "promotional", "marvel", "dc", "superhero", "superheroes",
+        "hero", "heroes", "villain", "villains", "wallpaper", "wallpapers", "hd", "4k"
     }
     resultado = []
     for palabra in texto.split():
@@ -177,26 +152,34 @@ def extraer_personajes_historial(historial):
 
 
 # ============================================================
-# MÚSICA
+# MÚSICA Y SFX
 # ============================================================
 
-EXTENSIONES_MUSICA = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+EXTENSIONES_AUDIO = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
 
 def obtener_musica_libre():
     archivos = []
     if not os.path.exists("musica_libre"): return None
-
     for nombre in os.listdir("musica_libre"):
         ruta = os.path.join("musica_libre", nombre)
-        if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_MUSICA:
+        if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_AUDIO:
             archivos.append(ruta)
-
     if not archivos:
         print("   ℹ️ No hay música en 'musica_libre/'. El vídeo irá sin música.")
         return None
-
     random.shuffle(archivos)
     print(f"   🎵 Música libre seleccionada: {os.path.basename(archivos[0])}")
+    return archivos[0]
+
+def obtener_sfx():
+    archivos = []
+    if not os.path.exists("sfx_libre"): return None
+    for nombre in os.listdir("sfx_libre"):
+        ruta = os.path.join("sfx_libre", nombre)
+        if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_AUDIO:
+            archivos.append(ruta)
+    if not archivos: return None
+    random.shuffle(archivos)
     return archivos[0]
 
 
@@ -295,39 +278,94 @@ def porcentaje_negro(img):
         return negros / len(datos)
     except Exception: return 0
 
+# ============================================================
+# NUEVO RECORTE INTELIGENTE (MODO HÍBRIDO + GAUSSIANO + TERCIO SUPERIOR)
+# ============================================================
 def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
     ancho, alto = img.size
     ratio_objetivo = objetivo_ancho / objetivo_alto
     ratio_actual = ancho / alto
 
+    # 1. MODO HÍBRIDO: Si la imagen es muy panorámica (Ratio > 1.6), evitamos recortar.
+    # Metemos la imagen entera centrada y creamos un fondo desenfocado oscuro.
+    if ratio_actual > 1.6:
+        fondo = img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
+        fondo = fondo.filter(ImageFilter.GaussianBlur(radius=25))
+        
+        # Capa oscura para que resalte la imagen central
+        capa_oscura = Image.new("RGBA", fondo.size, (0, 0, 0, 150))
+        fondo = fondo.convert("RGBA")
+        fondo.alpha_composite(capa_oscura)
+        fondo = fondo.convert("RGB")
+        
+        # Redimensionamos la original para encajar a lo ancho
+        nuevo_h_orig = int(objetivo_ancho / ratio_actual)
+        img_redim = img.resize((objetivo_ancho, nuevo_h_orig), Image.Resampling.LANCZOS)
+        
+        # Pegamos en el centro exacto
+        y_offset = (objetivo_alto - nuevo_h_orig) // 2
+        fondo.paste(img_redim, (0, y_offset))
+        return fondo
+
+    # 2. MODO RECORTE VERTICAL (La imagen es más alta que 9:16)
     if ratio_actual <= ratio_objetivo:
         nuevo_alto = int(ancho / ratio_objetivo)
         if nuevo_alto >= alto: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
-        posiciones = [0, max(0, alto // 2 - nuevo_alto // 2), max(0, alto - nuevo_alto)]
+        
+        # Priorizamos arriba porque en retratos ahí está la cara
+        posiciones = [0, int((alto - nuevo_alto)*0.15), int((alto - nuevo_alto)*0.30)]
         mejor, mejor_score = None, -999999
         for y in posiciones:
-            y = min(y, alto - nuevo_alto)
             recorte = img.crop((0, y, ancho, y + nuevo_alto))
             score = calcular_bordes(recorte) - (porcentaje_negro(recorte) * 60)
             if score > mejor_score: mejor_score, mejor = score, recorte
+            
+        if mejor is None: mejor = img.crop((0, 0, ancho, nuevo_alto))
         return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
 
+    # 3. MODO RECORTE HORIZONTAL MODERADO (Evaluación con sesgo central y ponderación superior)
     nuevo_ancho = int(alto * ratio_objetivo)
     if nuevo_ancho >= ancho: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
+    
     margen = ancho - nuevo_ancho
-    posiciones = [0, int(margen * 0.12), int(margen * 0.25), int(margen * 0.38), int(margen * 0.50), int(margen * 0.62), int(margen * 0.75), int(margen * 0.88), margen]
+    pasos = 10
     mejor, mejor_score = None, -999999
     
-    for x in posiciones:
-        x = int(max(0, min(x, margen)))
+    for i in range(pasos + 1):
+        x = int((margen / pasos) * i)
         recorte = img.crop((x, 0, x + nuevo_ancho, alto))
-        bordes = calcular_bordes(recorte)
-        score = bordes - porcentaje_negro(recorte) * 55
-        if bordes < 5: score -= 30
-        if score > mejor_score: mejor_score, mejor = score, recorte
+        
+        # Dividimos la imagen en mitad superior e inferior
+        mitad_y = alto // 2
+        top_part = recorte.crop((0, 0, nuevo_ancho, mitad_y))
+        bottom_part = recorte.crop((0, mitad_y, nuevo_ancho, alto))
+        
+        # Doble puntuación a los bordes de la parte superior (Caras y Torsos)
+        edges_top = calcular_bordes(top_part)
+        edges_bottom = calcular_bordes(bottom_part)
+        score_base = (edges_top * 2.0) + (edges_bottom * 0.5)
+        
+        # Penalización de zonas muertas
+        score_base -= (porcentaje_negro(recorte) * 60)
+        
+        # Penalización Central Gaussiana (evita los laterales extremos)
+        centro_recorte = x + (nuevo_ancho / 2)
+        centro_original = ancho / 2
+        distancia_normalizada = abs(centro_recorte - centro_original) / centro_original
+        # Resta hasta un 40% de la puntuación si el recorte toca el borde izquierdo/derecho total
+        penalizacion_centro = (distancia_normalizada ** 2) * 0.4 
+        
+        score_final = score_base * (1.0 - penalizacion_centro)
+        
+        if (edges_top + edges_bottom) < 5: score_final -= 50
+        
+        if score_final > mejor_score:
+            mejor_score = score_final
+            mejor = recorte
 
     if mejor is None: mejor = img.crop((margen // 2, 0, margen // 2 + nuevo_ancho, alto))
     return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
+
 
 def preparar_imagen(ruta):
     try:
@@ -546,7 +584,7 @@ IMÁGENES
 Para cada escena, describe en "tema_visual" qué debería verse. Ej: "Wolverine fighting the Hulk in his first comic appearance". NO uses genéricos.
 ==========================================================
 FORMATO JSON
-Devuelve SOLO JSON estricto con las 6 escenas.
+Devuelve SOLO JSON estricto con las 6 escenas (la 1ra apertura, las 5 restantes curiosidades).
 """
     schema = {
         "type": "object",
@@ -698,14 +736,28 @@ async def main():
             print(f"\n❌ No se consiguió imagen para escena {i + 1}. NO SE PUBLICARÁ.")
             return
 
-        audio = AudioFileClip(ruta_audio)
-        duracion = audio.duration
+        audio_voz = AudioFileClip(ruta_audio)
+        duracion = audio_voz.duration
 
-        # ============================================================
-        # EFECTO KEN BURNS FLUIDO (COMPATIBLE CON MOVIEPY 2.X)
-        # ============================================================
+        # APLICAR EFECTOS DE SONIDO (SFX)
+        audios_escena = [audio_voz]
+        ruta_sfx = obtener_sfx()
         
+        if ruta_sfx:
+            try:
+                sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.2)
+                if sfx_clip.duration > duracion:
+                    sfx_clip = sfx_clip.subclipped(0, duracion)
+                audios_escena.append(sfx_clip)
+                print("   🔊 Efecto de sonido (SFX) añadido.")
+            except Exception as e:
+                pass
+                
+        audio_final_escena = CompositeAudioClip(audios_escena)
+
+        # EFECTO KEN BURNS FLUIDO
         img_pil = Image.open(ruta_imagen).convert("RGB")
+        # Aseguramos que tenga el tamaño 720x1280 (Garantizado por el recorte híbrido)
         img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
         
         dir_x = random.choice([-1, 0, 1])
@@ -757,9 +809,7 @@ async def main():
         clip_base = KenBurnsClip(efecto, duracion)
         elementos = [clip_base]
         
-        # ============================================================
-        # SUBTÍTULOS EXACTOS (SINCRONIZADOS POR LETRA)
-        # ============================================================
+        # SUBTÍTULOS EXACTOS
         palabras = texto.split()
         tamaño_chunk = 5 if es_apertura else 4
         chunks = [" ".join(palabras[j:j + tamaño_chunk]) for j in range(0, len(palabras), tamaño_chunk)] or [texto]
@@ -784,7 +834,7 @@ async def main():
             elementos.append(subtitulo)
             tiempo_actual += duracion_chunk
 
-        clips.append(CompositeVideoClip(elementos, size=(720, 1280)).with_audio(audio))
+        clips.append(CompositeVideoClip(elementos, size=(720, 1280)).with_audio(audio_final_escena))
 
     if len(clips) != 6: return
 

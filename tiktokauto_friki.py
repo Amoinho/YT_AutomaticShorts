@@ -85,6 +85,51 @@ def limpiar_texto(texto):
     if not texto: return ""
     return re.sub(r"\s+", " ", str(texto)).strip()
 
+def limpiar_texto_para_voz(texto):
+    """
+    Filtra el texto exclusivamente para que el motor TTS lo lea natural,
+    eliminando emojis numéricos, viñetas y aplicando pronunciaciones en inglés.
+    """
+    texto_audio = str(texto)
+    
+    # 1. Eliminar emojis numéricos (1️⃣, 2️⃣, etc.) y caracteres raros
+    texto_audio = re.sub(r'\d+[\uFE0F\u20E3]', '', texto_audio)
+    texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ]', '', texto_audio)
+    
+    # 2. Eliminar "Curiosidad 1:", "Número 2.", etc.
+    texto_audio = re.sub(r'(?i)(curiosidad|número|numero)\s*\d+[\.:\-]*\s*', '', texto_audio)
+    
+    # 3. Eliminar números sueltos al inicio de la frase (ej: "1. Batman...")
+    texto_audio = re.sub(r'^\s*\d+[\.\-\)]*\s*', '', texto_audio)
+    
+    # 4. Diccionario fonético para forzar pronunciación correcta en el TTS español
+    diccionario_fonetico = {
+        "Spider-Man": "Espáiderman",
+        "Spiderman": "Espáiderman",
+        "Iron Man": "Airon Man",
+        "Wolverine": "Uólverin",
+        "Doctor Doom": "Doctor Dum",
+        "Deadpool": "Dédpul",
+        "Batman": "Bátman",
+        "Superman": "Súperman",
+        "Joker": "Yóker",
+        "Wonder Woman": "Uónder Uóman",
+        "Swamp Thing": "Suamp Zing",
+        "Moon Knight": "Mun Nait",
+        "X-Men": "Eks Men",
+        "Avengers": "Avényers",
+        "Flash": "Flash",
+        "Cyborg": "Sáiborg",
+        "Justice League": "Yustis Lig",
+        "Gotham": "Gótam"
+    }
+    
+    for original, pronunciacion in diccionario_fonetico.items():
+        # Reemplazo ignorando mayúsculas/minúsculas usando límite de palabra \b
+        texto_audio = re.sub(fr'(?i)\b{original}\b', pronunciacion, texto_audio)
+        
+    return texto_audio.strip()
+
 def palabras_importantes(texto):
     texto = normalizar_texto(texto)
     ignorar = {
@@ -486,18 +531,22 @@ EXACTAMENTE 6 ESCENAS.
 ESCENA 1: APERTURA.
 ESCENAS 2, 3, 4, 5 y 6: 5 CURIOSIDADES.
 ==========================================================
+REGLAS ESTRICTAS DE NARRACIÓN (CRÍTICO)
+==========================================================
+PROHIBIDO usar emojis de teclas o números (como 1️⃣, 2️⃣).
+PROHIBIDO escribir viñetas, listas, o encabezados como "Curiosidad 1:" o "Número 2:".
+Narra todas las curiosidades de forma orgánica y fluida como si fuera un único discurso narrativo.
+Ejemplo de transición: "Además, en otra ocasión..." o "Otro detalle increíble es que..."
+==========================================================
 APERTURA
 El espectador debe saber inmediatamente de quién trata el vídeo.
 El nombre del personaje debe aparecer en las primeras palabras.
-==========================================================
-CURIOSIDADES
-Exactamente 5. Sorprendentes, concretas y relacionadas con el personaje.
 ==========================================================
 IMÁGENES
 Para cada escena, describe en "tema_visual" qué debería verse. Ej: "Wolverine fighting the Hulk in his first comic appearance". NO uses genéricos.
 ==========================================================
 FORMATO JSON
-Devuelve SOLO JSON estricto con las 6 escenas (la 1ra apertura, las 5 restantes curiosidades).
+Devuelve SOLO JSON estricto con las 6 escenas.
 """
     schema = {
         "type": "object",
@@ -637,7 +686,8 @@ async def main():
         ruta_audio, ruta_imagen = f"cache/audio_{i}.mp3", f"cache/imagen_{i}.jpg"
 
         print("🎙️ Generando voz...")
-        await edge_tts.Communicate(texto, "es-ES-AlvaroNeural", rate="+10%", pitch="+0Hz").save(ruta_audio)
+        texto_limpio_audio = limpiar_texto_para_voz(texto)
+        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+10%", pitch="+0Hz").save(ruta_audio)
 
         encontrada = await buscar_imagen(personaje, escena, ruta_imagen, hashes_usados, urls_usadas, es_apertura)
         if not encontrada:
@@ -652,7 +702,7 @@ async def main():
         duracion = audio.duration
 
         # ============================================================
-        # NUEVO EFECTO KEN BURNS FLUIDO (COMPATIBLE CON MOVIEPY 2.X)
+        # EFECTO KEN BURNS FLUIDO (COMPATIBLE CON MOVIEPY 2.X)
         # ============================================================
         
         img_pil = Image.open(ruta_imagen).convert("RGB")
@@ -694,7 +744,6 @@ async def main():
 
         efecto = crear_efecto_ken_burns(img_pil, duracion, dir_x, dir_y, zoom_maximo)
         
-        # Clase puente blindada para MoviePy v1.x y v2.x
         class KenBurnsClip(VideoClip):
             def __init__(self, frame_func, dur):
                 super().__init__()

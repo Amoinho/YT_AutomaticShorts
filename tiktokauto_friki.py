@@ -795,15 +795,25 @@ async def main():
         es_apertura = (i == 0)
         print(f"\n--- ESCENA {i + 1}/6 ---")
         
-        # VOZ
+                # VOZ
         texto = escena["texto"]
         ruta_audio = f"cache/audio_{i}.mp3"
         print("🎙️ Generando voz...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
-        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+16%", pitch="+0Hz").save(ruta_audio)
+        
+        # 1. Subimos la ganancia nativa de la IA un 25% (volume="+25%")
+        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+16%", pitch="+0Hz", volume="+25%").save(ruta_audio)
         
         audio_voz = AudioFileClip(ruta_audio)
+        
+        # 2. Multiplicamos el volumen en la edición de vídeo por 1.5 (un 50% más fuerte)
+        try:
+            audio_voz = audio_voz.with_volume_scaled(1.5)
+        except AttributeError:
+            audio_voz = audio_voz.volumex(1.5)
+            
         duracion_total = audio_voz.duration
+
         dur_mitad = duracion_total / 2.0
 
         # BUSCAR LAS 2 IMÁGENES DE LA ESCENA

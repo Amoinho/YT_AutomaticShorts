@@ -42,7 +42,7 @@ from moviepy import (
 
 GROQ_API_KEY = os.getenv(
     "GROQ_API_KEY",
-    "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"
+    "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"
 )
 
 client = Groq(
@@ -103,7 +103,6 @@ def limpiar_texto_para_voz(texto):
         "Doctor Doom": "Doctor Dum", "Deadpool": "Dédpul",
         "Batman": "Bátman", "Superman": "Súperman",
         "Joker": "Yóker", "Wonder Woman": "Uónder Uóman",
-        "Swamp Thing": "Suamp Zing", "Moon Knight": "Mun Nait",
         "X-Men": "Eks Men", "Avengers": "Avényers",
         "Flash": "Flash", "Cyborg": "Sáiborg",
         "Justice League": "Yustis Lig", "Gotham": "Gótam",
@@ -119,7 +118,7 @@ def limpiar_texto_para_voz(texto):
 def es_personaje_ambiguo(personaje):
     ambiguos = {
         "black adam", "flash", "the flash", "cyborg", "joker", "venom", 
-        "the thing", "swamp thing", "punisher", "daredevil", "kingpin", 
+        "the thing", "punisher", "daredevil", "kingpin", 
         "bane", "penguin", "riddler", "electro", "sandman", "lizard", 
         "vulture", "black widow", "vision", "falcon", "storm", "cyclops",
         "cable", "domino", "apocalypse", "magneto", "juggernaut", "mystique",
@@ -492,7 +491,7 @@ def generar_imagen_emergencia(personaje, ruta_destino):
 
 
 # ============================================================
-# JSON Y GUION CON FORMATOS MÚLTIPLES
+# JSON Y GUION CON FORMATOS MÚLTIPLES Y PROBABILIDAD
 # ============================================================
 
 def extraer_json(texto):
@@ -525,18 +524,34 @@ async def generar_guion(personajes_usados, historial_limitado):
     ]
     formato_elegido = random.choice(formatos_disponibles)
 
+    # 🎲 SISTEMA DE PROBABILIDADES: 75% Populares / 25% Secundarios o Desconocidos
+    probabilidad = random.randint(1, 100)
+    if probabilidad <= 75:
+        instruccion_personaje = """
+REGLA VITAL DE SELECCIÓN DE PERSONAJE:
+- DEBES ELEGIR OBLIGATORIAMENTE a un personaje de TIER S o TIER A+ (Nombres extremadamente populares y virales) para maximizar visitas.
+- Opciones permitidas: Spider-Man, Batman, Deadpool, Iron Man, Wolverine, Superman, The Flash, Joker, Hulk, Thor, Loki, Venom, Capitán América, Doctor Doom, Wonder Woman, Magneto, Thanos, Harley Quinn, Nightwing, Black Panther, Daredevil, Gamora, Drax, Sentry, Punisher, Aquaman, Green Lantern, Cyborg, Doctor Strange, Scarlet Witch, Ghost Rider, Miles Morales, Spider-Gwen, Red Hood, Robin, Batgirl, Catwoman, Lex Luthor, Darkseid, Bane, Carnage, Cyclops, Storm, Jean Grey, Rogue, Gambit, Professor X, Nightcrawler, Colossus, Star-Lord, Groot, Rocket Raccoon, Nebula, Ant-Man, Winter Soldier, Black Widow, Hawkeye, Vision, Falcon, Quicksilver, Deathstroke, Reverse-Flash, Sinestro, Brainiac, Doomsday, Shazam, Black Adam, Green Arrow, Constantine, Raven, Starfire, Beast Boy, Blue Beetle, Peacemaker, Juggernaut, Sabretooth, Mystique, Cable, X-23, Blade, Captain Marvel, Silver Surfer, Galactus, Green Goblin, Doctor Octopus, Kingpin, Kraven the Hunter, Mysterio, Ultron, Kang the Conqueror, Two-Face, Riddler, Penguin, Poison Ivy, Scarecrow, Supergirl, Martian Manhunter, Lobo.
+- Aunque ya estén en el historial, ELÍGELOS DE NUEVO pero cuenta una historia, cómic o curiosidad totalmente diferente.
+- NUNCA elijas personajes secundarios, desconocidos o de nicho en este turno.
+"""
+    else:
+        instruccion_personaje = """
+REGLA VITAL DE SELECCIÓN DE PERSONAJE:
+- Hoy queremos sorprender. DEBES ELEGIR OBLIGATORIAMENTE a un personaje menos conocido, un villano fascinante o un héroe de culto (Ej: Swamp Thing, Moon Knight, Red Hood, Doctor Fate, Eclipso, Ghost Rider, Constantine, Martian Manhunter, etc.).
+- Evita a los típicos (nada de Spider-Man, Batman o Iron Man esta vez). Queremos una joya oculta de los cómics.
+"""
+
     prompt = f"""
 ACTÚA COMO UN GUIONISTA EXPERTO DE YOUTUBE SHORTS SOBRE CÓMICS (MARVEL/DC).
 
 FORMATO ELEGIDO PARA ESTE VÍDEO: {formato_elegido}
 
-PERSONAJES YA UTILIZADOS (puedes repetir a tus mejores héroes si cuentas historias nuevas): 
-{', '.join(personajes_usados) if personajes_usados else 'Ninguno'}
-
 HISTORIAL DE DATOS YA CONTADOS (PROHIBIDO REPETIR CUALQUIER COSA DE ESTA LISTA): 
 {historial_limitado if historial_limitado else 'Sin historial previo.'}
 
-REGLAS DE ORO:
+{instruccion_personaje}
+
+REGLAS DE ORO GENERALES:
 1. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o escribir viñetas ("Curiosidad 1:", "Número 2:").
 2. Narra TODO de forma orgánica y conectada (ej: "Además, en otra ocasión...", "Otro detalle loco es...").
 3. SUBTÍTULOS DESTACADOS: Encierra la palabra más importante de cada frase entre asteriscos (Ej: "Wolverine *NUNCA* usó...").
@@ -902,7 +917,7 @@ async def main():
             # 3. Recortarla exacta a la duración del vídeo
             musica = musica.subclipped(0, video.duration)
             
-            # 4. VOLUMEN AUMENTADO AL 40% para presencia cinemática fuerte
+            # 4. VOLUMEN AUMENTADO AL 15% para presencia cinemática fuerte
             try:
                 musica = musica.with_volume_scaled(0.15)
             except AttributeError:
@@ -914,7 +929,7 @@ async def main():
             else:
                 video = video.with_audio(musica)
                 
-            print("   ✅ Música de fondo aplicada (Intro saltada, Vol 25%).")
+            print("   ✅ Música de fondo aplicada (Intro saltada, Vol 15%).")
         except Exception as e:
             print(f"   [!] Error aplicando la música: {e}")
 

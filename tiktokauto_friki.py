@@ -57,6 +57,7 @@ MODELO_ELEGIDO = "openai/gpt-oss-120b"
 # ============================================================
 
 TOTAL_ESCENAS = 6
+rng = random.SystemRandom()
 
 
 # ============================================================
@@ -89,12 +90,11 @@ def limpiar_texto(texto):
 
 def limpiar_texto_para_voz(texto):
     texto_audio = str(texto)
-    # Limpiamos asteriscos que usamos para el color de los subtitulos
     texto_audio = texto_audio.replace("*", "")
     
     texto_audio = re.sub(r'\d+[\uFE0F\u20E3]', '', texto_audio)
-    texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ]', '', texto_audio)
-    texto_audio = re.sub(r'(?i)(curiosidad|número|numero)\s*\d+[\.:\-]*\s*', '', texto_audio)
+    texto_audio = re.sub(r'[^\w\s\.,!\?¿¡áéíóúÁÉÍÓÚñÑ\-]', '', texto_audio)
+    texto_audio = re.sub(r'(?i)(curiosidad|número|numero|escena|punto)\s*\d+[\.:\-]*\s*', '', texto_audio)
     texto_audio = re.sub(r'^\s*\d+[\.\-\)]*\s*', '', texto_audio)
     
     diccionario_fonetico = {
@@ -107,7 +107,12 @@ def limpiar_texto_para_voz(texto):
         "Flash": "Flash", "Cyborg": "Sáiborg",
         "Justice League": "Yustis Lig", "Gotham": "Gótam",
         "Shazam": "Shazám", "Daredevil": "Dárdevil",
-        "Punisher": "Púnisher", "Green Lantern": "Grin Lántern"
+        "Punisher": "Púnisher", "Green Lantern": "Grin Lántern",
+        "Nightwing": "Náituing", "Moon Knight": "Mun Náit",
+        "Ghost Rider": "Goust Ráider", "Silver Surfer": "Sílver Súrfer",
+        "Black Widow": "Blak Uídou", "Hawkeye": "Jókai",
+        "Green Arrow": "Grin Árrou", "Deathstroke": "Déthstrouk",
+        "Doomsday": "Dúmsdei", "Darkseid": "Dárksaid"
     }
     
     for original, pronunciacion in diccionario_fonetico.items():
@@ -123,7 +128,8 @@ def es_personaje_ambiguo(personaje):
         "vulture", "black widow", "vision", "falcon", "storm", "cyclops",
         "cable", "domino", "apocalypse", "magneto", "juggernaut", "mystique",
         "beast", "rogue", "gambit", "nightcrawler", "colossus", "kitty pryde",
-        "shazam", "catwoman", "two-face", "poison ivy", "mr freeze"
+        "shazam", "catwoman", "two-face", "poison ivy", "mr freeze", "lobo",
+        "blade", "sentry", "robin", "raven"
     }
     return normalizar_texto(personaje) in ambiguos
 
@@ -145,11 +151,14 @@ def cargar_historial():
             for linea in historial_texto.splitlines():
                 if " | " in linea:
                     pers = linea.split(" | ")[0].strip()
-                    if pers and pers not in personajes_usados: personajes_usados.append(pers)
+                    if pers:
+                        personajes_usados.append(pers)
                 elif " - " in linea:
                     pers = linea.split(" - ")[0].strip()
-                    if pers and pers not in personajes_usados: personajes_usados.append(pers)
-        except Exception: pass
+                    if pers:
+                        personajes_usados.append(pers)
+        except Exception:
+            pass
         
     historial_limitado = historial_texto[-12000:] if len(historial_texto) > 12000 else historial_texto
     return personajes_usados, historial_limitado
@@ -176,7 +185,7 @@ def obtener_musica_libre():
     if not archivos:
         print("   ℹ️ No hay música en 'musica_libre/'. El vídeo irá sin música de fondo.")
         return None
-    random.shuffle(archivos)
+    rng.shuffle(archivos)
     print(f"   🎵 Música libre seleccionada: {os.path.basename(archivos[0])}")
     return archivos[0]
 
@@ -188,7 +197,7 @@ def obtener_sfx():
         if os.path.isfile(ruta) and os.path.splitext(nombre)[1].lower() in EXTENSIONES_AUDIO:
             archivos.append(ruta)
     if not archivos: return None
-    random.shuffle(archivos)
+    rng.shuffle(archivos)
     return archivos[0]
 
 
@@ -211,16 +220,25 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
     credentials = None
 
     if os.path.exists("token_youtube.pickle"):
-        with open("token_youtube.pickle", "rb") as f: credentials = pickle.load(f)
+        with open("token_youtube.pickle", "rb") as f:
+            credentials = pickle.load(f)
 
     if not credentials or not credentials.valid:
         if credentials and credentials.expired and credentials.refresh_token:
-            credentials.refresh(Request())
+            try:
+                credentials.refresh(Request())
+            except Exception as e:
+                print(f"   [!] Error renovando el token: {e}")
+                return False
         else:
             if not os.path.exists("client_secrets.json"): return False
+            if os.getenv("GITHUB_ACTIONS"):
+                print("   [!] ERROR: GitHub Actions no puede abrir el navegador.")
+                return False
             flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
             credentials = flow.run_local_server(port=0)
-        with open("token_youtube.pickle", "wb") as f: pickle.dump(credentials, f)
+        with open("token_youtube.pickle", "wb") as f:
+            pickle.dump(credentials, f)
 
     youtube = build("youtube", "v3", credentials=credentials)
 
@@ -230,8 +248,8 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
             part="snippet,status",
             body={
                 "snippet": {
-                    "title": titulo,
-                    "description": f"{descripcion}\n\n#Shorts #Marvel #DC #Comics",
+                    "title": titulo[:100],
+                    "description": f"{descripcion}\n\n#Shorts #Marvel #DC #Comics #Superheroes #Curiosidades",
                     "categoryId": "24"
                 },
                 "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
@@ -286,7 +304,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
     ratio_objetivo = objetivo_ancho / objetivo_alto
     ratio_actual = ancho / alto
 
-    # MODO HÍBRIDO (Panorámicas)
     if ratio_actual > 1.6:
         fondo = img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
         fondo = fondo.filter(ImageFilter.GaussianBlur(radius=25))
@@ -301,7 +318,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
         fondo.paste(img_redim, (0, y_offset))
         return fondo
 
-    # MODO VERTICAL
     if ratio_actual <= ratio_objetivo:
         nuevo_alto = int(ancho / ratio_objetivo)
         if nuevo_alto >= alto: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
@@ -314,7 +330,6 @@ def recorte_inteligente(img, objetivo_ancho=720, objetivo_alto=1280):
         if mejor is None: mejor = img.crop((0, 0, ancho, nuevo_alto))
         return mejor.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
 
-    # MODO HORIZONTAL MODERADO
     nuevo_ancho = int(alto * ratio_objetivo)
     if nuevo_ancho >= ancho: return img.resize((objetivo_ancho, objetivo_alto), Image.Resampling.LANCZOS)
     
@@ -491,7 +506,7 @@ def generar_imagen_emergencia(personaje, ruta_destino):
 
 
 # ============================================================
-# JSON Y GUION CON FORMATOS MÚLTIPLES Y PROBABILIDAD
+# SELECCIÓN ALEATORIA REAL Y PROMPT VIRAL DE ALTA RETENCIÓN
 # ============================================================
 
 def extraer_json(texto):
@@ -515,55 +530,115 @@ def validar_guion(datos):
             if not escena.get(key): return False
     return True
 
-async def generar_guion(personajes_usados, historial_limitado):
-    formatos_disponibles = [
-        "5 CURIOSIDADES OCULTAS y poco conocidas que casi nadie sabe sobre el personaje.",
-        "ENFRENTAMIENTO ÉPICO: Compara o relata cómo fue la vez que peleó contra un rival muy famoso.",
-        "CÓMIC OSCURO: Relata una historia icónica o un cómic muy perturbador que muy pocos conocen.",
-        "MOMENTOS BIZARROS: Relata poderes absurdos, ridículos o momentos increíbles en la historia del personaje."
+def elegir_personaje_aleatorio(personajes_usados):
+    todos_los_personajes = [
+        # Marvel & DC Principales y Secundarios de Culto (Todos con el mismo peso aleatorio)
+        "Spider-Man", "Batman", "Deadpool", "Iron Man", "Wolverine", "Superman",
+        "The Flash", "Joker", "Hulk", "Thor", "Loki", "Venom", "Captain America",
+        "Doctor Doom", "Wonder Woman", "Magneto", "Thanos", "Harley Quinn", "Nightwing",
+        "Black Panther", "Daredevil", "Sentry", "Punisher", "Aquaman",
+        "Green Lantern", "Cyborg", "Doctor Strange", "Scarlet Witch", "Ghost Rider",
+        "Miles Morales", "Spider-Gwen", "Red Hood", "Robin", "Batgirl", "Catwoman",
+        "Lex Luthor", "Darkseid", "Bane", "Carnage", "Cyclops", "Storm", "Jean Grey",
+        "Rogue", "Gambit", "Professor X", "Nightcrawler", "Colossus", "Star-Lord",
+        "Groot", "Rocket Raccoon", "Ant-Man", "Winter Soldier", "Black Widow",
+        "Hawkeye", "Vision", "Quicksilver", "Deathstroke", "Reverse-Flash",
+        "Sinestro", "Brainiac", "Doomsday", "Shazam", "Black Adam", "Green Arrow",
+        "Constantine", "Raven", "Starfire", "Beast Boy", "Blue Beetle", "Peacemaker",
+        "Juggernaut", "Sabretooth", "Mystique", "Cable", "X-23", "Blade", "Captain Marvel",
+        "Silver Surfer", "Galactus", "Green Goblin", "Doctor Octopus", "Kingpin",
+        "Kraven the Hunter", "Mysterio", "Ultron", "Kang the Conqueror", "Two-Face",
+        "Riddler", "Penguin", "Poison Ivy", "Scarecrow", "Supergirl", "Martian Manhunter",
+        "Lobo", "Moon Knight", "Swamp Thing", "Doctor Fate", "Zatanna", "Plastic Man",
+        "Booster Gold", "Black Canary", "Watchmen Rorschach", "Doctor Manhattan",
+        "Spawn", "Invincible", "Omni-Man", "Homelander", "Hellboy", "Namor",
+        "Shang-Chi", "She-Hulk", "Moon Girl", "Adam Warlock", "Nova", "Beta Ray Bill",
+        "Taskmaster", "Bullseye", "Red Skull", "Baron Zemo", "Apocalypse", "Mr. Sinister",
+        "Mephisto", "Gorr the God Butcher", "Knull", "Superboy-Prime", "Batman Who Laughs",
+        "Hush", "Ra's al Ghul", "Solomon Grundy", "Mr. Freeze", "Clayface", "Killer Croc",
+        "Black Manta", "Ocean Master", "Atrocitus", "Larfleeze", "Etrigan", "Deadman",
+        "Spectre", "Orion", "Mister Miracle", "Big Barda", "Azrael", "Cassandra Cain"
     ]
-    formato_elegido = random.choice(formatos_disponibles)
 
-    # 🎲 SISTEMA DE PROBABILIDADES: 75% Populares / 25% Secundarios o Desconocidos
-    probabilidad = random.randint(1, 100)
-    if probabilidad <= 75:
-        instruccion_personaje = """
-REGLA VITAL DE SELECCIÓN DE PERSONAJE:
-- DEBES ELEGIR OBLIGATORIAMENTE a un personaje de TIER S o TIER A+ (Nombres extremadamente populares y virales) para maximizar visitas.
-- Opciones permitidas: Spider-Man, Batman, Deadpool, Iron Man, Wolverine, Superman, The Flash, Joker, Hulk, Thor, Loki, Venom, Capitán América, Doctor Doom, Wonder Woman, Magneto, Thanos, Harley Quinn, Nightwing, Black Panther, Daredevil, Gamora, Drax, Sentry, Punisher, Aquaman, Green Lantern, Cyborg, Doctor Strange, Scarlet Witch, Ghost Rider, Miles Morales, Spider-Gwen, Red Hood, Robin, Batgirl, Catwoman, Lex Luthor, Darkseid, Bane, Carnage, Cyclops, Storm, Jean Grey, Rogue, Gambit, Professor X, Nightcrawler, Colossus, Star-Lord, Groot, Rocket Raccoon, Nebula, Ant-Man, Winter Soldier, Black Widow, Hawkeye, Vision, Falcon, Quicksilver, Deathstroke, Reverse-Flash, Sinestro, Brainiac, Doomsday, Shazam, Black Adam, Green Arrow, Constantine, Raven, Starfire, Beast Boy, Blue Beetle, Peacemaker, Juggernaut, Sabretooth, Mystique, Cable, X-23, Blade, Captain Marvel, Silver Surfer, Galactus, Green Goblin, Doctor Octopus, Kingpin, Kraven the Hunter, Mysterio, Ultron, Kang the Conqueror, Two-Face, Riddler, Penguin, Poison Ivy, Scarecrow, Supergirl, Martian Manhunter, Lobo.
-- Aunque ya estén en el historial, ELÍGELOS DE NUEVO pero cuenta una historia, cómic o curiosidad totalmente diferente.
-- NUNCA elijas personajes secundarios, desconocidos o de nicho en este turno.
-"""
-    else:
-        instruccion_personaje = """
-REGLA VITAL DE SELECCIÓN DE PERSONAJE:
-- Hoy queremos sorprender. DEBES ELEGIR OBLIGATORIAMENTE a un personaje menos conocido, un villano fascinante o un héroe de culto (Ej: Swamp Thing, Moon Knight, Red Hood, Doctor Fate, Eclipso, Ghost Rider, Constantine, Martian Manhunter, etc.).
-- Evita a los típicos (nada de Spider-Man, Batman o Iron Man esta vez). Queremos una joya oculta de los cómics.
-"""
+    # Evitamos que se repitan los últimos 30 personajes publicados
+    ultimos_usados = {normalizar_texto(p) for p in personajes_usados[-30:]}
+    disponibles = [p for p in todos_los_personajes if normalizar_texto(p) not in ultimos_usados]
+
+    if not disponibles:
+        disponibles = todos_los_personajes[:]
+
+    rng.shuffle(disponibles)
+    return rng.choice(disponibles)
+
+async def generar_guion(personajes_usados, historial_limitado):
+    personaje_elegido = elegir_personaje_aleatorio(personajes_usados)
+
+    formatos_disponibles = [
+        {
+            "nombre": "HISTORIA ÉPICA O PERTURBADORA DE UN CÓMIC",
+            "instruccion": (
+                f"Cuenta UNA ÚNICA HISTORIA REAL e impactante de los cómics protagonizada por {personaje_elegido}. "
+                "Nárrala como un cuento adictivo de principio a fin: Escena 1 (Gancho brutal de lo que pasó), "
+                "Escena 2 (Cómo empezó el problema), Escena 3 (El momento en que todo se complicó), "
+                "Escena 4 (La decisión extrema o giro inesperado), Escena 5 (El clímax o desenlace salvaje) y "
+                "Escena 6 (Consecuencia final y pregunta polémica para los comentarios)."
+            )
+        },
+        {
+            "nombre": "ENFRENTAMIENTO SALVAJE O HUMILLACIÓN HISTÓRICA",
+            "instruccion": (
+                f"Relata la pelea más brutal, épica o humillante que haya tenido {personaje_elegido} contra otro personaje muy famoso. "
+                "Explica con total claridad por qué empezaron a pelear, qué truco o poder inesperado usó, "
+                "cómo fue el golpe definitivo y cómo terminó el perdedor."
+            )
+        },
+        {
+            "nombre": "LA VERSIÓN MÁS ROTA, OSCURA O BIZARRA",
+            "instruccion": (
+                f"Habla sobre la versión alternativa más peligrosa, retorcida o absurdamente poderosa de {personaje_elegido} "
+                "(o el día que perdió el control por completo). Explica paso a paso cómo se convirtió en eso, "
+                "qué locuras hizo en ese universo y cómo lograron detenerlo (o si nadie pudo)."
+            )
+        },
+        {
+            "nombre": "3 MOMENTOS LOCOS Y REALES BIEN EXPLICADOS",
+            "instruccion": (
+                f"Cuenta 3 momentos súper curiosos, divertidos o salvajes de la historia de {personaje_elegido} que casi nadie conoce. "
+                "Escena 1: Gancho general potente. Escenas 2 y 3: Primer momento bien explicado (qué pasó y cómo acabó). "
+                "Escenas 4 y 5: Segundo momento brutal o absurdo con todo su contexto. "
+                "Escena 6: Tercer dato explosivo rápido + pregunta para abrir debate en comentarios."
+            )
+        }
+    ]
+    formato = rng.choice(formatos_disponibles)
 
     prompt = f"""
-ACTÚA COMO UN GUIONISTA EXPERTO DE YOUTUBE SHORTS SOBRE CÓMICS (MARVEL/DC).
+ERES EL MEJOR CREADOR DE YOUTUBE SHORTS Y TIKTOK EN ESPAÑOL SOBRE CÓMICS, MARVEL Y DC.
+Tus vídeos tienen millones de visitas porque hablas como un amigo humano apasionado, vas directo al grano, se te entiende todo a la primera y enganchas desde el segundo 1.
 
-FORMATO ELEGIDO PARA ESTE VÍDEO: {formato_elegido}
+PERSONAJE OBLIGATORIO PROTAGONISTA: {personaje_elegido}
+(Está terminantemente prohibido cambiar de protagonista. El campo "personaje" del JSON debe ser "{personaje_elegido}").
 
-HISTORIAL DE DATOS YA CONTADOS (PROHIBIDO REPETIR CUALQUIER COSA DE ESTA LISTA): 
+FORMATO DEL VÍDEO DE HOY: {formato["nombre"]}
+INSTRUCCIÓN DE ESTRUCTURA: {formato["instruccion"]}
+
+HISTORIAL DE VÍDEOS ANTERIORES (PROHIBIDO REPETIR ESTAS HISTORIAS O DATOS):
 {historial_limitado if historial_limitado else 'Sin historial previo.'}
 
-{instruccion_personaje}
+REGLAS DE ORO PARA QUE EL GUION SEA HUMANO, CLARO Y VIRAL:
+1. CLARIDAD ABSOLUTA: Cualquier persona (incluso alguien que no lee cómics) debe entender la historia a la primera. No sueltes nombres raros de cómics en inglés ni tramas liosas sin explicar QUÉ pasó exactamente con palabras sencillas.
+2. TONO 100% HUMANO Y NATURAL: Prohibido sonar como una IA o Wikipedia. Prohibido usar frases robóticas como "cabe destacar", "en el vasto universo", "fascinante", "icónico", "demostrando así" o "sin lugar a dudas". Usa expresiones naturales, directas y con ritmo ("Lo más loco es que...", "Pero aquí viene lo peor...", "El problema fue que...", "Al final...").
+3. GANCHO LETAL EN LA ESCENA 1: La primera escena debe durar entre 12 y 18 palabras y soltar una bomba que obligue a quedarse a ver el vídeo (Ejemplo: "Hubo un día en el que *{personaje_elegido}* se hartó de ser el bueno y cruzó todos los límites.").
+4. RITMO ÁGIL EN ESCENAS 2 A 6: Cada escena debe tener entre 16 y 25 palabras. Frases cortas, directas y conectadas entre sí para que no haya cortes bruscos.
+5. CIERRE QUE GENERE COMENTARIOS (ESCENA 6): Termina la última frase con el desenlace y una pregunta rápida y directa al espectador para que la gente discuta en los comentarios.
+6. PALABRAS DESTACADAS EN AMARILLO: En cada escena, encierra entre asteriscos (*PALABRA*) entre 2 y 3 palabras clave de alto impacto emocional (Ej: "Le destrozó el *ESCUDO* de un solo *GOLPE*."). Nunca pongas más de una palabra dentro del mismo par de asteriscos.
+7. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o listas ("Curiosidad 1:", "Punto 2:").
 
-REGLAS DE ORO GENERALES:
-1. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o escribir viñetas ("Curiosidad 1:", "Número 2:").
-2. Narra TODO de forma orgánica y conectada (ej: "Además, en otra ocasión...", "Otro detalle loco es...").
-3. SUBTÍTULOS DESTACADOS: Encierra la palabra más importante de cada frase entre asteriscos (Ej: "Wolverine *NUNCA* usó...").
-
-DOBLE IMAGEN POR ESCENA (¡MUY IMPORTANTE!):
-Para mantener un ritmo visual vertiginoso, cada escena tendrá DOS imágenes. Debes rellenar:
-- tema_visual_1 y tema_visual_2: Descripción en inglés de lo que se debe ver.
-- busqueda_internet_1 y busqueda_internet_2: Término corto en inglés.
-- prompt_emergencia_1 y prompt_emergencia_2: Prompt detallado en inglés para IA.
-
-ESTRUCTURA:
-Exactamente 6 escenas (1 Apertura gancho + 5 puntos sobre el tema).
+DOBLE IMAGEN POR ESCENA (EN INGLÉS):
+Cada escena tiene 2 imágenes dinámicas:
+- tema_visual_1 y tema_visual_2: Qué acción o escena concreta se debe mostrar (en inglés).
+- busqueda_internet_1 y busqueda_internet_2: Término corto y preciso en inglés para buscar la imagen en Bing.
+- prompt_emergencia_1 y prompt_emergencia_2: Prompt visual detallado en inglés para generar el cómic por IA si falla el buscador.
 """
     schema = {
         "type": "object",
@@ -571,7 +646,7 @@ Exactamente 6 escenas (1 Apertura gancho + 5 puntos sobre el tema).
             "personaje": {"type": "string"},
             "titulo_youtube": {"type": "string"},
             "descripcion_youtube": {"type": "string"},
-            "resumen_curiosidades": {"type": "string", "description": "Breve frase resumiendo los datos de este vídeo para no repetirlos a futuro"},
+            "resumen_curiosidades": {"type": "string", "description": "Breve frase resumiendo la historia o datos de este vídeo para no repetirlos a futuro"},
             "escenas": {
                 "type": "array",
                 "minItems": 6,
@@ -598,23 +673,81 @@ Exactamente 6 escenas (1 Apertura gancho + 5 puntos sobre el tema).
 
     for intento in range(6):
         try:
-            print(f"\n🧠 GENERANDO GUION [{formato_elegido[:30]}...] — INTENTO {intento + 1}/6")
+            print(f"\n🧠 GENERANDO GUION [{personaje_elegido} | {formato['nombre'][:28]}...] — INTENTO {intento + 1}/6")
             respuesta = client.chat.completions.create(
                 model=MODELO_ELEGIDO,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.75,
+                temperature=0.8,
                 response_format={"type": "json_schema", "json_schema": {"name": "guion_avanzado", "strict": True, "schema": schema}}
             )
             datos = extraer_json(respuesta.choices[0].message.content)
-            if validar_guion(datos): return datos
+            if validar_guion(datos):
+                datos["personaje"] = personaje_elegido
+                return datos
             await asyncio.sleep(2)
-        except Exception: await asyncio.sleep(4)
+        except Exception as e:
+            print(f"   [!] Reintentando generación de guion: {e}")
+            await asyncio.sleep(4)
     return None
 
 
 # ============================================================
-# SUBTÍTULOS NATIVOS
+# SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS
 # ============================================================
+
+def dividir_en_chunks_dinamicos(texto):
+    """
+    Divide el texto en bloques ultra dinámicos de 1 o 2 palabras.
+    - Si una palabra está destacada con *...* o es muy larga (>= 8 letras), va sola (1 palabra)
+      salvo que vaya precedida por un conector corto (ej: 'el *JOKER*').
+    - Las palabras conectoras cortas siempre se agrupan con la siguiente para dar fluidez.
+    """
+    palabras = texto.split()
+    if not palabras:
+        return [texto]
+
+    conectores_cortos = {
+        "el", "la", "los", "las", "un", "una", "unos", "unas",
+        "de", "del", "al", "a", "en", "con", "por", "para", "sin",
+        "su", "sus", "mi", "tu", "se", "le", "les", "lo", "me", "te", "nos",
+        "no", "ni", "sí", "si", "que", "qué", "y", "e", "o", "u",
+        "pero", "como", "más", "muy", "tan", "ya", "fue", "era", "son", "es"
+    }
+
+    chunks = []
+    i = 0
+    n = len(palabras)
+
+    while i < n:
+        p_actual = palabras[i]
+        limpia_actual = re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", p_actual).lower()
+
+        # Si es la última palabra, va sola
+        if i == n - 1:
+            chunks.append(p_actual)
+            break
+
+        p_sig = palabras[i + 1]
+        limpia_sig = re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", p_sig).lower()
+
+        # Si la palabra actual tiene asterisco o es muy larga (>= 8 letras), impacta más sola (1 palabra)
+        if ("*" in p_actual or len(limpia_actual) >= 8) and limpia_actual not in conectores_cortos:
+            chunks.append(p_actual)
+            i += 1
+        # Si la actual es un conector corto, la unimos sí o sí con la siguiente (2 palabras)
+        elif limpia_actual in conectores_cortos:
+            chunks.append(f"{p_actual} {p_sig}")
+            i += 2
+        # Si la siguiente tiene asterisco o es muy larga, dejamos la actual sola para que la siguiente brille sola
+        elif "*" in p_sig or len(limpia_sig) >= 9:
+            chunks.append(p_actual)
+            i += 1
+        # En el resto de casos normales, agrupamos de 2 en 2 palabras
+        else:
+            chunks.append(f"{p_actual} {p_sig}")
+            i += 2
+
+    return chunks or [texto]
 
 def obtener_fuentes():
     return [
@@ -629,8 +762,8 @@ def obtener_fuentes():
 def cargar_fuente(texto, max_width=660, es_apertura=False):
     canvas = Image.new("RGB", (720, 200))
     draw = ImageDraw.Draw(canvas)
-    max_size = 95 if es_apertura else 76
-    min_size = 50 if es_apertura else 40
+    max_size = 105 if es_apertura else 90
+    min_size = 52 if es_apertura else 44
 
     for tamaño in range(max_size, min_size, -2):
         for ruta in obtener_fuentes():
@@ -643,15 +776,17 @@ def cargar_fuente(texto, max_width=660, es_apertura=False):
 
 def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
     texto_limpio = texto_crudo.replace("*", "")
-    lineas_prueba = textwrap.wrap(texto_limpio, width=18) or [texto_limpio]
+    lineas_prueba = textwrap.wrap(texto_limpio, width=16) or [texto_limpio]
     linea_mas_larga = max(lineas_prueba, key=len)
     
     font = cargar_fuente(linea_mas_larga, max_width=660, es_apertura=es_apertura)
 
     tokens = []
     for word in texto_crudo.split():
-        if "*" in word: tokens.append({"text": word.replace("*", ""), "color": "#FFEA00"})
-        else: tokens.append({"text": word, "color": "#FFFFFF"})
+        if "*" in word:
+            tokens.append({"text": word.replace("*", "").upper(), "color": "#FFEA00"})
+        else:
+            tokens.append({"text": word.upper(), "color": "#FFFFFF"})
 
     img = Image.new("RGBA", (720, 350), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -671,7 +806,7 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
 
     alturas = []
     for line in lines:
-        bbox = draw.textbbox((0, 0), " ".join([t["text"] for t in line]), font=font, stroke_width=6)
+        bbox = draw.textbbox((0, 0), " ".join([t["text"] for t in line]), font=font, stroke_width=7)
         alturas.append(bbox[3] - bbox[1])
         
     y = (350 - (sum(alturas) + (len(lines) - 1) * 15)) // 2
@@ -680,7 +815,7 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
         line_w = draw.textlength(" ".join([t["text"] for t in line]), font=font)
         x = (720 - line_w) / 2
         for t in line:
-            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=6, stroke_fill="black")
+            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=7, stroke_fill="black")
             x += draw.textlength(t["text"], font=font) + space_width
         y += alturas[i] + 15
 
@@ -698,7 +833,7 @@ class PopInSubtitleClip(VideoClip):
         self.has_constant_size = False
         
         def make_color_frame(t):
-            scale = 1.15 - (t / 0.15) * 0.15 if t < 0.15 else 1.0
+            scale = 1.18 - (t / 0.12) * 0.18 if t < 0.12 else 1.0
             new_w, new_h = int(720 * scale), int(350 * scale)
             res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
             canvas = Image.new("RGB", (720, 350), (0,0,0))
@@ -706,7 +841,7 @@ class PopInSubtitleClip(VideoClip):
             return np.array(canvas)
 
         def make_mask_frame(t):
-            scale = 1.15 - (t / 0.15) * 0.15 if t < 0.15 else 1.0
+            scale = 1.18 - (t / 0.12) * 0.18 if t < 0.12 else 1.0
             new_w, new_h = int(720 * scale), int(350 * scale)
             res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
             canvas = Image.new("L", (720, 350), 0)
@@ -729,7 +864,7 @@ class PopInSubtitleClip(VideoClip):
 # ============================================================
 
 def aplicar_transicion(clip, dur_transicion=0.35):
-    tipo = random.choice(["slide_left", "slide_right", "slide_bottom"])
+    tipo = rng.choice(["slide_left", "slide_right", "slide_bottom"])
     if tipo == "slide_left": return clip.with_position(lambda t: (int(720 * (1 - t/dur_transicion)), 0) if t < dur_transicion else (0, 0))
     elif tipo == "slide_right": return clip.with_position(lambda t: (int(-720 * (1 - t/dur_transicion)), 0) if t < dur_transicion else (0, 0))
     elif tipo == "slide_bottom": return clip.with_position(lambda t: (0, int(1280 * (1 - t/dur_transicion))) if t < dur_transicion else (0, 0))
@@ -739,8 +874,8 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
     img_pil = Image.open(ruta_imagen).convert("RGB")
     img_pil = img_pil.resize((720, 1280), Image.Resampling.LANCZOS)
     
-    tipo_movimiento = random.choice(['zoom_in', 'zoom_out', 'pan_left', 'pan_right', 'pan_up', 'pan_down', 'zoom_in_left', 'zoom_in_right'])
-    intensidad = random.uniform(0.15, 0.25) 
+    tipo_movimiento = rng.choice(['zoom_in', 'zoom_out', 'pan_left', 'pan_right', 'pan_up', 'pan_down', 'zoom_in_left', 'zoom_in_right'])
+    intensidad = rng.uniform(0.15, 0.25) 
     
     def frame_func(t):
         progreso = min(t / max(duracion, 0.1), 1.0)
@@ -786,11 +921,11 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI (VERSIÓN DEFINITIVA V3)")
+    print("🚀 INICIANDO BOT FRIKI (EDICIÓN DINÁMICA PRO)")
     print("========================================")
 
     personajes_usados, historial_limitado = cargar_historial()
-    print(f"\n1. Historial TXT cargado: {len(personajes_usados)} personajes registrados.")
+    print(f"\n1. Historial TXT cargado: {len(personajes_usados)} vídeos registrados.")
     
     datos = await generar_guion(personajes_usados, historial_limitado)
     if not datos:
@@ -798,11 +933,11 @@ async def main():
         return
 
     personaje, titulo, descripcion = datos["personaje"], datos["titulo_youtube"], datos["descripcion_youtube"]
-    resumen_historial = datos.get("resumen_curiosidades", "Datos curiosos sobre " + personaje)
+    resumen_historial = datos.get("resumen_curiosidades", "Historia sobre " + personaje)
     escenas = datos["escenas"]
     
     print("\n✅ GUION LISTO")
-    print(f"   Personaje: {personaje}\n   Título: {titulo}")
+    print(f"   Personaje elegido al azar: {personaje}\n   Título: {titulo}")
 
     clips, hashes_usados, urls_usadas = [], set(), set()
 
@@ -810,25 +945,35 @@ async def main():
         es_apertura = (i == 0)
         print(f"\n--- ESCENA {i + 1}/6 ---")
         
-                # VOZ
+        # VOZ CON REINTENTOS DE SEGURIDAD
         texto = escena["texto"]
         ruta_audio = f"cache/audio_{i}.mp3"
         print("🎙️ Generando voz...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
         
-        # 1. Subimos la ganancia nativa de la IA un 25% (volume="+25%")
-        await edge_tts.Communicate(texto_limpio_audio, "es-ES-AlvaroNeural", rate="+16%", pitch="+0Hz", volume="+25%").save(ruta_audio)
+        for intento_voz in range(4):
+            try:
+                await edge_tts.Communicate(
+                    texto_limpio_audio,
+                    "es-ES-AlvaroNeural",
+                    rate="+16%",
+                    pitch="+0Hz",
+                    volume="+25%"
+                ).save(ruta_audio)
+                break
+            except Exception as e:
+                if intento_voz == 3:
+                    raise e
+                await asyncio.sleep(2 * (intento_voz + 1))
         
         audio_voz = AudioFileClip(ruta_audio)
         
-        # 2. Multiplicamos el volumen en la edición de vídeo por 1.5 (un 50% más fuerte)
         try:
             audio_voz = audio_voz.with_volume_scaled(1.5)
         except AttributeError:
             audio_voz = audio_voz.volumex(1.5)
             
         duracion_total = audio_voz.duration
-
         dur_mitad = duracion_total / 2.0
 
         # BUSCAR LAS 2 IMÁGENES DE LA ESCENA
@@ -869,20 +1014,17 @@ async def main():
 
         audio_final_escena = CompositeAudioClip(audios_escena)
 
-        # SUBTÍTULOS
-        palabras = texto.split()
-        tamaño_chunk = 5 if es_apertura else 4
-        chunks = [" ".join(palabras[k:k + tamaño_chunk]) for k in range(0, len(palabras), tamaño_chunk)] or [texto]
+        # SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS
+        chunks = dividir_en_chunks_dinamicos(texto)
 
-        texto_sin_espacios = texto.replace("*", "").replace(" ", "")
-        total_caracteres = max(len(texto_sin_espacios), 1)
+        pesos_chunks = [max(len(c.replace("*", "").replace(" ", "")), 2) for c in chunks]
+        total_pesos = max(sum(pesos_chunks), 1)
 
-        pos_y = 350 if es_apertura else 750
+        pos_y = 380 if es_apertura else 730
         tiempo_actual = 0
         
         for n, chunk in enumerate(chunks):
-            caracteres_chunk = len(chunk.replace("*", "").replace(" ", ""))
-            duracion_chunk = duracion_total * (caracteres_chunk / total_caracteres)
+            duracion_chunk = duracion_total * (pesos_chunks[n] / total_pesos)
             ruta_subtitulo = crear_subtitulo_rich_text(chunk, f"{i}_{n}", es_apertura)
             sub_clip = PopInSubtitleClip(ruta_subtitulo, duracion_chunk).with_start(tiempo_actual).with_position(("center", pos_y))
             elementos.append(sub_clip)
@@ -896,34 +1038,28 @@ async def main():
     video = concatenate_videoclips(clips, method="compose")
 
     # ============================================================
-    # MÚSICA DE FONDO (Volumen ALTO y Salto de Intro)
+    # MÚSICA DE FONDO
     # ============================================================
     ruta_musica = obtener_musica_libre()
     if ruta_musica:
         try:
             musica = AudioFileClip(ruta_musica)
             
-            # 1. Saltar la introducción aburrida si la pista es larga
             if musica.duration > 45:
-                # Cortar aleatoriamente los primeros 15 a 35 segundos
-                inicio_musica = random.uniform(15, 35)
+                inicio_musica = rng.uniform(15, 35)
                 musica = musica.subclipped(inicio_musica, musica.duration)
             
-            # 2. Si es más corta que el vídeo (o se quedó corta al recortar), la repetimos en bucle
             if musica.duration < video.duration:
                 num_loops = int(video.duration // musica.duration) + 1
                 musica = concatenate_audioclips([musica] * num_loops)
 
-            # 3. Recortarla exacta a la duración del vídeo
             musica = musica.subclipped(0, video.duration)
             
-            # 4. VOLUMEN AUMENTADO AL 15% para presencia cinemática fuerte
             try:
                 musica = musica.with_volume_scaled(0.15)
             except AttributeError:
                 musica = musica.volumex(0.15)
             
-            # 5. Fusionar con el audio principal
             if video.audio: 
                 video = video.with_audio(CompositeAudioClip([video.audio, musica]))
             else:
@@ -934,7 +1070,7 @@ async def main():
             print(f"   [!] Error aplicando la música: {e}")
 
     personaje_archivo = re.sub(r'[\\/*?:"<>|]', "", personaje).replace(" ", "_")
-    ruta_final = f"video/Secretos_{personaje_archivo}_{random.randint(1000, 9999)}.mp4"
+    ruta_final = f"video/Secretos_{personaje_archivo}_{rng.randint(1000, 9999)}.mp4"
 
     print("\n🎬 RENDERIZANDO...")
     video.write_videofile(ruta_final, fps=30, codec="libx264", audio_codec="aac", preset="medium", threads=2)

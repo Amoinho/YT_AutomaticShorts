@@ -162,7 +162,7 @@ def es_personaje_ambiguo(personaje):
 
 
 # ============================================================
-# HISTORIAL AVANZADO EN TXT (FORMATO NUEVO DETALLADO)
+# HISTORIAL AVANZADO EN TXT (FORMATO DETALLADO POR ESCENAS)
 # ============================================================
 
 def cargar_historial():
@@ -203,9 +203,8 @@ def filtrar_historial_para_prompt(personaje, historial_completo):
     bloques_recientes = []
     
     if personaje:
-        p_norm = normalizar_texto(personaje)
         for b in bloques:
-            if f"PERSONAJE: {personaje.lower()}" in b.lower() or f"{personaje.lower()} |" in b.lower():
+            if f"personaje: {personaje.lower()}" in b.lower() or f"{personaje.lower()} |" in b.lower():
                 bloques_personaje.append(b.strip())
                 
     for b in bloques[-4:]:
@@ -588,7 +587,7 @@ def generar_imagen_emergencia(personaje, ruta_destino):
 
 
 # ============================================================
-# SELECCIÓN 75% / 25% Y GENERACIÓN DE GUIONES VIRALES
+# SELECCIÓN 100% ALEATORIA (75% / 25%) Y GENERACIÓN DE GUIONES
 # ============================================================
 
 def extraer_json(texto):
@@ -612,30 +611,30 @@ def validar_guion(datos):
             if not escena.get(key): return False
     return True
 
-def decidir_personaje(personajes_usados):
+def decidir_personaje():
     """
-    75% de probabilidad: Elige de la lista de Famosos TIER S (evitando los últimos 25 usados).
+    75% de probabilidad: Elige de forma 100% aleatoria de toda la lista de Famosos TIER S (sin penalizar repetidos).
     25% de probabilidad: Devuelve None para que la IA elija libremente un personaje de culto / nicho.
     """
     tirada = rng.randint(1, 100)
     
     if tirada <= 75:
-        ultimos_usados = {normalizar_texto(p) for p in personajes_usados[-25:]}
-        disponibles = [p for p in PERSONAJES_FAMOSOS if normalizar_texto(p) not in ultimos_usados]
-        if not disponibles:
-            disponibles = PERSONAJES_FAMOSOS[:]
+        disponibles = PERSONAJES_FAMOSOS[:]
         rng.shuffle(disponibles)
         elegido = rng.choice(disponibles)
         return elegido, True
     else:
-        # Modo Nicho / Culto libre
         return None, False
 
-async def generar_guion(personajes_usados, historial_completo):
-    personaje_fijado, es_famoso = decidir_personaje(personajes_usados)
+async def generar_guion(historial_completo):
+    personaje_fijado, es_famoso = decidir_personaje()
     historial_filtrado = filtrar_historial_para_prompt(personaje_fijado, historial_completo)
 
     formatos_disponibles = [
+        {
+            "nombre": "CURIOSIDADES SOBRE EL PERSONAJE",
+            "enfoque": "Narra curiosidades y datos reales de los cómics del personaje (cosas curiosas que no todos saben pero son curiosidades de comics o guiños a las peliculas o guiños en otras series y cosas de este estilo)."
+        },
         {
             "nombre": "HISTORIA OSCURA O PERTURBADORA DE UN CÓMIC",
             "enfoque": "Cuenta una historia aterradora, prohibida o traumatizante que ocurrió en un cómic oficial. Narra el detonante, la escalada del horror, la acción extrema y la dura secuela final."
@@ -695,13 +694,13 @@ HISTORIAL PREVIO (PROHIBIDO REPETIR CUALQUIERA DE ESTOS HECHOS O ESCENAS):
 {historial_filtrado}
 
 REGLAS DE ORO DE REDACCIÓN Y RETENCIÓN:
-1. NATURALIDAD HUMANA: Escribe como hablaría un colega apasionado contando un chisme épico. PROHIBIDO sonar a Wikipedia o IA. Prohibido usar clichés robóticos como "cabe mencionar", "fascinante", "icónico", "sin lugar a dudas", "en el vasto universo" o "demostrando su poder".
-2. CLARIDAD Y CONTEXTO: Explica bien el QUÉ, el POR QUÉ y el CÓMO. Que nadie se pierda con nombres de tierras o sagas complejas sin antes entender la acción central.
+1. NATURALIDAD HUMANA: Escribe como hablaría un colega apasionado contando un chisme épico o datos súper curiosos. PROHIBIDO sonar a Wikipedia o IA. Prohibido usar clichés robóticos como "cabe mencionar", "fascinante", "icónico", "sin lugar a dudas", "en el vasto universo" o "demostrando su poder".
+2. CLARIDAD Y CONTEXTO: Explica bien el QUÉ, el POR QUÉ y el CÓMO. Que nadie se pierda con nombres de tierras o sagas complejas sin antes entender lo que está pasando.
 3. ESTRUCTURA ESCENA POR ESCENA (6 ESCENAS):
-   - Escena 1 (Gancho letal, 12-18 palabras): Empieza soltando el misterio o la bomba del vídeo.
-   - Escenas 2, 3, 4 y 5 (Desarrollo y tensión, 16-24 palabras cada una): Conectores fluidos ("Lo peor fue cuando...", "Pero entonces...", "Para detenerlo tuvieron que...").
-   - Escena 6 (Clímax y llamada a comentarios): Consecuencia final impactante + una pregunta directa y picante al espectador para generar debate en los comentarios.
-4. SUBTÍTULOS RESALTADOS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave de alto impacto por escena (Ejemplo: "Le arrancó el *BRAZO* de cuajo.").
+   - Escena 1 (Gancho letal, 12-18 palabras): Empieza soltando el misterio, curiosidad o bomba del vídeo.
+   - Escenas 2, 3, 4 y 5 (Desarrollo dinámico, 16-24 palabras cada una): Conectores fluidos y naturales ("Además...", "Lo más curioso es que...", "Pero en otra ocasión...", "Incluso hubo un guiño cuando...").
+   - Escena 6 (Remate y llamada a comentarios): Dato o desenlace final impactante + una pregunta directa al espectador para generar debate en los comentarios.
+4. SUBTÍTULOS RESALTADOS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave de alto impacto por escena (Ejemplo: "Su traje *ORIGINAL* tenía alas.").
 5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Dato 2:").
 
 DOBLE IMAGEN POR ESCENA (EN INGLÉS):
@@ -764,7 +763,7 @@ Rellena para cada escena 2 imágenes:
 
 
 # ============================================================
-# SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS
+# SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS (TAMAÑO AJUSTADO AL MARCO)
 # ============================================================
 
 def dividir_en_chunks_dinamicos(texto):
@@ -820,27 +819,46 @@ def obtener_fuentes():
         "C:/Windows/Fonts/arialbd.ttf"
     ]
 
-def cargar_fuente(texto, max_width=660, es_apertura=False):
+def cargar_fuente(texto, max_width=570, es_apertura=False):
+    """
+    Ajusta el tamaño de fuente un pelín más pequeño y mide el texto en MAYÚSCULAS
+    con su borde (stroke_width=6) dentro de un margen seguro de 570px para que jamás
+    se salga del marco de 720px ni siquiera durante el efecto pop-in.
+    """
     canvas = Image.new("RGB", (720, 200))
     draw = ImageDraw.Draw(canvas)
-    max_size = 105 if es_apertura else 90
-    min_size = 52 if es_apertura else 44
+    max_size = 90 if es_apertura else 78
+    min_size = 36
+
+    texto_mayus = texto.upper()
+    palabras_sueltas = texto_mayus.split() or [texto_mayus]
 
     for tamaño in range(max_size, min_size, -2):
         for ruta in obtener_fuentes():
             try:
                 font = ImageFont.truetype(ruta, tamaño)
-                bbox = draw.textbbox((0, 0), texto, font=font)
-                if (bbox[2] - bbox[0]) <= max_width: return font
-            except Exception: continue
+                # Comprobamos que tanto la línea entera como cualquier palabra larga quepan en 570px
+                bbox_total = draw.textbbox((0, 0), texto_mayus, font=font, stroke_width=6)
+                ancho_total = bbox_total[2] - bbox_total[0]
+                
+                cabe_palabra_mas_larga = True
+                for p in palabras_sueltas:
+                    bbox_p = draw.textbbox((0, 0), p, font=font, stroke_width=6)
+                    if (bbox_p[2] - bbox_p[0]) > max_width:
+                        cabe_palabra_mas_larga = False
+                        break
+
+                if ancho_total <= max_width and cabe_palabra_mas_larga:
+                    return font
+            except Exception:
+                continue
     return ImageFont.load_default()
 
 def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
-    texto_limpio = texto_crudo.replace("*", "")
-    lineas_prueba = textwrap.wrap(texto_limpio, width=16) or [texto_limpio]
-    linea_mas_larga = max(lineas_prueba, key=len)
+    texto_limpio = texto_crudo.replace("*", "").upper()
+    max_ancho_seguro = 570
     
-    font = cargar_fuente(linea_mas_larga, max_width=660, es_apertura=es_apertura)
+    font = cargar_fuente(texto_limpio, max_width=max_ancho_seguro, es_apertura=es_apertura)
 
     tokens = []
     for word in texto_crudo.split():
@@ -856,29 +874,30 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
     lines, current_line, current_w = [], [], 0
     for t in tokens:
         w = draw.textlength(t["text"], font=font)
-        if current_w + w <= 660 or not current_line:
+        if current_w + w <= max_ancho_seguro or not current_line:
             current_line.append(t)
             current_w += w + space_width
         else:
             lines.append(current_line)
             current_line = [t]
             current_w = w + space_width
-    if current_line: lines.append(current_line)
+    if current_line:
+        lines.append(current_line)
 
     alturas = []
     for line in lines:
-        bbox = draw.textbbox((0, 0), " ".join([t["text"] for t in line]), font=font, stroke_width=7)
+        bbox = draw.textbbox((0, 0), " ".join([t["text"] for t in line]), font=font, stroke_width=6)
         alturas.append(bbox[3] - bbox[1])
         
-    y = (350 - (sum(alturas) + (len(lines) - 1) * 15)) // 2
+    y = (350 - (sum(alturas) + (len(lines) - 1) * 14)) // 2
 
     for i, line in enumerate(lines):
         line_w = draw.textlength(" ".join([t["text"] for t in line]), font=font)
         x = (720 - line_w) / 2
         for t in line:
-            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=7, stroke_fill="black")
+            draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=6, stroke_fill="black")
             x += draw.textlength(t["text"], font=font) + space_width
-        y += alturas[i] + 15
+        y += alturas[i] + 14
 
     ruta = f"cache/subtitulo_{indice}.png"
     img.save(ruta)
@@ -894,7 +913,7 @@ class PopInSubtitleClip(VideoClip):
         self.has_constant_size = False
         
         def make_color_frame(t):
-            scale = 1.18 - (t / 0.12) * 0.18 if t < 0.12 else 1.0
+            scale = 1.12 - (t / 0.12) * 0.12 if t < 0.12 else 1.0
             new_w, new_h = int(720 * scale), int(350 * scale)
             res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
             canvas = Image.new("RGB", (720, 350), (0,0,0))
@@ -902,7 +921,7 @@ class PopInSubtitleClip(VideoClip):
             return np.array(canvas)
 
         def make_mask_frame(t):
-            scale = 1.18 - (t / 0.12) * 0.18 if t < 0.12 else 1.0
+            scale = 1.12 - (t / 0.12) * 0.12 if t < 0.12 else 1.0
             new_w, new_h = int(720 * scale), int(350 * scale)
             res = self.img_pil.resize((new_w, new_h), Image.Resampling.LANCZOS)
             canvas = Image.new("L", (720, 350), 0)
@@ -982,19 +1001,18 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI (EDICIÓN DEFINITIVA 75/25)")
+    print("🚀 INICIANDO BOT FRIKI (VERSIÓN FINAL OPTIMIZADA)")
     print("========================================")
 
     personajes_usados, historial_completo = cargar_historial()
     print(f"\n1. Historial TXT cargado: {len(personajes_usados)} vídeos registrados en total.")
     
-    datos = await generar_guion(personajes_usados, historial_completo)
+    datos = await generar_guion(historial_completo)
     if not datos:
         print("❌ No se pudo generar un guion válido.")
         return
 
     personaje, titulo, descripcion = datos["personaje"], datos["titulo_youtube"], datos["descripcion_youtube"]
-    resumen_historial = datos.get("resumen_curiosidades", "Historia sobre " + personaje)
     escenas = datos["escenas"]
     
     print("\n✅ GUION LISTO")
@@ -1144,7 +1162,6 @@ async def main():
         guardar_historial(personaje, titulo, escenas, video_id=video_id)
         print("✅ Historial TXT actualizado con la nueva estructura detallada por escenas.")
     else:
-        # Si se ejecuta en local sin credenciales de YouTube, se registra como "Local" para guardar los datos
         guardar_historial(personaje, titulo, escenas, video_id="Prueba_Local")
         print("ℹ️ Vídeo generado localmente y registrado en el historial TXT.")
 

@@ -147,3 +147,15 @@ ESCENA: En el clímax, Knull fusionó su simbionte con el propio multiverso, cre
 ESCENA: Los últimos supervivientes sellaron la grieta con el Martillo de Thor, pero la herida quedó marcada para siempre.
 ESCENA: Knull ahora reina sobre una sombra infinita; ¿Qué héroe se atrevería a desafiarlo? Cuéntanos en los comentarios.
 ----------------------------------------
+FECHA: 2026-10-13 23:44:37
+ID_GUION: 27a02715d634bca04afb709a02261531314f93ed43e682c1cfeea7c84fcbba4c
+VIDEO_ID: rsp5cRIuDUM
+PERSONAJE: Lobo
+TITULO: El día más trágico de Lobo: la pérdida que lo marcó para siempre
+ESCENA: ¿Sabías que Lobo perdió a su familia en un solo disparo desgarrador que cambió su vida?
+ESCENA: Antes de la tragedia, Lobo era un cazarrecompensas sin escrúpulos, pero su corazón latía bajo la fachada cruel.
+ESCENA: Una banda rival lo traicionó, incendiando la aldea donde su familia dormía, dejando solo cenizas y un eco silencioso.
+ESCENA: Para vengar a los suyos, Lobo pactó con un demonio, sacrificando su propia humanidad y convirtiéndose en el cazador eterno.
+ESCENA: Desde entonces, Lobo vaga por la galaxia, persiguiendo recompensas mientras el recuerdo de su pérdida lo persigue incesante.
+ESCENA: Hoy, Lobo sigue siendo el único que conoce el precio de la soledad, ¿qué harías tú si perdieras todo?
+----------------------------------------

@@ -10,6 +10,7 @@ import textwrap
 import re
 import math
 import numpy as np
+from datetime import datetime
 
 from PIL import (
     Image,
@@ -72,6 +73,31 @@ os.makedirs("sfx_libre", exist_ok=True)
 
 
 # ============================================================
+# LISTA DE PERSONAJES TIER S / FAMOSOS (75% PROBABILIDAD)
+# ============================================================
+
+PERSONAJES_FAMOSOS = [
+    "Spider-Man", "Batman", "Deadpool", "Iron Man", "Wolverine", "Superman",
+    "The Flash", "Joker", "Hulk", "Thor", "Loki", "Venom", "Capitán América",
+    "Doctor Doom", "Wonder Woman", "Magneto", "Thanos", "Harley Quinn", "Nightwing",
+    "Black Panther", "Daredevil", "Gamora", "Drax", "Sentry", "Punisher", "Aquaman",
+    "Green Lantern", "Cyborg", "Doctor Strange", "Scarlet Witch", "Ghost Rider",
+    "Miles Morales", "Spider-Gwen", "Red Hood", "Robin", "Batgirl", "Catwoman",
+    "Lex Luthor", "Darkseid", "Bane", "Carnage", "Cyclops", "Storm", "Jean Grey",
+    "Rogue", "Gambit", "Professor X", "Nightcrawler", "Colossus", "Star-Lord",
+    "Groot", "Rocket Raccoon", "Nebula", "Ant-Man", "Winter Soldier", "Black Widow",
+    "Hawkeye", "Vision", "Falcon", "Quicksilver", "Deathstroke", "Reverse-Flash",
+    "Sinestro", "Brainiac", "Doomsday", "Shazam", "Black Adam", "Green Arrow",
+    "Constantine", "Raven", "Starfire", "Beast Boy", "Blue Beetle", "Peacemaker",
+    "Juggernaut", "Sabretooth", "Mystique", "Cable", "X-23", "Blade", "Captain Marvel",
+    "Silver Surfer", "Galactus", "Green Goblin", "Doctor Octopus", "Kingpin",
+    "Kraven the Hunter", "Mysterio", "Ultron", "Kang the Conqueror", "Two-Face",
+    "Riddler", "Penguin", "Poison Ivy", "Scarecrow", "Supergirl", "Martian Manhunter",
+    "Lobo", "Moon Knight", "Namor", "Zatanna", "Doctor Fate", "Red Skull"
+]
+
+
+# ============================================================
 # TEXTO Y VOZ
 # ============================================================
 
@@ -112,7 +138,8 @@ def limpiar_texto_para_voz(texto):
         "Ghost Rider": "Goust Ráider", "Silver Surfer": "Sílver Súrfer",
         "Black Widow": "Blak Uídou", "Hawkeye": "Jókai",
         "Green Arrow": "Grin Árrou", "Deathstroke": "Déthstrouk",
-        "Doomsday": "Dúmsdei", "Darkseid": "Dárksaid"
+        "Doomsday": "Dúmsdei", "Darkseid": "Dárksaid",
+        "Knull": "Nul", "Onslaught": "Ónslot"
     }
     
     for original, pronunciacion in diccionario_fonetico.items():
@@ -129,44 +156,98 @@ def es_personaje_ambiguo(personaje):
         "cable", "domino", "apocalypse", "magneto", "juggernaut", "mystique",
         "beast", "rogue", "gambit", "nightcrawler", "colossus", "kitty pryde",
         "shazam", "catwoman", "two-face", "poison ivy", "mr freeze", "lobo",
-        "blade", "sentry", "robin", "raven"
+        "blade", "sentry", "robin", "raven", "knull", "gor"
     }
     return normalizar_texto(personaje) in ambiguos
 
 
 # ============================================================
-# HISTORIAL AVANZADO EN TXT
+# HISTORIAL AVANZADO EN TXT (FORMATO NUEVO DETALLADO)
 # ============================================================
 
 def cargar_historial():
     ruta = "historial/historial_friki.txt"
     personajes_usados = []
-    historial_texto = ""
+    historial_texto_completo = ""
     
     if os.path.exists(ruta):
         try:
             with open(ruta, "r", encoding="utf-8") as f:
-                historial_texto = f.read()
+                historial_texto_completo = f.read()
                 
-            for linea in historial_texto.splitlines():
-                if " | " in linea:
-                    pers = linea.split(" | ")[0].strip()
+            for linea in historial_texto_completo.splitlines():
+                linea_str = linea.strip()
+                if linea_str.startswith("PERSONAJE:"):
+                    pers = linea_str.split("PERSONAJE:", 1)[1].strip()
                     if pers:
                         personajes_usados.append(pers)
-                elif " - " in linea:
-                    pers = linea.split(" - ")[0].strip()
+                elif " | " in linea_str:
+                    pers = linea_str.split(" | ")[0].strip()
+                    if pers:
+                        personajes_usados.append(pers)
+                elif " - " in linea_str and not linea_str.startswith("---"):
+                    pers = linea_str.split(" - ")[0].strip()
                     if pers:
                         personajes_usados.append(pers)
         except Exception:
             pass
         
-    historial_limitado = historial_texto[-12000:] if len(historial_texto) > 12000 else historial_texto
-    return personajes_usados, historial_limitado
+    return personajes_usados, historial_texto_completo
 
-def guardar_historial(personaje, titulo, resumen):
+def filtrar_historial_para_prompt(personaje, historial_completo):
+    if not historial_completo:
+        return "Sin historial previo registrado."
+        
+    bloques = historial_completo.split("----------------------------------------")
+    bloques_personaje = []
+    bloques_recientes = []
+    
+    if personaje:
+        p_norm = normalizar_texto(personaje)
+        for b in bloques:
+            if f"PERSONAJE: {personaje.lower()}" in b.lower() or f"{personaje.lower()} |" in b.lower():
+                bloques_personaje.append(b.strip())
+                
+    for b in bloques[-4:]:
+        if b.strip() and b.strip() not in bloques_personaje:
+            bloques_recientes.append(b.strip())
+            
+    resultado = []
+    if bloques_personaje:
+        resultado.append(f"DATOS Y ESCENAS YA CONTADAS PREVIAMENTE SOBRE {personaje.upper()} (PROHIBIDO REPETIR ESTOS HECHOS):\n" + "\n\n".join(bloques_personaje))
+        
+    if bloques_recientes:
+        resultado.append("ÚLTIMOS VÍDEOS DEL CANAL (NO REPETIR ESTAS MISMAS HISTORIAS):\n" + "\n\n".join(bloques_recientes[-2:]))
+        
+    texto_final = "\n\n".join(resultado)
+    if len(texto_final) > 12000:
+        texto_final = texto_final[-12000:]
+        
+    return texto_final or historial_completo[-6000:]
+
+def guardar_historial(personaje, titulo, escenas, video_id="None"):
     ruta = "historial/historial_friki.txt"
+    fecha_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    raw_id = f"{personaje}_{titulo}_{fecha_str}"
+    id_guion = hashlib.sha256(raw_id.encode("utf-8")).hexdigest()
+    
+    lineas = [
+        f"FECHA: {fecha_str}",
+        f"ID_GUION: {id_guion}",
+        f"VIDEO_ID: {video_id}",
+        f"PERSONAJE: {personaje}",
+        f"TITULO: {titulo}"
+    ]
+    
+    for esc in escenas:
+        texto_esc = esc.get("texto", "") if isinstance(esc, dict) else str(esc)
+        texto_limpio = texto_esc.replace("*", "").strip()
+        lineas.append(f"ESCENA: {texto_limpio}")
+        
+    lineas.append("----------------------------------------\n")
+    
     with open(ruta, "a", encoding="utf-8") as f:
-        f.write(f"{personaje} | {titulo} | {resumen}\n")
+        f.write("\n".join(lineas))
 
 
 # ============================================================
@@ -214,7 +295,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
         from google.auth.transport.requests import Request
     except ImportError:
         print("[!] Faltan librerías de YouTube.")
-        return False
+        return False, "None"
 
     SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
     credentials = None
@@ -229,12 +310,12 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
                 credentials.refresh(Request())
             except Exception as e:
                 print(f"   [!] Error renovando el token: {e}")
-                return False
+                return False, "None"
         else:
-            if not os.path.exists("client_secrets.json"): return False
+            if not os.path.exists("client_secrets.json"): return False, "None"
             if os.getenv("GITHUB_ACTIONS"):
                 print("   [!] ERROR: GitHub Actions no puede abrir el navegador.")
-                return False
+                return False, "None"
             flow = InstalledAppFlow.from_client_secrets_file("client_secrets.json", SCOPES)
             credentials = flow.run_local_server(port=0)
         with open("token_youtube.pickle", "wb") as f:
@@ -257,12 +338,13 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
             media_body=MediaFileUpload(ruta_video, chunksize=-1, resumable=True)
         )
         response = request.execute()
+        video_id = response.get("id", "None")
         print("🎉 ¡PUBLICADO EN YOUTUBE!")
-        print("https://youtube.com/shorts/" + response["id"])
-        return True
+        print("https://youtube.com/shorts/" + video_id)
+        return True, video_id
     except Exception as e:
         print(f"   [!] Error YouTube: {e}")
-        return False
+        return False, "None"
 
 
 # ============================================================
@@ -506,7 +588,7 @@ def generar_imagen_emergencia(personaje, ruta_destino):
 
 
 # ============================================================
-# SELECCIÓN ALEATORIA REAL Y PROMPT VIRAL DE ALTA RETENCIÓN
+# SELECCIÓN 75% / 25% Y GENERACIÓN DE GUIONES VIRALES
 # ============================================================
 
 def extraer_json(texto):
@@ -530,115 +612,103 @@ def validar_guion(datos):
             if not escena.get(key): return False
     return True
 
-def elegir_personaje_aleatorio(personajes_usados):
-    todos_los_personajes = [
-        # Marvel & DC Principales y Secundarios de Culto (Todos con el mismo peso aleatorio)
-        "Spider-Man", "Batman", "Deadpool", "Iron Man", "Wolverine", "Superman",
-        "The Flash", "Joker", "Hulk", "Thor", "Loki", "Venom", "Captain America",
-        "Doctor Doom", "Wonder Woman", "Magneto", "Thanos", "Harley Quinn", "Nightwing",
-        "Black Panther", "Daredevil", "Sentry", "Punisher", "Aquaman",
-        "Green Lantern", "Cyborg", "Doctor Strange", "Scarlet Witch", "Ghost Rider",
-        "Miles Morales", "Spider-Gwen", "Red Hood", "Robin", "Batgirl", "Catwoman",
-        "Lex Luthor", "Darkseid", "Bane", "Carnage", "Cyclops", "Storm", "Jean Grey",
-        "Rogue", "Gambit", "Professor X", "Nightcrawler", "Colossus", "Star-Lord",
-        "Groot", "Rocket Raccoon", "Ant-Man", "Winter Soldier", "Black Widow",
-        "Hawkeye", "Vision", "Quicksilver", "Deathstroke", "Reverse-Flash",
-        "Sinestro", "Brainiac", "Doomsday", "Shazam", "Black Adam", "Green Arrow",
-        "Constantine", "Raven", "Starfire", "Beast Boy", "Blue Beetle", "Peacemaker",
-        "Juggernaut", "Sabretooth", "Mystique", "Cable", "X-23", "Blade", "Captain Marvel",
-        "Silver Surfer", "Galactus", "Green Goblin", "Doctor Octopus", "Kingpin",
-        "Kraven the Hunter", "Mysterio", "Ultron", "Kang the Conqueror", "Two-Face",
-        "Riddler", "Penguin", "Poison Ivy", "Scarecrow", "Supergirl", "Martian Manhunter",
-        "Lobo", "Moon Knight", "Swamp Thing", "Doctor Fate", "Zatanna", "Plastic Man",
-        "Booster Gold", "Black Canary", "Watchmen Rorschach", "Doctor Manhattan",
-        "Spawn", "Invincible", "Omni-Man", "Homelander", "Hellboy", "Namor",
-        "Shang-Chi", "She-Hulk", "Moon Girl", "Adam Warlock", "Nova", "Beta Ray Bill",
-        "Taskmaster", "Bullseye", "Red Skull", "Baron Zemo", "Apocalypse", "Mr. Sinister",
-        "Mephisto", "Gorr the God Butcher", "Knull", "Superboy-Prime", "Batman Who Laughs",
-        "Hush", "Ra's al Ghul", "Solomon Grundy", "Mr. Freeze", "Clayface", "Killer Croc",
-        "Black Manta", "Ocean Master", "Atrocitus", "Larfleeze", "Etrigan", "Deadman",
-        "Spectre", "Orion", "Mister Miracle", "Big Barda", "Azrael", "Cassandra Cain"
-    ]
+def decidir_personaje(personajes_usados):
+    """
+    75% de probabilidad: Elige de la lista de Famosos TIER S (evitando los últimos 25 usados).
+    25% de probabilidad: Devuelve None para que la IA elija libremente un personaje de culto / nicho.
+    """
+    tirada = rng.randint(1, 100)
+    
+    if tirada <= 75:
+        ultimos_usados = {normalizar_texto(p) for p in personajes_usados[-25:]}
+        disponibles = [p for p in PERSONAJES_FAMOSOS if normalizar_texto(p) not in ultimos_usados]
+        if not disponibles:
+            disponibles = PERSONAJES_FAMOSOS[:]
+        rng.shuffle(disponibles)
+        elegido = rng.choice(disponibles)
+        return elegido, True
+    else:
+        # Modo Nicho / Culto libre
+        return None, False
 
-    # Evitamos que se repitan los últimos 30 personajes publicados
-    ultimos_usados = {normalizar_texto(p) for p in personajes_usados[-30:]}
-    disponibles = [p for p in todos_los_personajes if normalizar_texto(p) not in ultimos_usados]
-
-    if not disponibles:
-        disponibles = todos_los_personajes[:]
-
-    rng.shuffle(disponibles)
-    return rng.choice(disponibles)
-
-async def generar_guion(personajes_usados, historial_limitado):
-    personaje_elegido = elegir_personaje_aleatorio(personajes_usados)
+async def generar_guion(personajes_usados, historial_completo):
+    personaje_fijado, es_famoso = decidir_personaje(personajes_usados)
+    historial_filtrado = filtrar_historial_para_prompt(personaje_fijado, historial_completo)
 
     formatos_disponibles = [
         {
-            "nombre": "HISTORIA ÉPICA O PERTURBADORA DE UN CÓMIC",
-            "instruccion": (
-                f"Cuenta UNA ÚNICA HISTORIA REAL e impactante de los cómics protagonizada por {personaje_elegido}. "
-                "Nárrala como un cuento adictivo de principio a fin: Escena 1 (Gancho brutal de lo que pasó), "
-                "Escena 2 (Cómo empezó el problema), Escena 3 (El momento en que todo se complicó), "
-                "Escena 4 (La decisión extrema o giro inesperado), Escena 5 (El clímax o desenlace salvaje) y "
-                "Escena 6 (Consecuencia final y pregunta polémica para los comentarios)."
-            )
+            "nombre": "HISTORIA OSCURA O PERTURBADORA DE UN CÓMIC",
+            "enfoque": "Cuenta una historia aterradora, prohibida o traumatizante que ocurrió en un cómic oficial. Narra el detonante, la escalada del horror, la acción extrema y la dura secuela final."
         },
         {
             "nombre": "ENFRENTAMIENTO SALVAJE O HUMILLACIÓN HISTÓRICA",
-            "instruccion": (
-                f"Relata la pelea más brutal, épica o humillante que haya tenido {personaje_elegido} contra otro personaje muy famoso. "
-                "Explica con total claridad por qué empezaron a pelear, qué truco o poder inesperado usó, "
-                "cómo fue el golpe definitivo y cómo terminó el perdedor."
-            )
+            "enfoque": "Relata un combate brutal entre dos personajes donde uno humilló por completo al otro o usó un truco inesperado y despiadado para ganar."
         },
         {
-            "nombre": "LA VERSIÓN MÁS ROTA, OSCURA O BIZARRA",
-            "instruccion": (
-                f"Habla sobre la versión alternativa más peligrosa, retorcida o absurdamente poderosa de {personaje_elegido} "
-                "(o el día que perdió el control por completo). Explica paso a paso cómo se convirtió en eso, "
-                "qué locuras hizo en ese universo y cómo lograron detenerlo (o si nadie pudo)."
-            )
+            "nombre": "LA VERSIÓN ALTERNATIVA MÁS ROTA Y PELIGROSA",
+            "enfoque": "Describe una versión multiversal, mutación o posesión donde el personaje rompió todos los límites morales y de poder. Explica qué causó el cambio y qué locuras cometió."
         },
         {
-            "nombre": "3 MOMENTOS LOCOS Y REALES BIEN EXPLICADOS",
-            "instruccion": (
-                f"Cuenta 3 momentos súper curiosos, divertidos o salvajes de la historia de {personaje_elegido} que casi nadie conoce. "
-                "Escena 1: Gancho general potente. Escenas 2 y 3: Primer momento bien explicado (qué pasó y cómo acabó). "
-                "Escenas 4 y 5: Segundo momento brutal o absurdo con todo su contexto. "
-                "Escena 6: Tercer dato explosivo rápido + pregunta para abrir debate en comentarios."
-            )
+            "nombre": "CURIOSIDADES OCULTAS Y SECRETOS NUNCA CONTADOS",
+            "enfoque": "Narra curiosidades y datos reales de los cómics que el 99% desconoce (orígenes insólitos de poderes, trajes prohibidos, censuras editoriales históricas)."
+        },
+        {
+            "nombre": "EL MOMENTO MÁS TRÁGICO O DESGARRADOR",
+            "enfoque": "Cuenta el día en que el personaje sufrió su mayor pérdida o se vio obligado a cometer un sacrificio imperdonable que lo cambió para siempre."
+        },
+        {
+            "nombre": "MOMENTO ABSURDO O BIZARRO QUE ES 100% CANON",
+            "enfoque": "Cuenta una situación ridícula, bizarra o surrealista que parece mentira o parodia pero que ocurrió de verdad en los cómics oficiales."
+        },
+        {
+            "nombre": "TRAICIÓN HISTÓRICA ENTRE ALIADOS",
+            "enfoque": "Relata una puñalada por la espalda devastadora entre personajes que eran íntimos amigos o miembros del mismo equipo de superhéroes."
         }
     ]
     formato = rng.choice(formatos_disponibles)
 
+    if es_famoso:
+        instruccion_personaje = f"""
+REGLA OBLIGATORIA DE PROTAGONISTA:
+- El vídeo DEBE ser 100% sobre: {personaje_fijado}.
+- El campo "personaje" en tu JSON debe ser exactamente "{personaje_fijado}".
+"""
+    else:
+        instruccion_personaje = """
+REGLA OBLIGATORIA DE PROTAGONISTA (CATEGORÍA ESPECIAL DE CULTO / NICHO):
+- Debes elegir OBLIGATORIAMENTE a un personaje de Marvel o DC que sea MENOS CONOCIDO, de culto, secundario, cósmico oscuro, antihéroe o villano de nicho.
+- ESTÁ TOTALMENTE PROHIBIDO elegir a personajes populares de primera línea (como Spider-Man, Batman, Superman, Iron Man, Wolverine, Joker, Hulk, Thor, etc.).
+- ¡NO TE DAMOS EJEMPLOS para no condicionarte! Explora libremente el catálogo profundo de los cómics y elige a un personaje fascinante que merezca ser descubierto.
+- Pon el nombre del personaje elegido en el campo "personaje" del JSON.
+"""
+
     prompt = f"""
-ERES EL MEJOR CREADOR DE YOUTUBE SHORTS Y TIKTOK EN ESPAÑOL SOBRE CÓMICS, MARVEL Y DC.
-Tus vídeos tienen millones de visitas porque hablas como un amigo humano apasionado, vas directo al grano, se te entiende todo a la primera y enganchas desde el segundo 1.
+ERES UN GUIONISTA HUMANO Y CREADOR DE CONTENIDO VIRAL DE YOUTUBE SHORTS / TIKTOK EXPERTO EN CÓMICS (MARVEL Y DC).
+Tus vídeos destacan porque hablas con total naturalidad, vas directo al grano, explicas el contexto de forma transparente para que cualquiera lo entienda y enganchas desde la primera frase.
 
-PERSONAJE OBLIGATORIO PROTAGONISTA: {personaje_elegido}
-(Está terminantemente prohibido cambiar de protagonista. El campo "personaje" del JSON debe ser "{personaje_elegido}").
+{instruccion_personaje}
 
-FORMATO DEL VÍDEO DE HOY: {formato["nombre"]}
-INSTRUCCIÓN DE ESTRUCTURA: {formato["instruccion"]}
+FORMATO DEL VÍDEO: {formato["nombre"]}
+OBJETIVO NARRATIVO: {formato["enfoque"]}
 
-HISTORIAL DE VÍDEOS ANTERIORES (PROHIBIDO REPETIR ESTAS HISTORIAS O DATOS):
-{historial_limitado if historial_limitado else 'Sin historial previo.'}
+HISTORIAL PREVIO (PROHIBIDO REPETIR CUALQUIERA DE ESTOS HECHOS O ESCENAS):
+{historial_filtrado}
 
-REGLAS DE ORO PARA QUE EL GUION SEA HUMANO, CLARO Y VIRAL:
-1. CLARIDAD ABSOLUTA: Cualquier persona (incluso alguien que no lee cómics) debe entender la historia a la primera. No sueltes nombres raros de cómics en inglés ni tramas liosas sin explicar QUÉ pasó exactamente con palabras sencillas.
-2. TONO 100% HUMANO Y NATURAL: Prohibido sonar como una IA o Wikipedia. Prohibido usar frases robóticas como "cabe destacar", "en el vasto universo", "fascinante", "icónico", "demostrando así" o "sin lugar a dudas". Usa expresiones naturales, directas y con ritmo ("Lo más loco es que...", "Pero aquí viene lo peor...", "El problema fue que...", "Al final...").
-3. GANCHO LETAL EN LA ESCENA 1: La primera escena debe durar entre 12 y 18 palabras y soltar una bomba que obligue a quedarse a ver el vídeo (Ejemplo: "Hubo un día en el que *{personaje_elegido}* se hartó de ser el bueno y cruzó todos los límites.").
-4. RITMO ÁGIL EN ESCENAS 2 A 6: Cada escena debe tener entre 16 y 25 palabras. Frases cortas, directas y conectadas entre sí para que no haya cortes bruscos.
-5. CIERRE QUE GENERE COMENTARIOS (ESCENA 6): Termina la última frase con el desenlace y una pregunta rápida y directa al espectador para que la gente discuta en los comentarios.
-6. PALABRAS DESTACADAS EN AMARILLO: En cada escena, encierra entre asteriscos (*PALABRA*) entre 2 y 3 palabras clave de alto impacto emocional (Ej: "Le destrozó el *ESCUDO* de un solo *GOLPE*."). Nunca pongas más de una palabra dentro del mismo par de asteriscos.
-7. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o listas ("Curiosidad 1:", "Punto 2:").
+REGLAS DE ORO DE REDACCIÓN Y RETENCIÓN:
+1. NATURALIDAD HUMANA: Escribe como hablaría un colega apasionado contando un chisme épico. PROHIBIDO sonar a Wikipedia o IA. Prohibido usar clichés robóticos como "cabe mencionar", "fascinante", "icónico", "sin lugar a dudas", "en el vasto universo" o "demostrando su poder".
+2. CLARIDAD Y CONTEXTO: Explica bien el QUÉ, el POR QUÉ y el CÓMO. Que nadie se pierda con nombres de tierras o sagas complejas sin antes entender la acción central.
+3. ESTRUCTURA ESCENA POR ESCENA (6 ESCENAS):
+   - Escena 1 (Gancho letal, 12-18 palabras): Empieza soltando el misterio o la bomba del vídeo.
+   - Escenas 2, 3, 4 y 5 (Desarrollo y tensión, 16-24 palabras cada una): Conectores fluidos ("Lo peor fue cuando...", "Pero entonces...", "Para detenerlo tuvieron que...").
+   - Escena 6 (Clímax y llamada a comentarios): Consecuencia final impactante + una pregunta directa y picante al espectador para generar debate en los comentarios.
+4. SUBTÍTULOS RESALTADOS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave de alto impacto por escena (Ejemplo: "Le arrancó el *BRAZO* de cuajo.").
+5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Dato 2:").
 
 DOBLE IMAGEN POR ESCENA (EN INGLÉS):
-Cada escena tiene 2 imágenes dinámicas:
-- tema_visual_1 y tema_visual_2: Qué acción o escena concreta se debe mostrar (en inglés).
-- busqueda_internet_1 y busqueda_internet_2: Término corto y preciso en inglés para buscar la imagen en Bing.
-- prompt_emergencia_1 y prompt_emergencia_2: Prompt visual detallado en inglés para generar el cómic por IA si falla el buscador.
+Rellena para cada escena 2 imágenes:
+- tema_visual_1 y tema_visual_2: Descripción visual clara en inglés.
+- busqueda_internet_1 y busqueda_internet_2: Término de búsqueda en inglés para Bing Images.
+- prompt_emergencia_1 y prompt_emergencia_2: Prompt estilo cómic detallado en inglés para IA por si falla la búsqueda.
 """
     schema = {
         "type": "object",
@@ -646,7 +716,7 @@ Cada escena tiene 2 imágenes dinámicas:
             "personaje": {"type": "string"},
             "titulo_youtube": {"type": "string"},
             "descripcion_youtube": {"type": "string"},
-            "resumen_curiosidades": {"type": "string", "description": "Breve frase resumiendo la historia o datos de este vídeo para no repetirlos a futuro"},
+            "resumen_curiosidades": {"type": "string", "description": "Breve frase resumiendo el hecho para no repetirlo jamás"},
             "escenas": {
                 "type": "array",
                 "minItems": 6,
@@ -673,7 +743,8 @@ Cada escena tiene 2 imágenes dinámicas:
 
     for intento in range(6):
         try:
-            print(f"\n🧠 GENERANDO GUION [{personaje_elegido} | {formato['nombre'][:28]}...] — INTENTO {intento + 1}/6")
+            pers_debug = personaje_fijado if es_famoso else "Nicho Libre"
+            print(f"\n🧠 GENERANDO GUION [{pers_debug} | {formato['nombre'][:25]}...] — INTENTO {intento + 1}/6")
             respuesta = client.chat.completions.create(
                 model=MODELO_ELEGIDO,
                 messages=[{"role": "user", "content": prompt}],
@@ -682,11 +753,12 @@ Cada escena tiene 2 imágenes dinámicas:
             )
             datos = extraer_json(respuesta.choices[0].message.content)
             if validar_guion(datos):
-                datos["personaje"] = personaje_elegido
+                if es_famoso:
+                    datos["personaje"] = personaje_fijado
                 return datos
             await asyncio.sleep(2)
         except Exception as e:
-            print(f"   [!] Reintentando generación de guion: {e}")
+            print(f"   [!] Error en llamada de guion: {e}")
             await asyncio.sleep(4)
     return None
 
@@ -696,12 +768,6 @@ Cada escena tiene 2 imágenes dinámicas:
 # ============================================================
 
 def dividir_en_chunks_dinamicos(texto):
-    """
-    Divide el texto en bloques ultra dinámicos de 1 o 2 palabras.
-    - Si una palabra está destacada con *...* o es muy larga (>= 8 letras), va sola (1 palabra)
-      salvo que vaya precedida por un conector corto (ej: 'el *JOKER*').
-    - Las palabras conectoras cortas siempre se agrupan con la siguiente para dar fluidez.
-    """
     palabras = texto.split()
     if not palabras:
         return [texto]
@@ -722,7 +788,6 @@ def dividir_en_chunks_dinamicos(texto):
         p_actual = palabras[i]
         limpia_actual = re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", p_actual).lower()
 
-        # Si es la última palabra, va sola
         if i == n - 1:
             chunks.append(p_actual)
             break
@@ -730,19 +795,15 @@ def dividir_en_chunks_dinamicos(texto):
         p_sig = palabras[i + 1]
         limpia_sig = re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", p_sig).lower()
 
-        # Si la palabra actual tiene asterisco o es muy larga (>= 8 letras), impacta más sola (1 palabra)
         if ("*" in p_actual or len(limpia_actual) >= 8) and limpia_actual not in conectores_cortos:
             chunks.append(p_actual)
             i += 1
-        # Si la actual es un conector corto, la unimos sí o sí con la siguiente (2 palabras)
         elif limpia_actual in conectores_cortos:
             chunks.append(f"{p_actual} {p_sig}")
             i += 2
-        # Si la siguiente tiene asterisco o es muy larga, dejamos la actual sola para que la siguiente brille sola
         elif "*" in p_sig or len(limpia_sig) >= 9:
             chunks.append(p_actual)
             i += 1
-        # En el resto de casos normales, agrupamos de 2 en 2 palabras
         else:
             chunks.append(f"{p_actual} {p_sig}")
             i += 2
@@ -921,13 +982,13 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI (EDICIÓN DINÁMICA PRO)")
+    print("🚀 INICIANDO BOT FRIKI (EDICIÓN DEFINITIVA 75/25)")
     print("========================================")
 
-    personajes_usados, historial_limitado = cargar_historial()
-    print(f"\n1. Historial TXT cargado: {len(personajes_usados)} vídeos registrados.")
+    personajes_usados, historial_completo = cargar_historial()
+    print(f"\n1. Historial TXT cargado: {len(personajes_usados)} vídeos registrados en total.")
     
-    datos = await generar_guion(personajes_usados, historial_limitado)
+    datos = await generar_guion(personajes_usados, historial_completo)
     if not datos:
         print("❌ No se pudo generar un guion válido.")
         return
@@ -937,7 +998,7 @@ async def main():
     escenas = datos["escenas"]
     
     print("\n✅ GUION LISTO")
-    print(f"   Personaje elegido al azar: {personaje}\n   Título: {titulo}")
+    print(f"   Personaje: {personaje}\n   Título: {titulo}")
 
     clips, hashes_usados, urls_usadas = [], set(), set()
 
@@ -945,7 +1006,7 @@ async def main():
         es_apertura = (i == 0)
         print(f"\n--- ESCENA {i + 1}/6 ---")
         
-        # VOZ CON REINTENTOS DE SEGURIDAD
+        # VOZ EDGE-TTS CON ÁLVARO Y REINTENTOS
         texto = escena["texto"]
         ruta_audio = f"cache/audio_{i}.mp3"
         print("🎙️ Generando voz...")
@@ -1078,10 +1139,14 @@ async def main():
     try: video.close()
     except Exception: pass
 
-    publicado = subir_a_youtube(ruta_final, titulo, descripcion)
+    publicado, video_id = subir_a_youtube(ruta_final, titulo, descripcion)
     if publicado:
-        guardar_historial(personaje, titulo, resumen_historial)
-        print("✅ Historial TXT actualizado con la nueva estructura.")
+        guardar_historial(personaje, titulo, escenas, video_id=video_id)
+        print("✅ Historial TXT actualizado con la nueva estructura detallada por escenas.")
+    else:
+        # Si se ejecuta en local sin credenciales de YouTube, se registra como "Local" para guardar los datos
+        guardar_historial(personaje, titulo, escenas, video_id="Prueba_Local")
+        print("ℹ️ Vídeo generado localmente y registrado en el historial TXT.")
 
 if __name__ == "__main__":
     asyncio.run(main())

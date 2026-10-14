@@ -207,3 +207,15 @@ ESCENA: En el videojuego Arkham Asylum, el Espantapájaros controla la locura de
 ESCENA: Durante la saga Crisis de 1991, Crane fue reclutado por la Sociedad Secreta, demostrando que su obsesión con el miedo supera cualquier alianza.
 ESCENA: Hoy, el Espantapájaros sigue inspirando terror en series y videojuegos; ¿Cuál es tu momento más aterrador?
 ----------------------------------------
+FECHA: 2026-10-14 22:45:10
+ID_GUION: d1a308a5065aea82cef4f2d9785bab0dbe27b390d305dd885d0a91e2d4435a3a
+VIDEO_ID: f953ReULCok
+PERSONAJE: Red Ghost
+TITULO: Descubre al Red Ghost, el villano cósmico olvidado de Marvel
+ESCENA: Este es el villano Red Ghost, el enemigo de Marvel que controla simios con poderes cósmicos.
+ESCENA: Apareció en 1965 dentro de Journey al Hombre Araña, creado por Stan Lee y Jack Kirby como un cosmonauta soviético.
+ESCENA: Sus poderes provienen del campo de energía roja que otorga a sus simios fuerza, inteligencia y capacidad de volar.
+ESCENA: En la batalla contra los Cuatro Fantásticos, logró capturar a la Mujer Invisible y casi destruir la ciudad de Nueva York.
+ESCENA: Curiosamente, su debilidad es el agua; el contacto con ella neutraliza su energía roja y desactiva a sus simios.
+ESCENA: ¿Conocías al Red Ghost? Dime si debería aparecer en el MCU y cuál sería su peor rival.
+----------------------------------------

@@ -171,3 +171,15 @@ ESCENA: Lobo, never one to back down, drank the cursed brew, instantly grew a ma
 ESCENA: The green afro emitted a radiation that melted the Justice League's costumes, forcing Wonder Woman to fight in a tutu.
 ESCENA: In the chaos, Lobo escaped with the mug, leaving the League bewildered, and the universe now fears his caffeinated wrath.
 ----------------------------------------
+FECHA: 2026-10-14 00:50:02
+ID_GUION: 989be1096d9aad04372baf053eec217c24ce313a4b6ec75511928c9e79d5554b
+VIDEO_ID: -Pjc6sHWyXw
+PERSONAJE: Mysterio
+TITULO: ¿Qué pasaría si Mysterio luchara a muerte contra Doctor Doom?
+ESCENA: Imagina a Mysterio enfrentándose mortalmente contra Doom, dos genios del engaño listos para destruirse.
+ESCENA: El duelo arranca en la torre de Latveria, donde Mysterio usa hologramas confusos mientras Doom despliega su armadura impenetrable.
+ESCENA: Doom contraataca lanzando rayos de energía, pero Mysterio despliega una ilusión de tormenta que desvía cada disparo.
+ESCENA: En el clímax, Doom revela su máscara de energía oscura, anulando la visión de Mysterio y volviendo el campo en caos.
+ESCENA: Finalmente, Mysterio consigue engañar a Doom creando una réplica de su propia derrota, obligándolo a rendirse en la portada del cómic.
+ESCENA: Así concluye el duelo: ¿Quién dominaría el multiverso, Mysterio o Doom? Deja tu opinión en los comentarios.
+----------------------------------------

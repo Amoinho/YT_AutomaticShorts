@@ -1,10 +1,9 @@
-name: Generar y publicar Short Friki
+name: Generar y publicar Short Friki (CuriosGeekeras)
 
 on:
   schedule:
-    # Se ejecuta cada 4 horas (02:23, 06:23, 10:23, 14:23, 18:23, 22:23 UTC)
-    # De esta forma se intercala perfectamente con el otro bot y nunca chocan.
-    - cron: "23 2,6,10,14,18,22 * * *"
+    # 3 vídeos diarios en horas pico (España y Latinoamérica): 13:23, 17:23 y 21:23 UTC
+    - cron: "23 13,17,21 * * *"
 
   workflow_dispatch:
 
@@ -99,7 +98,7 @@ jobs:
       - name: Generar y publicar Short
         run: |
           echo "========================================"
-          echo "🚀 INICIANDO BOT FRIKI"
+          echo "🚀 INICIANDO BOT CURIOSGEEKERAS"
           echo "========================================"
 
           python tiktokauto_friki.py

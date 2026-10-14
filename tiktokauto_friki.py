@@ -163,10 +163,6 @@ def es_personaje_ambiguo(personaje):
     return normalizar_texto(personaje) in ambiguos
 
 async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio):
-    """
-    Descarga el audio de Edge-TTS y captura al mismo tiempo los eventos WordBoundary
-    con el milisegundo exacto en el que Álvaro pronuncia cada palabra.
-    """
     sig = inspect.signature(edge_tts.Communicate.__init__)
     kwargs = {
         "text": texto_limpio_audio,
@@ -212,18 +208,12 @@ async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio):
     return []
 
 def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
-    """
-    Sincroniza cada bloque de subtítulo (1 o 2 palabras) exactamente con los tiempos
-    de voz del narrador. Si hay marcas WordBoundary de Edge-TTS, clava el inicio real
-    de cada palabra; si no, aplica compensación de pausas por puntuación y silencio final.
-    """
     n_chunks = len(chunks)
     if n_chunks == 0:
         return []
     if n_chunks == 1:
         return [(0.0, duracion_total)]
 
-    # 1. SINCRONIZACIÓN EXACTA CON WORDBOUNDARY DE EDGE-TTS
     if marcas_palabras:
         palabras_tts_norm = [normalizar_texto(m["text"]).replace(" ", "") for m in marcas_palabras]
         palabras_tts_norm = [p for p in palabras_tts_norm if p]
@@ -257,7 +247,7 @@ def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
                             continue
                         break
 
-                t_inicio = marcas_palabras[indice_marca]["start"]
+                t_inicio = min(marcas_palabras[indice_marca]["start"], max(0.0, duracion_total - 0.08))
                 inicios.append(t_inicio)
                 cursor_palabra += num_w
 
@@ -270,12 +260,11 @@ def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
             for k in range(n_chunks):
                 t_ini = max(0.0, inicios[k])
                 t_fin = inicios[k + 1] if k + 1 < n_chunks else duracion_total
-                dur = max(0.08, t_fin - t_ini)
+                dur = max(0.06, t_fin - t_ini)
                 tiempos_finales.append((t_ini, dur))
             return tiempos_finales
 
-    # 2. RESPALDO ACÚSTICO CON PAUSAS DE PUNTUACIÓN Y RECORTE DE COLA DE SILENCIO
-    duracion_hablada = max(duracion_total - 0.18, duracion_total * 0.92)
+    duracion_hablada = max(duracion_total - 0.08, duracion_total * 0.95)
     pesos = []
     for idx_c, c in enumerate(chunks):
         limpio = c.replace("*", "").strip()
@@ -293,7 +282,7 @@ def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
     t_actual = 0.0
     for k, p in enumerate(pesos):
         if k == n_chunks - 1:
-            dur = max(0.1, duracion_total - t_actual)
+            dur = max(0.08, duracion_total - t_actual)
         else:
             dur = duracion_hablada * (p / total_pesos)
         tiempos_finales.append((t_actual, dur))
@@ -423,10 +412,10 @@ def obtener_sfx():
 
 
 # ============================================================
-# YOUTUBE
+# YOUTUBE (CON METADATOS SEO PARA CURIOSGEEKERAS)
 # ============================================================
 
-def subir_a_youtube(ruta_video, titulo, descripcion):
+def subir_a_youtube(ruta_video, titulo, descripcion, personaje):
     try:
         import pickle
         from googleapiclient.discovery import build
@@ -463,17 +452,44 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
 
     youtube = build("youtube", "v3", credentials=credentials)
 
+    tags_seo = [
+        personaje,
+        f"{personaje} comics",
+        f"curiosidades de {personaje}",
+        "Marvel",
+        "DC Comics",
+        "Comics en español",
+        "Superheroes",
+        "Curiosidades de comics",
+        "What If Marvel",
+        "Secretos de Marvel",
+        "CuriosGeekeras",
+        "Shorts"
+    ]
+
+    descripcion_completa = (
+        f"{descripcion}\n\n"
+        f"¿Qué opinas sobre esta historia de {personaje}? ¡Déjalo en los comentarios y suscríbete a CuriosGeekeras para más secretos de Marvel y DC!\n\n"
+        f"#Shorts #Marvel #DC #Comics #{personaje.replace(' ', '').replace('-', '')} #Superheroes #Curiosidades"
+    )
+
     try:
-        print("   [+] Subiendo a YouTube...")
+        print("   [+] Subiendo a YouTube (CuriosGeekeras)...")
         request = youtube.videos().insert(
             part="snippet,status",
             body={
                 "snippet": {
                     "title": titulo[:100],
-                    "description": f"{descripcion}\n\n#Shorts #Marvel #DC #Comics #Superheroes #Curiosidades",
+                    "description": descripcion_completa,
+                    "tags": tags_seo,
+                    "defaultLanguage": "es",
+                    "defaultAudioLanguage": "es",
                     "categoryId": "24"
                 },
-                "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+                "status": {
+                    "privacyStatus": "public",
+                    "selfDeclaredMadeForKids": False
+                }
             },
             media_body=MediaFileUpload(ruta_video, chunksize=-1, resumable=True)
         )
@@ -488,7 +504,7 @@ def subir_a_youtube(ruta_video, titulo, descripcion):
 
 
 # ============================================================
-# IMÁGENES
+# IMÁGENES (INTACTO)
 # ============================================================
 
 def imagen_valida(ruta):
@@ -753,10 +769,6 @@ def validar_guion(datos):
     return True
 
 def decidir_personaje():
-    """
-    75% de probabilidad: Elige de forma 100% aleatoria de toda la lista de Famosos TIER S (sin penalizar repetidos).
-    25% de probabilidad: Devuelve None para activar el modo Presentación de Personaje Poco Conocido.
-    """
     tirada = rng.randint(1, 100)
     
     if tirada <= 75:
@@ -864,7 +876,6 @@ REGLA OBLIGATORIA DE PROTAGONISTA (75% FAMOSOS):
 - El campo "personaje" en tu JSON debe ser exactamente "{personaje_fijado}".
 """
     else:
-        # 25% MODO PRESENTACIÓN DE PERSONAJE POCO CONOCIDO / CULTO
         formato = {
             "nombre": "DESCUBRIENDO AL PERSONAJE SECRETO (PRESENTACIÓN Y PODERES)",
             "enfoque": (
@@ -905,6 +916,7 @@ REGLAS DE ORO PARA QUE EL HILO NARRATIVO SEA PERFECTO Y HUMANO:
    - Escenas 2 a 6: Entre 16 y 24 palabras por escena. Oraciones bien construidas, naturales y fáciles de seguir.
 4. PALABRAS DESTACADAS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave por escena (Ejemplo: "Este es el mutante más *PELIGROSO*."). Nunca metas más de una palabra dentro del mismo par de asteriscos.
 5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Curiosidad 2:").
+6. El idioma del guion tiene que ser el ESPAÑOL ya que es para un canal de Youtube español.  
 
 DOBLE IMAGEN POR ESCENA (EN INGLÉS):
 Rellena para cada escena 2 imágenes que ilustren exactamente lo que se dice en esa frase:
@@ -966,7 +978,7 @@ Rellena para cada escena 2 imágenes que ilustren exactamente lo que se dice en 
 
 
 # ============================================================
-# SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS (TAMAÑO AJUSTADO AL MARCO)
+# SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS (INTACTO)
 # ============================================================
 
 def dividir_en_chunks_dinamicos(texto):
@@ -1198,7 +1210,7 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI (SINCRONIZACIÓN EXACTA + WHAT IF)")
+    print("🚀 INICIANDO BOT CURIOSGEEKERAS (EDICIÓN MONETIZACIÓN)")
     print("========================================")
 
     personajes_usados, historial_completo = cargar_historial()
@@ -1236,7 +1248,12 @@ async def main():
         except AttributeError:
             audio_voz = audio_voz.volumex(1.5)
             
-        duracion_total = audio_voz.duration
+        # ELIMINAR SILENCIO MUERTO AL FINAL DE LA ESCENA PARA SUBIR RETENCIÓN (+80%)
+        duracion_original = audio_voz.duration
+        duracion_total = max(1.0, duracion_original - 0.12)
+        if duracion_original > 1.2:
+            audio_voz = audio_voz.subclipped(0, duracion_total)
+            
         dur_mitad = duracion_total / 2.0
 
         # BUSCAR LAS 2 IMÁGENES DE LA ESCENA
@@ -1261,18 +1278,29 @@ async def main():
         
         elementos = [clip_v1, clip_v2]
 
-        # SFX EXCLUSIVO PARA LA PRIMERA ESCENA (i == 0)
+        # SFX: IMPACTO EN APERTURA (i == 0) + MICRO-TRANSICIÓN SUTIL EN MITAD DEL VÍDEO (i == 3)
         audios_escena = [audio_voz]
         
         if i == 0:
             ruta_sfx = obtener_sfx()
             if ruta_sfx:
                 try: 
-                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.6)
-                    if sfx_clip.duration > duracion_total:
-                        sfx_clip = sfx_clip.subclipped(0, duracion_total)
+                    sfx_clip = AudioFileClip(ruta_sfx).with_volume_scaled(0.55)
+                    if sfx_clip.duration > min(1.5, duracion_total):
+                        sfx_clip = sfx_clip.subclipped(0, min(1.5, duracion_total))
                     audios_escena.append(sfx_clip)
                     print("   🔊 SFX inicial de impacto añadido.")
+                except Exception: pass
+        elif i == 3:
+            ruta_sfx_mid = obtener_sfx()
+            if ruta_sfx_mid:
+                try:
+                    # Recortado a 0.45s y al 18% de volumen para que nunca suene un ruido largo o molesto
+                    sfx_mid = AudioFileClip(ruta_sfx_mid).with_volume_scaled(0.18)
+                    dur_corte = min(0.45, sfx_mid.duration, duracion_total)
+                    sfx_mid = sfx_mid.subclipped(0, dur_corte)
+                    audios_escena.append(sfx_mid)
+                    print("   🔉 Micro-SFX de transición añadido en Escena 4.")
                 except Exception: pass
 
         audio_final_escena = CompositeAudioClip(audios_escena)
@@ -1337,7 +1365,7 @@ async def main():
     try: video.close()
     except Exception: pass
 
-    publicado, video_id = subir_a_youtube(ruta_final, titulo, descripcion)
+    publicado, video_id = subir_a_youtube(ruta_final, titulo, descripcion, personaje)
     if publicado:
         guardar_historial(personaje, titulo, escenas, video_id=video_id)
         print("✅ Historial TXT actualizado con la nueva estructura detallada por escenas.")

@@ -1,6 +1,7 @@
 import os
 import json
 import asyncio
+import inspect
 import urllib.parse
 import requests
 import random
@@ -98,7 +99,7 @@ PERSONAJES_FAMOSOS = [
 
 
 # ============================================================
-# TEXTO Y VOZ
+# TEXTO, VOZ Y SINCRONIZACIÓN EXACTA DE SUBTÍTULOS
 # ============================================================
 
 def normalizar_texto(texto):
@@ -139,7 +140,8 @@ def limpiar_texto_para_voz(texto):
         "Black Widow": "Blak Uídou", "Hawkeye": "Jókai",
         "Green Arrow": "Grin Árrou", "Deathstroke": "Déthstrouk",
         "Doomsday": "Dúmsdei", "Darkseid": "Dárksaid",
-        "Knull": "Nul", "Onslaught": "Ónslot"
+        "Knull": "Nul", "Onslaught": "Ónslot",
+        "What If": "Uát If", "DCeased": "Disíst"
     }
     
     for original, pronunciacion in diccionario_fonetico.items():
@@ -159,6 +161,145 @@ def es_personaje_ambiguo(personaje):
         "blade", "sentry", "robin", "raven", "knull", "gor"
     }
     return normalizar_texto(personaje) in ambiguos
+
+async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio):
+    """
+    Descarga el audio de Edge-TTS y captura al mismo tiempo los eventos WordBoundary
+    con el milisegundo exacto en el que Álvaro pronuncia cada palabra.
+    """
+    sig = inspect.signature(edge_tts.Communicate.__init__)
+    kwargs = {
+        "text": texto_limpio_audio,
+        "voice": "es-ES-AlvaroNeural",
+        "rate": "+16%",
+        "pitch": "+0Hz",
+        "volume": "+25%"
+    }
+    if "boundary" in sig.parameters:
+        kwargs["boundary"] = "WordBoundary"
+
+    for intento_voz in range(4):
+        try:
+            communicate = edge_tts.Communicate(**kwargs)
+            audio_bytes = bytearray()
+            marcas_palabras = []
+
+            async for msg in communicate.stream():
+                tipo = msg.get("type")
+                if tipo == "audio":
+                    audio_bytes.extend(msg["data"])
+                elif tipo == "WordBoundary":
+                    inicio_seg = msg.get("offset", 0) / 10_000_000.0
+                    dur_seg = msg.get("duration", 0) / 10_000_000.0
+                    palabra_txt = msg.get("text", "")
+                    marcas_palabras.append({
+                        "start": inicio_seg,
+                        "end": inicio_seg + dur_seg,
+                        "text": palabra_txt
+                    })
+
+            if not audio_bytes:
+                raise RuntimeError("Audio vacío recibido de Edge-TTS.")
+
+            with open(ruta_audio, "wb") as f:
+                f.write(audio_bytes)
+
+            return marcas_palabras
+        except Exception as e:
+            if intento_voz == 3:
+                raise e
+            await asyncio.sleep(2 * (intento_voz + 1))
+    return []
+
+def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
+    """
+    Sincroniza cada bloque de subtítulo (1 o 2 palabras) exactamente con los tiempos
+    de voz del narrador. Si hay marcas WordBoundary de Edge-TTS, clava el inicio real
+    de cada palabra; si no, aplica compensación de pausas por puntuación y silencio final.
+    """
+    n_chunks = len(chunks)
+    if n_chunks == 0:
+        return []
+    if n_chunks == 1:
+        return [(0.0, duracion_total)]
+
+    # 1. SINCRONIZACIÓN EXACTA CON WORDBOUNDARY DE EDGE-TTS
+    if marcas_palabras:
+        palabras_tts_norm = [normalizar_texto(m["text"]).replace(" ", "") for m in marcas_palabras]
+        palabras_tts_norm = [p for p in palabras_tts_norm if p]
+
+        if len(palabras_tts_norm) >= n_chunks:
+            conteo_palabras_chunk = []
+            for c in chunks:
+                tokens_c = [normalizar_texto(w).replace(" ", "") for w in c.split()]
+                tokens_c = [t for t in tokens_c if t]
+                conteo_palabras_chunk.append(max(len(tokens_c), 1))
+
+            total_tokens_chunks = sum(conteo_palabras_chunk)
+            total_marcas = len(marcas_palabras)
+
+            inicios = []
+            cursor_palabra = 0
+            for idx_c, num_w in enumerate(conteo_palabras_chunk):
+                indice_marca = min(int(round((cursor_palabra / max(total_tokens_chunks, 1)) * total_marcas)), total_marcas - 1)
+                
+                primera_palabra_chunk = normalizar_texto(chunks[idx_c].split()[0]).replace(" ", "")
+                if primera_palabra_chunk:
+                    for despl in range(0, 3):
+                        for signo in (1, -1):
+                            cand = indice_marca + (despl * signo)
+                            if 0 <= cand < total_marcas:
+                                texto_marca = normalizar_texto(marcas_palabras[cand]["text"]).replace(" ", "")
+                                if texto_marca and (texto_marca == primera_palabra_chunk or primera_palabra_chunk.startswith(texto_marca) or texto_marca.startswith(primera_palabra_chunk)):
+                                    indice_marca = cand
+                                    break
+                        else:
+                            continue
+                        break
+
+                t_inicio = marcas_palabras[indice_marca]["start"]
+                inicios.append(t_inicio)
+                cursor_palabra += num_w
+
+            inicios[0] = 0.0
+            for k in range(1, n_chunks):
+                if inicios[k] <= inicios[k - 1] + 0.06:
+                    inicios[k] = min(inicios[k - 1] + 0.08, duracion_total - (n_chunks - k) * 0.05)
+
+            tiempos_finales = []
+            for k in range(n_chunks):
+                t_ini = max(0.0, inicios[k])
+                t_fin = inicios[k + 1] if k + 1 < n_chunks else duracion_total
+                dur = max(0.08, t_fin - t_ini)
+                tiempos_finales.append((t_ini, dur))
+            return tiempos_finales
+
+    # 2. RESPALDO ACÚSTICO CON PAUSAS DE PUNTUACIÓN Y RECORTE DE COLA DE SILENCIO
+    duracion_hablada = max(duracion_total - 0.18, duracion_total * 0.92)
+    pesos = []
+    for idx_c, c in enumerate(chunks):
+        limpio = c.replace("*", "").strip()
+        letras = len(re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", limpio))
+        peso = max(letras, 2)
+        if idx_c < n_chunks - 1:
+            if any(p in limpio for p in [".", "!", "?", ":", "…"]):
+                peso += 6.0
+            elif any(p in limpio for p in [",", ";", "—", "-"]):
+                peso += 3.2
+        pesos.append(peso)
+
+    total_pesos = sum(pesos)
+    tiempos_finales = []
+    t_actual = 0.0
+    for k, p in enumerate(pesos):
+        if k == n_chunks - 1:
+            dur = max(0.1, duracion_total - t_actual)
+        else:
+            dur = duracion_hablada * (p / total_pesos)
+        tiempos_finales.append((t_actual, dur))
+        t_actual += dur
+
+    return tiempos_finales
 
 
 # ============================================================
@@ -614,7 +755,7 @@ def validar_guion(datos):
 def decidir_personaje():
     """
     75% de probabilidad: Elige de forma 100% aleatoria de toda la lista de Famosos TIER S (sin penalizar repetidos).
-    25% de probabilidad: Devuelve None para que la IA elija libremente un personaje de culto / nicho.
+    25% de probabilidad: Devuelve None para activar el modo Presentación de Personaje Poco Conocido.
     """
     tirada = rng.randint(1, 100)
     
@@ -630,83 +771,145 @@ async def generar_guion(historial_completo):
     personaje_fijado, es_famoso = decidir_personaje()
     historial_filtrado = filtrar_historial_para_prompt(personaje_fijado, historial_completo)
 
-    formatos_disponibles = [
-        {
-            "nombre": "CURIOSIDADES SOBRE EL PERSONAJE",
-            "enfoque": "Narra curiosidades y datos reales de los cómics del personaje (cosas curiosas que no todos saben pero son curiosidades de comics o guiños a las peliculas o guiños en otras series y cosas de este estilo)."
-        },
-        {
-            "nombre": "HISTORIA OSCURA O PERTURBADORA DE UN CÓMIC",
-            "enfoque": "Cuenta una historia aterradora, prohibida o traumatizante que ocurrió en un cómic oficial. Narra el detonante, la escalada del horror, la acción extrema y la dura secuela final."
-        },
-        {
-            "nombre": "ENFRENTAMIENTO SALVAJE O HUMILLACIÓN HISTÓRICA",
-            "enfoque": "Relata un combate brutal entre dos personajes donde uno humilló por completo al otro o usó un truco inesperado y despiadado para ganar."
-        },
-        {
-            "nombre": "LA VERSIÓN ALTERNATIVA MÁS ROTA Y PELIGROSA",
-            "enfoque": "Describe una versión multiversal, mutación o posesión donde el personaje rompió todos los límites morales y de poder. Explica qué causó el cambio y qué locuras cometió."
-        },
-        {
-            "nombre": "CURIOSIDADES OCULTAS Y SECRETOS NUNCA CONTADOS",
-            "enfoque": "Narra curiosidades y datos reales de los cómics que el 99% desconoce (orígenes insólitos de poderes, trajes prohibidos, censuras editoriales históricas)."
-        },
-        {
-            "nombre": "EL MOMENTO MÁS TRÁGICO O DESGARRADOR",
-            "enfoque": "Cuenta el día en que el personaje sufrió su mayor pérdida o se vio obligado a cometer un sacrificio imperdonable que lo cambió para siempre."
-        },
-        {
-            "nombre": "MOMENTO ABSURDO O BIZARRO QUE ES 100% CANON",
-            "enfoque": "Cuenta una situación ridícula, bizarra o surrealista que parece mentira o parodia pero que ocurrió de verdad en los cómics oficiales."
-        },
-        {
-            "nombre": "TRAICIÓN HISTÓRICA ENTRE ALIADOS",
-            "enfoque": "Relata una puñalada por la espalda devastadora entre personajes que eran íntimos amigos o miembros del mismo equipo de superhéroes."
-        }
-    ]
-    formato = rng.choice(formatos_disponibles)
-
     if es_famoso:
+        formatos_famosos = [
+            {
+                "nombre": "¿QUÉ PASARÍA SI...? (WHAT IF / VIRUS ZOMBIE / EXTERMINIO)",
+                "enfoque": (
+                    f"Plantea un escenario de '¿Qué pasaría si {personaje_fijado}...?' (basado en cómics reales tipo What If, Elseworlds, Marvel Zombies, DCeased, o donde decide acabar con todo su universo). "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Abre con la pregunta directa ('¿Qué pasaría si...?' o 'El día que se infectó/enloqueció...'). "
+                    "Escena 2: Explica cómo ocurrió ese cambio o infección. "
+                    "Escena 3: Quiénes fueron sus primeras víctimas o qué hizo con su poder. "
+                    "Escena 4: Cómo intentaron frenarlo los demás héroes y por qué fallaron. "
+                    "Escena 5: El desenlace brutal de ese universo. "
+                    "Escena 6: Cómo terminó todo y pregunta al espectador quién habría podido pararlo."
+                )
+            },
+            {
+                "nombre": "¿QUÉ PASARÍA SI SE ENFRENTARAN? (DUELO AL LÍMITE)",
+                "enfoque": (
+                    f"Plantea un enfrentamiento brutal ('¿Qué pasaría si {personaje_fijado} peleara a muerte contra [un rival inesperado o de la competencia]?'). "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Plantea el duelo directo y por qué chocarían. "
+                    "Escena 2: Cómo empezaría el combate y quién tendría la ventaja inicial. "
+                    "Escena 3: El contraataque y cómo chocan sus habilidades específicas. "
+                    "Escena 4: El punto crítico donde uno de los dos saca su as bajo la manga o su poder prohibido. "
+                    "Escena 5: Quién ganaría de forma definitiva (o qué pasó en el cómic donde se enfrentaron). "
+                    "Escena 6: Veredicto final y pregunta a los comentarios quién ganaría según ellos."
+                )
+            },
+            {
+                "nombre": "CURIOSIDADES SOBRE EL PERSONAJE",
+                "enfoque": (
+                    f"Narra curiosidades y datos reales de los cómics de {personaje_fijado} (cosas curiosas que no todos saben pero son curiosidades de cómics o guiños a las películas o guiños en otras series y cosas de este estilo). "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Gancho potente sobre los secretos ocultos del personaje. "
+                    "Escenas 2 y 3: Primera gran curiosidad explicada de principio a fin (qué es y por qué ocurrió). "
+                    "Escenas 4 y 5: Segunda curiosidad o guiño de cine/cómics súper bien explicado para que cualquiera lo entienda. "
+                    "Escena 6: Tercer dato rápido sorprendente y pregunta para los comentarios."
+                )
+            },
+            {
+                "nombre": "HISTORIA OSCURA O PERTURBADORA DE UN CÓMIC",
+                "enfoque": (
+                    f"Cuenta UNA ÚNICA historia aterradora o extrema que vivió {personaje_fijado} en un cómic oficial. "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Gancho dejando claro qué locura ocurrió. "
+                    "Escena 2: Cómo empezó todo y quién causó el problema. "
+                    "Escena 3: Qué pasó después y cómo empeoró la situación. "
+                    "Escena 4: El momento más duro o extremo que tuvo que hacer el protagonista. "
+                    "Escena 5: Cómo se resolvió la historia. "
+                    "Escena 6: La secuela final y pregunta de debate."
+                )
+            },
+            {
+                "nombre": "LA VERSIÓN ALTERNATIVA MÁS ROTA Y PELIGROSA",
+                "enfoque": (
+                    f"Cuenta la historia de la versión multiversal más poderosa o retorcida de {personaje_fijado}. "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Presenta cómo se llama esta versión y por qué es tan temida. "
+                    "Escena 2: Explica el suceso exacto que lo transformó en eso. "
+                    "Escena 3: Qué nuevos poderes o habilidades desbloqueó. "
+                    "Escena 4: La mayor atrocidad o hazaña que cometió en su universo. "
+                    "Escena 5: Cómo lograron derrotarlo (o si nadie pudo). "
+                    "Escena 6: Conclusión y pregunta para los comentarios."
+                )
+            },
+            {
+                "nombre": "EL MOMENTO MÁS TRÁGICO O TRAICIÓN HISTÓRICA",
+                "enfoque": (
+                    f"Relata el día que {personaje_fijado} sufrió su peor traición o su momento más desgarrador en los cómics. "
+                    "HILO CONDUCTOR OBLIGATORIO: "
+                    "Escena 1: Gancho emocional sobre el peor día de su vida. "
+                    "Escena 2: El contexto previo (quién estaba involucrado y por qué confiaba en él/ella). "
+                    "Escena 3: El momento exacto de la traición o tragedia. "
+                    "Escena 4: La reacción inmediata de {personaje_fijado}. "
+                    "Escena 5: Cómo cobró venganza o cómo le afectó después. "
+                    "Escena 6: Reflexión final y pregunta a la audiencia."
+                )
+            },
+            {
+                "nombre": "MOMENTO ABSURDO O BIZARRO QUE ES 100% CANON",
+                "enfoque": (
+                    f"Cuenta una historia ridícula, divertida o surrealista que le pasó de verdad a {personaje_fijado} en los cómics. "
+                    "HILO CONDUCTOR OBLIGATORIO: Explica claramente qué situación absurda se dio, por qué llegó a ese punto, qué hizo exactamente y cómo terminó todo."
+                )
+            }
+        ]
+        formato = rng.choice(formatos_famosos)
         instruccion_personaje = f"""
-REGLA OBLIGATORIA DE PROTAGONISTA:
+REGLA OBLIGATORIA DE PROTAGONISTA (75% FAMOSOS):
 - El vídeo DEBE ser 100% sobre: {personaje_fijado}.
 - El campo "personaje" en tu JSON debe ser exactamente "{personaje_fijado}".
 """
     else:
+        # 25% MODO PRESENTACIÓN DE PERSONAJE POCO CONOCIDO / CULTO
+        formato = {
+            "nombre": "DESCUBRIENDO AL PERSONAJE SECRETO (PRESENTACIÓN Y PODERES)",
+            "enfoque": (
+                "Como la mayoría de la audiencia NO conoce a este personaje, el vídeo debe PRESENTARLO desde cero de forma súper atractiva y ordenada. "
+                "HILO CONDUCTOR OBLIGATORIO ESCENA POR ESCENA: "
+                "Escena 1 (Presentación Gancho): Preséntalo directamente ('Este es [Nombre], el mutante/héroe/villano de Marvel/DC capaz de [su poder más loco]'). "
+                "Escena 2 (Origen y Debut): Explica de forma súper clara quién es, cuándo apareció en los cómics y cómo obtuvo sus poderes. "
+                "Escena 3 (Habilidades al detalle): Explica cómo funcionan exactamente sus habilidades y por qué son tan especiales, raras o peligrosas. "
+                "Escena 4 (Su momento más épico): Cuenta la vez que hizo algo increíble o puso en jaque a personajes muy famosos. "
+                "Escena 5 (Dato curioso o debilidad): Cuenta una curiosidad brutal sobre su historia o una limitación loca de su poder. "
+                "Escena 6 (Cierre y Debate): Pregunta al espectador si ya lo conocía o si cree que debería salir en el cine."
+            )
+        }
         instruccion_personaje = """
-REGLA OBLIGATORIA DE PROTAGONISTA (CATEGORÍA ESPECIAL DE CULTO / NICHO):
-- Debes elegir OBLIGATORIAMENTE a un personaje de Marvel o DC que sea MENOS CONOCIDO, de culto, secundario, cósmico oscuro, antihéroe o villano de nicho.
-- ESTÁ TOTALMENTE PROHIBIDO elegir a personajes populares de primera línea (como Spider-Man, Batman, Superman, Iron Man, Wolverine, Joker, Hulk, Thor, etc.).
-- ¡NO TE DAMOS EJEMPLOS para no condicionarte! Explora libremente el catálogo profundo de los cómics y elige a un personaje fascinante que merezca ser descubierto.
-- Pon el nombre del personaje elegido en el campo "personaje" del JSON.
+REGLA OBLIGATORIA DE PROTAGONISTA (25% PRESENTACIÓN DE PERSONAJE POCO CONOCIDO):
+- Elige OBLIGATORIAMENTE a un personaje de Marvel o DC que sea POCO CONOCIDO, un mutante olvidado, un ser cósmico extraño, un villano secundario o un héroe de culto.
+- PROHIBIDO elegir a cualquiera de los famosos habituales (nada de Spider-Man, Batman, Superman, Iron Man, Wolverine, Joker, Hulk, Thor, Deadpool, etc.).
+- ¡NO TE DAMOS EJEMPLOS para no condicionarte! Elige tú libremente del catálogo profundo de Marvel o DC y pon su nombre exacto en el campo "personaje".
 """
 
     prompt = f"""
-ERES UN GUIONISTA HUMANO Y CREADOR DE CONTENIDO VIRAL DE YOUTUBE SHORTS / TIKTOK EXPERTO EN CÓMICS (MARVEL Y DC).
-Tus vídeos destacan porque hablas con total naturalidad, vas directo al grano, explicas el contexto de forma transparente para que cualquiera lo entienda y enganchas desde la primera frase.
+ERES EL MEJOR NARRADOR HUMANO DE YOUTUBE SHORTS Y TIKTOK EN ESPAÑOL SOBRE CÓMICS (MARVEL Y DC).
+Tu mayor virtud es que CUALQUIER PERSONA entiende tus vídeos a la primera: cuentas todo con un orden impecable, sin saltos bruscos, explicando quién hace qué y por qué pasa cada cosa.
 
 {instruccion_personaje}
 
 FORMATO DEL VÍDEO: {formato["nombre"]}
-OBJETIVO NARRATIVO: {formato["enfoque"]}
+ESTRUCTURA Y HILO CONDUCTOR OBLIGATORIO: {formato["enfoque"]}
 
-HISTORIAL PREVIO (PROHIBIDO REPETIR CUALQUIERA DE ESTOS HECHOS O ESCENAS):
+HISTORIAL PREVIO (PROHIBIDO REPETIR ESTOS HECHOS O ESCENAS):
 {historial_filtrado}
 
-REGLAS DE ORO DE REDACCIÓN Y RETENCIÓN:
-1. NATURALIDAD HUMANA: Escribe como hablaría un colega apasionado contando un chisme épico o datos súper curiosos. PROHIBIDO sonar a Wikipedia o IA. Prohibido usar clichés robóticos como "cabe mencionar", "fascinante", "icónico", "sin lugar a dudas", "en el vasto universo" o "demostrando su poder".
-2. CLARIDAD Y CONTEXTO: Explica bien el QUÉ, el POR QUÉ y el CÓMO. Que nadie se pierda con nombres de tierras o sagas complejas sin antes entender lo que está pasando.
-3. ESTRUCTURA ESCENA POR ESCENA (6 ESCENAS):
-   - Escena 1 (Gancho letal, 12-18 palabras): Empieza soltando el misterio, curiosidad o bomba del vídeo.
-   - Escenas 2, 3, 4 y 5 (Desarrollo dinámico, 16-24 palabras cada una): Conectores fluidos y naturales ("Además...", "Lo más curioso es que...", "Pero en otra ocasión...", "Incluso hubo un guiño cuando...").
-   - Escena 6 (Remate y llamada a comentarios): Dato o desenlace final impactante + una pregunta directa al espectador para generar debate en los comentarios.
-4. SUBTÍTULOS RESALTADOS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave de alto impacto por escena (Ejemplo: "Su traje *ORIGINAL* tenía alas.").
-5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Dato 2:").
+REGLAS DE ORO PARA QUE EL HILO NARRATIVO SEA PERFECTO Y HUMANO:
+1. QUE SE ENTIENDA LA HISTORIA DE PRINCIPIO A FIN: Prohibido soltar frases sueltas sin contexto. Cada escena debe continuar de forma lógica la frase de la escena anterior (Causa -> Consecuencia). El espectador siempre debe saber de qué cómic, situación o poder le estás hablando.
+2. NATURALIDAD 100% HUMANA: Habla como se lo contarías a un amigo en persona. Prohibido usar frases de IA como "cabe mencionar", "fascinante", "icónico", "en el vasto universo", "sin lugar a dudas" o "demostrando así". Usa conectores conversacionales claros ("Todo empezó cuando...", "El problema es que...", "Por culpa de esto...", "Y lo más loco es que...").
+3. LONGITUD Y RITMO:
+   - Escena 1: Entre 13 y 19 palabras. Directa al grano para enganchar.
+   - Escenas 2 a 6: Entre 16 y 24 palabras por escena. Oraciones bien construidas, naturales y fáciles de seguir.
+4. PALABRAS DESTACADAS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave por escena (Ejemplo: "Este es el mutante más *PELIGROSO*."). Nunca metas más de una palabra dentro del mismo par de asteriscos.
+5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Curiosidad 2:").
 
 DOBLE IMAGEN POR ESCENA (EN INGLÉS):
-Rellena para cada escena 2 imágenes:
+Rellena para cada escena 2 imágenes que ilustren exactamente lo que se dice en esa frase:
 - tema_visual_1 y tema_visual_2: Descripción visual clara en inglés.
-- busqueda_internet_1 y busqueda_internet_2: Término de búsqueda en inglés para Bing Images.
+- busqueda_internet_1 y busqueda_internet_2: Término de búsqueda corto en inglés para Bing Images.
 - prompt_emergencia_1 y prompt_emergencia_2: Prompt estilo cómic detallado en inglés para IA por si falla la búsqueda.
 """
     schema = {
@@ -742,12 +945,12 @@ Rellena para cada escena 2 imágenes:
 
     for intento in range(6):
         try:
-            pers_debug = personaje_fijado if es_famoso else "Nicho Libre"
-            print(f"\n🧠 GENERANDO GUION [{pers_debug} | {formato['nombre'][:25]}...] — INTENTO {intento + 1}/6")
+            pers_debug = personaje_fijado if es_famoso else "25% Presentación Nicho"
+            print(f"\n🧠 GENERANDO GUION [{pers_debug} | {formato['nombre'][:28]}...] — INTENTO {intento + 1}/6")
             respuesta = client.chat.completions.create(
                 model=MODELO_ELEGIDO,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.8,
+                temperature=0.78,
                 response_format={"type": "json_schema", "json_schema": {"name": "guion_avanzado", "strict": True, "schema": schema}}
             )
             datos = extraer_json(respuesta.choices[0].message.content)
@@ -820,11 +1023,6 @@ def obtener_fuentes():
     ]
 
 def cargar_fuente(texto, max_width=570, es_apertura=False):
-    """
-    Ajusta el tamaño de fuente un pelín más pequeño y mide el texto en MAYÚSCULAS
-    con su borde (stroke_width=6) dentro de un margen seguro de 570px para que jamás
-    se salga del marco de 720px ni siquiera durante el efecto pop-in.
-    """
     canvas = Image.new("RGB", (720, 200))
     draw = ImageDraw.Draw(canvas)
     max_size = 90 if es_apertura else 78
@@ -837,7 +1035,6 @@ def cargar_fuente(texto, max_width=570, es_apertura=False):
         for ruta in obtener_fuentes():
             try:
                 font = ImageFont.truetype(ruta, tamaño)
-                # Comprobamos que tanto la línea entera como cualquier palabra larga quepan en 570px
                 bbox_total = draw.textbbox((0, 0), texto_mayus, font=font, stroke_width=6)
                 ancho_total = bbox_total[2] - bbox_total[0]
                 
@@ -1001,7 +1198,7 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans):
 
 async def main():
     print("========================================")
-    print("🚀 INICIANDO BOT FRIKI (VERSIÓN FINAL OPTIMIZADA)")
+    print("🚀 INICIANDO BOT FRIKI (SINCRONIZACIÓN EXACTA + WHAT IF)")
     print("========================================")
 
     personajes_usados, historial_completo = cargar_historial()
@@ -1024,26 +1221,13 @@ async def main():
         es_apertura = (i == 0)
         print(f"\n--- ESCENA {i + 1}/6 ---")
         
-        # VOZ EDGE-TTS CON ÁLVARO Y REINTENTOS
+        # VOZ EDGE-TTS CON CAPTURA EXACTA DE TIEMPOS POR PALABRA
         texto = escena["texto"]
         ruta_audio = f"cache/audio_{i}.mp3"
-        print("🎙️ Generando voz...")
+        print("🎙️ Generando voz y sincronizando tiempos...")
         texto_limpio_audio = limpiar_texto_para_voz(texto)
         
-        for intento_voz in range(4):
-            try:
-                await edge_tts.Communicate(
-                    texto_limpio_audio,
-                    "es-ES-AlvaroNeural",
-                    rate="+16%",
-                    pitch="+0Hz",
-                    volume="+25%"
-                ).save(ruta_audio)
-                break
-            except Exception as e:
-                if intento_voz == 3:
-                    raise e
-                await asyncio.sleep(2 * (intento_voz + 1))
+        marcas_palabras = await generar_voz_con_tiempos(texto_limpio_audio, ruta_audio)
         
         audio_voz = AudioFileClip(ruta_audio)
         
@@ -1093,21 +1277,17 @@ async def main():
 
         audio_final_escena = CompositeAudioClip(audios_escena)
 
-        # SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS
+        # SUBTÍTULOS DINÁMICOS DE 1 O 2 PALABRAS SINCRONIZADOS AL MILISEGUNDO
         chunks = dividir_en_chunks_dinamicos(texto)
-
-        pesos_chunks = [max(len(c.replace("*", "").replace(" ", "")), 2) for c in chunks]
-        total_pesos = max(sum(pesos_chunks), 1)
+        tiempos_chunks = calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total)
 
         pos_y = 380 if es_apertura else 730
-        tiempo_actual = 0
         
         for n, chunk in enumerate(chunks):
-            duracion_chunk = duracion_total * (pesos_chunks[n] / total_pesos)
+            t_inicio_sub, duracion_chunk = tiempos_chunks[n]
             ruta_subtitulo = crear_subtitulo_rich_text(chunk, f"{i}_{n}", es_apertura)
-            sub_clip = PopInSubtitleClip(ruta_subtitulo, duracion_chunk).with_start(tiempo_actual).with_position(("center", pos_y))
+            sub_clip = PopInSubtitleClip(ruta_subtitulo, duracion_chunk).with_start(t_inicio_sub).with_position(("center", pos_y))
             elementos.append(sub_clip)
-            tiempo_actual += duracion_chunk
 
         clips.append(CompositeVideoClip(elementos, size=(720, 1280)).with_audio(audio_final_escena))
 

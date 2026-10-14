@@ -159,3 +159,15 @@ ESCENA: Para vengar a los suyos, Lobo pactó con un demonio, sacrificando su pro
 ESCENA: Desde entonces, Lobo vaga por la galaxia, persiguiendo recompensas mientras el recuerdo de su pérdida lo persigue incesante.
 ESCENA: Hoy, Lobo sigue siendo el único que conoce el precio de la soledad, ¿qué harías tú si perdieras todo?
 ----------------------------------------
+FECHA: 2026-10-14 00:20:37
+ID_GUION: 18435673a43fbbb88fa213f5da80a7afd6c290321266ea383d66d820e1cd4aaf
+VIDEO_ID: b92R_cCFblI
+PERSONAJE: Lobo
+TITULO: La historia más *absurda* de Lobo que jamás verás
+ESCENA: Lobo was hired by the alien warlord Mongul to retrieve a stolen artifact from the Justice League headquarters.
+ESCENA: He crashed through the Hall of Justice, blasting everything, and shocked Superman when he offered the bounty on his own head.
+ESCENA: The surprise twist: the artifact was actually a sentient coffee mug that cursed anyone who drank from it, turning them into zombies.
+ESCENA: Lobo, never one to back down, drank the cursed brew, instantly grew a massive green afro and started singing loudly.
+ESCENA: The green afro emitted a radiation that melted the Justice League's costumes, forcing Wonder Woman to fight in a tutu.
+ESCENA: In the chaos, Lobo escaped with the mug, leaving the League bewildered, and the universe now fears his caffeinated wrath.
+----------------------------------------

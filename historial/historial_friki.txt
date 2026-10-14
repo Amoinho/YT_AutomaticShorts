@@ -183,3 +183,15 @@ ESCENA: En el clímax, Doom revela su máscara de energía oscura, anulando la v
 ESCENA: Finalmente, Mysterio consigue engañar a Doom creando una réplica de su propia derrota, obligándolo a rendirse en la portada del cómic.
 ESCENA: Así concluye el duelo: ¿Quién dominaría el multiverso, Mysterio o Doom? Deja tu opinión en los comentarios.
 ----------------------------------------
+FECHA: 2026-10-14 13:51:07
+ID_GUION: 06aaf9c7a794d304dfeb1db0f1c168abbdd2a19adafc26154c7c67e80c5b191f
+VIDEO_ID: 9VsKHO9t-fc
+PERSONAJE: Carnage
+TITULO: La masacre de Carnage en Manhattan: el horror de Maximum Carnage
+ESCENA: Carnage desató una locura sangrienta que convirtió a Manhattan en un infierno rojo.
+ESCENA: Todo empezó cuando el simbionte escapó del laboratorio de Cletus Kasady, provocando una ola de violencia incontrolable en la ciudad.
+ESCENA: Los ciudadanos cayeron bajo su influencia, y los héroes como Spider‑Man y Venom fueron arrastrados a una batalla sin cuartel.
+ESCENA: En su momento más despiadado, Carnage asesinó a un grupo de policías, desatando una persecución aérea que dejó la ciudad en ruinas.
+ESCENA: Finalmente, una alianza entre Spider‑Man, Venom y el Justice League logró atrapar a Carnage dentro de un contenedor de energía, sellándolo temporalmente.
+ESCENA: ¿Podrá Carnage romper el sello y regresar, o el universo aprenderá a temer su caos para siempre?
+----------------------------------------

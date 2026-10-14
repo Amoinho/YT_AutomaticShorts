@@ -195,3 +195,15 @@ ESCENA: En su momento más despiadado, Carnage asesinó a un grupo de policías,
 ESCENA: Finalmente, una alianza entre Spider‑Man, Venom y el Justice League logró atrapar a Carnage dentro de un contenedor de energía, sellándolo temporalmente.
 ESCENA: ¿Podrá Carnage romper el sello y regresar, o el universo aprenderá a temer su caos para siempre?
 ----------------------------------------
+FECHA: 2026-10-14 19:24:51
+ID_GUION: cfb545ac73581d196b3716540dd47bb801b11a6e2dc72e7416fa5c66d4b666a2
+VIDEO_ID: qksUjstNCEY
+PERSONAJE: Scarecrow
+TITULO: Los secretos ocultos del Espantapájaros que no conocías
+ESCENA: Descubre los secretos ocultos del Espantapájaros que la mayoría de fans jamás conoce.
+ESCENA: En los años 40, el doctor Jonathan Crane creó el primer gas del miedo para manipular a Gotham.
+ESCENA: Su primer enfrentamiento con Batman mostró cómo el gas provocaba alucinaciones, convirtiendo al Caballero Oscuro en su peor pesadilla.
+ESCENA: En el videojuego Arkham Asylum, el Espantapájaros controla la locura de los pacientes, incluyendo a Joker, intensificando el horror.
+ESCENA: Durante la saga Crisis de 1991, Crane fue reclutado por la Sociedad Secreta, demostrando que su obsesión con el miedo supera cualquier alianza.
+ESCENA: Hoy, el Espantapájaros sigue inspirando terror en series y videojuegos; ¿Cuál es tu momento más aterrador?
+----------------------------------------

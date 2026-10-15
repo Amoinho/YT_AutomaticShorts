@@ -255,3 +255,15 @@ ESCENA: Su mayor hazaña fue aniquilar la Ciudad de Luz, borrando millones de re
 ESCENA: Nadie logró detenerlo, pues incluso los Eternos fueron atrapados; la única esperanza quedó en un código dimensional sellado.
 ESCENA: ¿Crees que alguna alianza heroica podrá romper al Mysterio Caótico, o su reinado será eterno? Déjanos tu respuesta.
 ----------------------------------------
+FECHA: 2026-10-15 23:48:57
+ID_GUION: 6e1c50aaf66b3905d438536c3d38f1473aa3e527e8e9d291528e88dacece28d1
+VIDEO_ID: PuHlV7SvMo0
+PERSONAJE: Kraven the Hunter
+TITULO: Kraven the Hunter: La peor traición que cambió su destino
+ESCENA: Imagínate el día que Kraven perdió todo lo que amaba, enfrentándose a su propia sombra.
+ESCENA: Antes, Kraven confiaba ciegamente en su viejo aliado, el cazador Serpentor, quien le prometió la caza perfecta del león blanco.
+ESCENA: Durante la caza, Serpentor reveló que había vendido la pista a los Vengadores, dejando a Kraven sin esperanza.
+ESCENA: Kraven, furioso y humillado, se lanzó al bosque, jurando que cada venganza sería más letal que la anterior.
+ESCENA: Meses después, Kraven capturó a los Vengadores, sacrificó a su propio hijo y se entregó al infierno de la culpa.
+ESCENA: ¿Crees que la traición de Serpentor define al cazador, o que Kraven aún puede redimirse realmente?
+----------------------------------------

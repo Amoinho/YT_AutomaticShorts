@@ -219,3 +219,15 @@ ESCENA: En la batalla contra los Cuatro Fantásticos, logró capturar a la Mujer
 ESCENA: Curiosamente, su debilidad es el agua; el contacto con ella neutraliza su energía roja y desactiva a sus simios.
 ESCENA: ¿Conocías al Red Ghost? Dime si debería aparecer en el MCU y cuál sería su peor rival.
 ----------------------------------------
+FECHA: 2026-10-15 00:05:00
+ID_GUION: 5379cd650b3cb91e315f25b469eb8e324ad77bd8e4ce93396538446a3a017628
+VIDEO_ID: 7yzP8KAOwqU
+PERSONAJE: Silver Surfer
+TITULO: Silver Surfer: La versión multiversal más rota y peligrosa
+ESCENA: Conoce al Desolador Silver Surfer, una entidad cósmica temida por devorar realidades enteras.
+ESCENA: Todo cambió cuando absorbió la energía del Nexo Celestial, fusionándose con la Oscuridad Primordial y perdiendo su humanidad.
+ESCENA: Ahora controla Tormentas de antimateria, manipula el tiempo cósmico y puede desintegrar galaxias con un solo pensamiento.
+ESCENA: Su mayor hazaña fue aniquilar el Universo Omega, borrando millones de planetas y dejando un vacío eterno sin esperanza.
+ESCENA: Ningún héroe logró detenerlo; incluso los Eternos fueron absorbidos, quedando el multiverso atrapado en su sombra infinita.
+ESCENA: ¿Crees que algún ser podría romper al Desolador Silver Surfer o su reinado será eterno? Cuéntanos en los comentarios.
+----------------------------------------

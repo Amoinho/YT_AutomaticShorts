@@ -243,3 +243,15 @@ ESCENA: Una curiosidad: el simbionte posee un sentido propio que detecta la puls
 ESCENA: En la película Spider‑Man 3, el simbionte se mostró como una sustancia negra que, al contacto, multiplica la agresividad del huésped.
 ESCENA: Curiosamente, Venom puede absorber poderes de cualquier ser que haya tocado, y tú, ¿qué habilidad te gustaría robar?
 ----------------------------------------
+FECHA: 2026-10-15 17:55:45
+ID_GUION: b722eda063fa17008f55420619919b6bf2c401951807e4246da8eb9378a6dba9
+VIDEO_ID: ujrWkllQT_0
+PERSONAJE: Mysterio
+TITULO: Mysterio Multiversal: La versión más rota y peligrosa del engañador
+ESCENA: Conoce al Mysterio del Caótico Reino, una versión multiversal temida por destruir realidades con ilusiones imposibles.
+ESCENA: Todo empezó cuando absorbió la energía del Nexo de la Dimensión Espejo, fusionando su mente con un caos infinito.
+ESCENA: Ahora controla fracturas temporales, creando brechas que distorsionan el tiempo y convierten cualquier amenaza en sombras erráticas.
+ESCENA: Su mayor hazaña fue aniquilar la Ciudad de Luz, borrando millones de recuerdos y dejando un vacío de terror permanente.
+ESCENA: Nadie logró detenerlo, pues incluso los Eternos fueron atrapados; la única esperanza quedó en un código dimensional sellado.
+ESCENA: ¿Crees que alguna alianza heroica podrá romper al Mysterio Caótico, o su reinado será eterno? Déjanos tu respuesta.
+----------------------------------------

@@ -231,3 +231,15 @@ ESCENA: Su mayor hazaña fue aniquilar el Universo Omega, borrando millones de p
 ESCENA: Ningún héroe logró detenerlo; incluso los Eternos fueron absorbidos, quedando el multiverso atrapado en su sombra infinita.
 ESCENA: ¿Crees que algún ser podría romper al Desolador Silver Surfer o su reinado será eterno? Cuéntanos en los comentarios.
 ----------------------------------------
+FECHA: 2026-10-15 17:38:23
+ID_GUION: 8d5b12b618dbe6639697fbba1d2c0a18fa5276f49f9d5831d632b81f89ec4fe9
+VIDEO_ID: efF_5f5IK8s
+PERSONAJE: Venom
+TITULO: Venom: 3 curiosidades que no sabías
+ESCENA: ¿Sabías que Venom tiene un origen mucho más oscuro que el de cualquier otro anti‑héroe?
+ESCENA: El simbionte surgió de Knull, el dios de la oscuridad, y debutó como traje negro de Spider‑Man en 1990.
+ESCENA: Después de que Spider‑Man lo rechazó, el simbionte buscó a Eddie Brock, convirtiéndolo en el primer Venom oficial.
+ESCENA: Una curiosidad: el simbionte posee un sentido propio que detecta la pulsación de la energía arácnida de Spider‑Man.
+ESCENA: En la película Spider‑Man 3, el simbionte se mostró como una sustancia negra que, al contacto, multiplica la agresividad del huésped.
+ESCENA: Curiosamente, Venom puede absorber poderes de cualquier ser que haya tocado, y tú, ¿qué habilidad te gustaría robar?
+----------------------------------------

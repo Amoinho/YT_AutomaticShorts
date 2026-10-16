@@ -291,3 +291,15 @@ ESCENA: En el momento crítico, Doom activa su cósmico cristal, absorbiendo la 
 ESCENA: El rayo sobrecarga los drones de Lex, pero su último truco, un pulso de magnetismo, desactiva el cristal de Doom, dejándolo vulnerable.
 ESCENA: Así, Lex Luthor parece ganar, pero la pregunta queda: ¿qué haría Doom con su resiliencia para revertir la derrota?
 ----------------------------------------
+FECHA: 2026-10-16 19:54:04
+ID_GUION: 72bad42af054bca95dc22a7c0d70257565bff21fc8af79cff18cc2834c0e69b6
+VIDEO_ID: D9TbcEjY3BI
+PERSONAJE: Green Lantern
+TITULO: La versión multiversal más *roto* y peligrosa de Green Lantern
+ESCENA: Conoce a Parallax Prime, la versión multiversal más temida de Green Lantern, cuyo poder supera al de todos.
+ESCENA: Todo empezó cuando absorbió la energía del Anti‑Mundo durante la Crisis de los Multiversos, fusionándose con la oscuridad infinita.
+ESCENA: Después, desbloqueó el Anillo del Abismo, permitiendo crear materia negra, manipular tiempo y absorber cualquier energía.
+ESCENA: Su mayor hazaña fue aniquilar la Ciudad de los Guardianes, borrando su historia y dejando al universo sin protectores.
+ESCENA: Nadie logró detenerlo, hasta que el último Azrael del Multiverso sacrificó su vida, usando un anillo purificador para dispersarlo.
+ESCENA: ¿Crees que algún héroe podrá volver a encender la llama verde y evitar otra catástrofe similar? Déjanos tu teoría.
+----------------------------------------

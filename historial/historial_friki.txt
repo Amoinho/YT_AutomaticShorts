@@ -267,3 +267,15 @@ ESCENA: Kraven, furioso y humillado, se lanzó al bosque, jurando que cada venga
 ESCENA: Meses después, Kraven capturó a los Vengadores, sacrificó a su propio hijo y se entregó al infierno de la culpa.
 ESCENA: ¿Crees que la traición de Serpentor define al cazador, o que Kraven aún puede redimirse realmente?
 ----------------------------------------
+FECHA: 2026-10-16 09:17:22
+ID_GUION: fd270397682c6b780dea368f4c7c2bf003ee681a00d63cb6c6bc4552641bb9f9
+VIDEO_ID: vIiCYGaz8E4
+PERSONAJE: Wolverine
+TITULO: Wolverine: La versión multiversal más rota y peligrosa
+ESCENA: Conoce al Wolverine del Vacío, la versión más temida del multiverso que devora realidades.
+ESCENA: Todo empezó cuando absorbió la energía del Núcleo Oscuro, un fragmento del Universo colapsado que lo mutó.
+ESCENA: Ahora posee adamantina indestructible, garras que canalizan energía cósmica y la capacidad de abrir grietas temporales devastadoras.
+ESCENA: Su hazaña más cruel fue aniquilar la Ciudad de los Eternos, borrando siglos de historia con un solo rugido.
+ESCENA: Nadie logró detenerlo; incluso los Celestiales fueron devorados, dejando al multiverso sin esperanza ni héroes supervivientes.
+ESCENA: ¿Crees que algún ser podría superar al Wolverine del Vacío? Cuéntanos tu teoría en los comentarios.
+----------------------------------------

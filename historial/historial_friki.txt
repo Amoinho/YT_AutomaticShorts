@@ -303,3 +303,15 @@ ESCENA: Su mayor hazaña fue aniquilar la Ciudad de los Guardianes, borrando su 
 ESCENA: Nadie logró detenerlo, hasta que el último Azrael del Multiverso sacrificó su vida, usando un anillo purificador para dispersarlo.
 ESCENA: ¿Crees que algún héroe podrá volver a encender la llama verde y evitar otra catástrofe similar? Déjanos tu teoría.
 ----------------------------------------
+FECHA: 2026-10-16 22:02:11
+ID_GUION: 71d50957d80ebc109e08e546e813b760ad797a665d36ee4ace53dab66636eb90
+VIDEO_ID: 0Uyk6vZcph0
+PERSONAJE: Mister M
+TITULO: Mister M: el mutante *olvidado* que dobla la *realidad*
+ESCENA: Este es Mister M, el mutante olvidado capaz de doblar la realidad a su voluntad.
+ESCENA: Apareció en Marvel Spotlight #31 en 1977, creado por Steve Englehart, y obtuvo sus poderes tras un experimento fallido de energía cuántica.
+ESCENA: Puede transformar la materia, crear ilusión y reescribir leyes físicas simplemente pensando, aunque necesita concentrarse para evitar colapsos temporales.
+ESCENA: En Avengers #215, Mister M detuvo una invasión alienígena al convertir la nave madre en una gigantesca burbuja de vacío, salvando la Tierra.
+ESCENA: Su mayor debilidad es la silencio: cualquier ruido extremadamente bajo neutraliza su capacidad de manipular la realidad, dejándolo vulnerable.
+ESCENA: ¿Ya conocías a Mister M? Dime si crees que su poder descontrolado merece una película en el MCU.
+----------------------------------------

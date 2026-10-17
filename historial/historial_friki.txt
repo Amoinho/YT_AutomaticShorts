@@ -351,3 +351,15 @@ ESCENA: Hal, atónito, intentó detener a su antiguo maestro, pero el anillo ver
 ESCENA: Desesperado, Hal abandonó el Cuerpo, se volvió Parallax y buscó venganza destruyendo la ciudad de los Guardianes.
 ESCENA: ¿Crees que la traición de Sinestro marcó el final del héroe o solo inició su renacimiento?
 ----------------------------------------
+FECHA: 2026-10-17 23:18:44
+ID_GUION: 730c4e68ed5d96bf6833bc153a4305f3faa5819ff4ec063e498c9f7538be82ef
+VIDEO_ID: rXgzbgWbjoE
+PERSONAJE: Hawkeye
+TITULO: La peor traición de Hawkeye: el día que su mentor lo apuñaló
+ESCENA: Ese día trágico marcó el peor momento de la vida de Hawkeye, cuando todo cambió.
+ESCENA: Antes, Hawkeye confiaba ciegamente en el Swordsman, su antiguo mentor, creyendo que compartían el mismo código de honor.
+ESCENA: En la batalla, el Swordsman reveló su verdadera lealtad, apuñaló a Hawkeye por la espalda sin piedad.
+ESCENA: Hawkeye cayó al suelo, sintiendo un dolor agudo mientras su visión se nublaba y la sangre brotaba.
+ESCENA: En su renacimiento, juró vengarse, entrenó en la sombra y eventualmente derrotó al traidor en una confrontación épica.
+ESCENA: ¿Te imaginas enfrentar a tu propio mentor y sobrevivir? Cuéntanos en los comentarios qué harías tú.
+----------------------------------------

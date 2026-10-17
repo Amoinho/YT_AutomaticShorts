@@ -339,3 +339,15 @@ ESCENA: Deadpool rompió la cuarta pared al saber que era un personaje de cómic
 ESCENA: En Deadpool Kills the Marvel Universe destruyó a todos los héroes, demostrando que su humor puede ser mortal.
 ESCENA: Curiosamente, su cumpleaños oficial es el 1 de febrero 1975; ¿qué otra curiosidad te gustaría descubrir en los cómics?
 ----------------------------------------
+FECHA: 2026-10-17 19:37:53
+ID_GUION: 0ad1bd1270c01c2656ecb4c6cb45df8b3f665ba6eaf746d311df425428cf3146
+VIDEO_ID: lKEoq3mwhVo
+PERSONAJE: Green Lantern
+TITULO: La peor traición de Green Lantern: ¿Cómo cayó Hal Jordan?
+ESCENA: El día que Hal Jordan perdió su luz verde fue la noche más desgarradora de su vida.
+ESCENA: Antes, Sinestro era su mentor y amigo, guiándolo en el anillo y prometiendo proteger la justicia del universo.
+ESCENA: Todo cambió cuando Sinestro reveló su plan: usar el anillo amarillo para destruir la Orden y apoderarse del poder verde.
+ESCENA: Hal, atónito, intentó detener a su antiguo maestro, pero el anillo verde se volvió inestable y falló bajo la presión.
+ESCENA: Desesperado, Hal abandonó el Cuerpo, se volvió Parallax y buscó venganza destruyendo la ciudad de los Guardianes.
+ESCENA: ¿Crees que la traición de Sinestro marcó el final del héroe o solo inició su renacimiento?
+----------------------------------------

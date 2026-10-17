@@ -315,3 +315,15 @@ ESCENA: En Avengers #215, Mister M detuvo una invasión alienígena al convertir
 ESCENA: Su mayor debilidad es la silencio: cualquier ruido extremadamente bajo neutraliza su capacidad de manipular la realidad, dejándolo vulnerable.
 ESCENA: ¿Ya conocías a Mister M? Dime si crees que su poder descontrolado merece una película en el MCU.
 ----------------------------------------
+FECHA: 2026-10-17 13:52:50
+ID_GUION: 62c9b163535814e2a6729b8ce506f45aee9f6b60d112d2d209158a230a76de4c
+VIDEO_ID: IK3S0uhsNXI
+PERSONAJE: Starfire
+TITULO: ¿Qué pasaría si Starfire luchara a muerte contra Batman?
+ESCENA: ¿Qué pasaría si Starfire se enfrentara mortalmente contra Batman, el caballero oscuro de Gotham?
+ESCENA: El combate inicia en la azotea de Wayne Tower; la energía solar de Starfire le da la ventaja explosiva inicial.
+ESCENA: Batman responde con su Batarang electromagnético, neutralizando los rayos de Starfire mientras despliega su sigilo y gadgets.
+ESCENA: En el punto crítico, Starfire desata un Solar Flare cegador, mientras Batman activa el protocolo Nightfall para ocultarse.
+ESCENA: Al final, el Solar Flare supera la oscuridad de Nightfall, dejando a Batman inconsciente y otorgando la victoria a Starfire.
+ESCENA: Así concluye el duelo épico; ¿qué opinión tienes tú, quién ganaría realmente en este intenso enfrentamiento?
+----------------------------------------

@@ -411,3 +411,15 @@ ESCENA: En Secret Wars anuló la armadura de Doctor Doom, dejando al villano sin
 ESCENA: Curiosamente, su habilidad desaparece bajo luz solar intensa, obligándolo a operar en la oscuridad para evitar perder poder.
 ESCENA: ¿Ya conocías al Living Eraser? Dime si crees que su poder debería aparecer en la próxima película de Marvel.
 ----------------------------------------
+FECHA: 2026-10-18 23:29:35
+ID_GUION: 64f98c466f70bb0f6a77f304c5ecccb1a7f433b987d596bd9445286d5ae7b432
+VIDEO_ID: A71nbZfxCsg
+PERSONAJE: Nightwing
+TITULO: Nightwing: La traición que cambió su vida
+ESCENA: El día que Nightwing descubrió la traición más dolorosa de su vida cambió todo.
+ESCENA: Antes, trabajaba codo a codo con su viejo aliado Tim Drake, creyendo que juntos protegerían a Blüdhaven.
+ESCENA: En una noche lluviosa, Tim reveló que había vendido información a Blockbuster, dejando a Nightwing indefenso frente al asalto.
+ESCENA: Nightwing sintió que su mundo se derrumbaba, gritó ¡No!, y lanzó un puñetazo que apenas rozó al traidor.
+ESCENA: Juró vengarse, siguió a Blockbuster hasta la guarida, y con una explosión de energía, destruyó su red criminal para siempre.
+ESCENA: ¿Crees que una amistad rota como la de Nightwing y Tim puede curarse, o es una herida imposible de sanar?
+----------------------------------------

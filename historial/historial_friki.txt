@@ -375,3 +375,15 @@ ESCENA: En la serie Hulk detuvo una invasión alienígena usando a sus osos para
 ESCENA: Curiosamente, su energía se agota bajo la luz del sol, obligándolo a refugiarse en la oscuridad para mantener a sus osos activos.
 ESCENA: ¿Conocías al Red Ghost? Dime si crees que merece su propia película en el MCU pronto.
 ----------------------------------------
+FECHA: 2026-10-18 16:43:21
+ID_GUION: 4bb637b0f1963af2fe559e6a80730fb3680566ae26321d1e96d05e2950fb07c1
+VIDEO_ID: qp_F282kNqY
+PERSONAJE: Kraven the Hunter
+TITULO: Kraven the Hunter: La traición que destrozó su leyenda
+ESCENA: Imagina el día en que Kraven perdió su honor, sintiendo que el mundo se derrumbaba sobre él.
+ESCENA: Antes de esa caza, confiaba ciegamente en su viejo compañero, el cazador Maraud, quien prometió la presa perfecta.
+ESCENA: Cuando llegaron al valle, Maraud reveló que había vendido la ubicación al Kingpin, dejando a Kraven atrapado.
+ESCENA: Kraven reaccionó con furia descontrolada, su corazón latía como un tambor salvaje mientras juraba venganza impía.
+ESCENA: Durante semanas, Kraven acechó al Kingpin, destruyó su red criminal y dejó un mensaje sangriento en su puerta.
+ESCENA: ¿Crees que una traición así puede romper a un cazador legendario o lo impulsa a una oscuridad aún mayor?
+----------------------------------------

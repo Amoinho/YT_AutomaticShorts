@@ -399,3 +399,15 @@ ESCENA: En Infinity War #2, detuvo a un ejército de Skrulls usando sombras para
 ESCENA: Curiosamente, su energía se agota bajo luz solar directa, obligándolo a operar solo en la noche o en lugares oscuros.
 ESCENA: ¿Conocías al Shroud? Dime si crees que su historia sombría merece una película en el MCU.
 ----------------------------------------
+FECHA: 2026-10-18 21:31:13
+ID_GUION: cb4fe1f154b4b9cfb8870c40f9c11d46c36dfbb8494dac6bbda551c24e7facab
+VIDEO_ID: fBUlMUXFGLA
+PERSONAJE: Living Eraser
+TITULO: Living Eraser: El mutante que borra la realidad
+ESCENA: Este es Living Eraser, el mutante de Marvel capaz de borrar la existencia de cualquier cosa.
+ESCENA: Apareció en Marvel Premiere #13 en 1973, creado por Bill Mantlo y Sal Buscema, como científico convertido en villano.
+ESCENA: Su poder consiste en generar campos de energía que desintegran materia, borrándola del continuo espacio‑tiempo por completo.
+ESCENA: En Secret Wars anuló la armadura de Doctor Doom, dejando al villano sin defensa y cambiando la batalla.
+ESCENA: Curiosamente, su habilidad desaparece bajo luz solar intensa, obligándolo a operar en la oscuridad para evitar perder poder.
+ESCENA: ¿Ya conocías al Living Eraser? Dime si crees que su poder debería aparecer en la próxima película de Marvel.
+----------------------------------------

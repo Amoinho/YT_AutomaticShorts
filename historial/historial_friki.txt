@@ -387,3 +387,15 @@ ESCENA: Kraven reaccionó con furia descontrolada, su corazón latía como un ta
 ESCENA: Durante semanas, Kraven acechó al Kingpin, destruyó su red criminal y dejó un mensaje sangriento en su puerta.
 ESCENA: ¿Crees que una traición así puede romper a un cazador legendario o lo impulsa a una oscuridad aún mayor?
 ----------------------------------------
+FECHA: 2026-10-18 19:36:25
+ID_GUION: d2f4b83ec7dae65733ecd4738098a4009012d49e28e4b8f96052ccecad52175f
+VIDEO_ID: UwIxQBWobDU
+PERSONAJE: The Shroud
+TITULO: El Shroud: El vigilante sombrío que controla la oscuridad
+ESCENA: Este es Shroud, el misterioso vigilante de Marvel que manipula la sombra para cazar criminales.
+ESCENA: Apareció en Marvel Premiere #13 en 1973, creado por Tony Isabella y Frank Giacoia, como ex‑agente de la CIA.
+ESCENA: Su poder es generar una oscuridad tangible que ciega, atrapa y desorienta a sus enemigos, convirtiendo la noche en arma.
+ESCENA: En Infinity War #2, detuvo a un ejército de Skrulls usando sombras para bloquear sus naves, salvando Nueva York.
+ESCENA: Curiosamente, su energía se agota bajo luz solar directa, obligándolo a operar solo en la noche o en lugares oscuros.
+ESCENA: ¿Conocías al Shroud? Dime si crees que su historia sombría merece una película en el MCU.
+----------------------------------------

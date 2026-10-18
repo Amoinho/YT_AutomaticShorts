@@ -363,3 +363,15 @@ ESCENA: Hawkeye cayó al suelo, sintiendo un dolor agudo mientras su visión se 
 ESCENA: En su renacimiento, juró vengarse, entrenó en la sombra y eventualmente derrotó al traidor en una confrontación épica.
 ESCENA: ¿Te imaginas enfrentar a tu propio mentor y sobrevivir? Cuéntanos en los comentarios qué harías tú.
 ----------------------------------------
+FECHA: 2026-10-18 11:36:38
+ID_GUION: 42a18c7e0490ffc608a84fbd8841af4dbcd6fcb8437eaf0faaad907f76c2087b
+VIDEO_ID: IN4HiA1j7rU
+PERSONAJE: Red Ghost
+TITULO: Red Ghost: El mutante soviético con osos cósmicos
+ESCENA: Este es Red Ghost, el mutante soviético que controla osos cósmicos y desafía la gravedad.
+ESCENA: Apareció en Marvel #1 en 1965, creado por Stan Lee y Jack Kirby, como el científico ruso Ivan Kragoff.
+ESCENA: Su poder proviene de la radiación cósmica que transforma a sus osos en criaturas gigantes con fuerza y resistencia sobrehumanas.
+ESCENA: En la serie Hulk detuvo una invasión alienígena usando a sus osos para arrastrar naves espaciales al suelo.
+ESCENA: Curiosamente, su energía se agota bajo la luz del sol, obligándolo a refugiarse en la oscuridad para mantener a sus osos activos.
+ESCENA: ¿Conocías al Red Ghost? Dime si crees que merece su propia película en el MCU pronto.
+----------------------------------------

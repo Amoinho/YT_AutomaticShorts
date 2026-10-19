@@ -848,19 +848,20 @@ async def generar_guion(historial_completo):
                     "Escena 6: Conclusión y pregunta para los comentarios."
                 )
             },
-            {
-                "nombre": "EL MOMENTO MÁS TRÁGICO O TRAICIÓN HISTÓRICA",
-                "enfoque": (
-                    f"Relata el día que {personaje_fijado} sufrió su peor traición o su momento más desgarrador en los cómics. "
-                    "HILO CONDUCTOR OBLIGATORIO: "
-                    "Escena 1: Gancho emocional sobre el peor día de su vida. "
-                    "Escena 2: El contexto previo (quién estaba involucrado y por qué confiaba en él/ella). "
-                    "Escena 3: El momento exacto de la traición o tragedia. "
-                    "Escena 4: La reacción inmediata de {personaje_fijado}. "
-                    "Escena 5: Cómo cobró venganza o cómo le afectó después. "
-                    "Escena 6: Reflexión final y pregunta a la audiencia."
-                )
-            },
+            
+            # {
+    #     "nombre": "EL MOMENTO MÁS TRÁGICO O TRAICIÓN HISTÓRICA",
+    #     "enfoque": (
+    #         f"Relata el día que {personaje_fijado} sufrió su peor traición o su momento más desgarrador en los cómics. "
+    #         "HILO CONDUCTOR OBLIGATORIO: "
+    #         "Escena 1: Gancho emocional sobre el peor día de su vida. "
+    #         "Escena 2: El contexto previo (quién estaba involucrado y por qué confiaba en él/ella). "
+    #         "Escena 3: El momento exacto de la traición o tragedia. "
+    #         "Escena 4: La reacción inmediata de {personaje_fijado}. "
+    #         "Escena 5: Cómo cobró venganza o cómo le afectó después. "
+    #         "Escena 6: Reflexión final y pregunta a la audiencia."
+    #          ),
+    #       },
             {
                 "nombre": "MOMENTO ABSURDO O BIZARRO QUE ES 100% CANON",
                 "enfoque": (

@@ -459,3 +459,15 @@ ESCENA: En la saga 'The Infinity Gauntlet', Mister E detuvo brevemente la explos
 ESCENA: Curiosamente, su poder falla cuando está bajo luz solar directa, pues la energía solar interfiere con su cronocristal interno.
 ESCENA: ¿Ya conocías a Mister E? Dime si crees que su habilidad temporal merece una película del MCU.
 ----------------------------------------
+FECHA: 2026-10-20 18:07:34
+ID_GUION: 545a9d54c8e738d46b1f8335d8ea391b42ad1512831c34c29dce1c9910896374
+VIDEO_ID: y7OTFim4w9s
+PERSONAJE: Riddler
+TITULO: La peor traición del *Riddler*: Cuando Joker lo entregó al Batman
+ESCENA: El día que el Riddler perdió todo, empezó con una pista mortal escrita en sangre.
+ESCENA: Confiaba ciegamente en la Alianza de los villanos, liderada por el Joker, creyendo que compartirían el plan maestro.
+ESCENA: En la guarida, Joker reveló su verdadera intención: entregarle al Batman a cambio de su propia libertad.
+ESCENA: El Riddler sintió una furia explosiva, lanzó enigmas mortales mientras su mente se desmoronaba en caos.
+ESCENA: Con una trampa de acertijos, atrapó al Joker en una bomba de lógica, obligándolo a sufrir su propio juego.
+ESCENA: ¿Crees que la venganza del Riddler justifica su caída, o muestra que la confianza es su mayor debilidad?
+----------------------------------------

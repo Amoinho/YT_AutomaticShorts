@@ -435,3 +435,15 @@ ESCENA: En Secret Wars VII, Ringer usó sus anillos contra el Capitán América,
 ESCENA: Curiosamente, sus anillos pierden potencia bajo campos magnéticos fuertes, obligándolo a evitar zonas con tecnología avanzada.
 ESCENA: ¿Conocías al Ringer? Dime si su arsenal explotaría en la gran pantalla o sigue siendo un secreto oculto.
 ----------------------------------------
+FECHA: 2026-10-20 00:34:37
+ID_GUION: 7fdc93a9849fea94874484673a7464602aeb7666f90340c17f256da1cf588104
+VIDEO_ID: tlrg_sC9UHs
+PERSONAJE: Gambit
+TITULO: ¿Qué pasaría si Gambit luchara a muerte contra Deadpool?
+ESCENA: ¿Qué pasaría si Gambit se enfrentara mortalmente contra Deadpool en la guarida de la Fortaleza?
+ESCENA: El combate arranca con Gambit lanzando cartas cargadas de energía mientras Deadpool dispara su pistola de balas explosivas, ganando velocidad
+ESCENA: Deadpool responde con su habilidad regenerativa, esquivando las llamas y contraatacando con una ráfaga de granadas que desestabilizan la energía de Gambit
+ESCENA: En el momento crítico, Gambit activa su Bomba de chi, creando una explosión que podría acabar con Deadpool si no interviene
+ESCENA: Según el cómic ‘Deadpool vs. Gambit’, Deadpool logra sobrevivir usando su humor como escudo y se lleva la victoria inesperada
+ESCENA: Así que, ¿quién crees que tendría la verdadera opinión al final del duelo, Gambit o Deadpool? Déjalo en los comentarios.
+----------------------------------------

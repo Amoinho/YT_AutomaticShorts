@@ -447,3 +447,15 @@ ESCENA: En el momento crítico, Gambit activa su Bomba de chi, creando una explo
 ESCENA: Según el cómic ‘Deadpool vs. Gambit’, Deadpool logra sobrevivir usando su humor como escudo y se lleva la victoria inesperada
 ESCENA: Así que, ¿quién crees que tendría la verdadera opinión al final del duelo, Gambit o Deadpool? Déjalo en los comentarios.
 ----------------------------------------
+FECHA: 2026-10-20 16:02:36
+ID_GUION: 2ca8c576d34b63c6a59189ab0dc24408a2cea21775eee97772c1a643a46a01dc
+VIDEO_ID: 9857BBYG8dA
+PERSONAJE: Mister E
+TITULO: Mister E: El viajero del tiempo de Marvel que nunca conociste
+ESCENA: Este es Mister E, el enigmático viajero de tiempo de Marvel capaz de manipular cronologías.
+ESCENA: Apareció en Strange Tales #143 en 1965, creado por Stan Lee y Jack Kirby, como un misterioso guardián del flujo temporal.
+ESCENA: Puede detener, acelerar o retroceder el tiempo de objetos o personas, creando paradojas que desorientan a sus enemigos.
+ESCENA: En la saga 'The Infinity Gauntlet', Mister E detuvo brevemente la explosión del Guantelete, salvando a la Tierra de su destrucción.
+ESCENA: Curiosamente, su poder falla cuando está bajo luz solar directa, pues la energía solar interfiere con su cronocristal interno.
+ESCENA: ¿Ya conocías a Mister E? Dime si crees que su habilidad temporal merece una película del MCU.
+----------------------------------------

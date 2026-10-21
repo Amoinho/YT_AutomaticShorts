@@ -471,3 +471,15 @@ ESCENA: El Riddler sintió una furia explosiva, lanzó enigmas mortales mientras
 ESCENA: Con una trampa de acertijos, atrapó al Joker en una bomba de lógica, obligándolo a sufrir su propio juego.
 ESCENA: ¿Crees que la venganza del Riddler justifica su caída, o muestra que la confianza es su mayor debilidad?
 ----------------------------------------
+FECHA: 2026-10-21 00:04:38
+ID_GUION: fa92179bef7e873544f424b35abb57851d2d713e46811b5b5c2fbe5ca2e7e499
+VIDEO_ID: 2G3U_J_4O58
+PERSONAJE: Mystique
+TITULO: ¿Qué pasaría si Mystique aniquila a todos los mutantes?
+ESCENA: ¿Qué pasaría si Mystique decidiera borrar a todos los mutantes del universo Marvel?
+ESCENA: Todo empezó cuando absorbió un virus biotecnológico de Weapon X, transformándose en una versión letal e incontrolable.
+ESCENA: Sus primeras víctimas fueron los X‑Men, congelados en sombras mientras su piel cambiaba sus recuerdos en polvo.
+ESCENA: Los Vengadores lanzaron un contra‑ataque con energía de vibranium, pero la mutación de Mystique anuló cualquier resistencia.
+ESCENA: Al final, la Tierra se convirtió en un desierto de cuerpos cambiantes, donde solo la sombra de Mystique reinaba.
+ESCENA: ¿Quién podría haber detenido a Mystique antes de que el universo se volviera una pesadilla sin fin?
+----------------------------------------

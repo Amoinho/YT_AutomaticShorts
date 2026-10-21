@@ -495,3 +495,15 @@ ESCENA: Los Vengadores y los Defensores llegaron, pero sus ataques resultaron in
 ESCENA: Al final, la Luna quedó cubierta de cadáveres, y Moon Knight reinó sobre un mundo de devastación eterna.
 ESCENA: Solo una sombra de Khonshu logró romper la plaga, pero ¿quién habría podido ofrecer la verdadera salvación?
 ----------------------------------------
+FECHA: 2026-10-21 18:15:27
+ID_GUION: 3f2936e489ed42f46f0c69f5b1c997242ab3f927f9a9d8f448782fee5af3db47
+VIDEO_ID: xkcA7vGGo68
+PERSONAJE: Black Adam
+TITULO: ¿Qué pasaría si Black Adam se volviera un virus zombie?
+ESCENA: ¿Qué pasaría si Black Adam se convirtiera en un virus zombie que devorara la Tierra?
+ESCENA: Todo empezó cuando un antiguo sarcófago khamsín liberó una sombra tóxica que infectó su cuerpo con energía oscura
+ESCENA: Sus primeras víctimas fueron los héroes de la Liga; Aquaman y Wonder Woman cayeron paralizados mientras su sangre se volvía corrosiva
+ESCENA: Los Vengadores y la Justice League combinaron sus ataques, pero la infección se replicó en cada rayo, volviéndolos zombis
+ESCENA: Al final, la Tierra quedó cubierta de ruinas negras, mientras Black Adam reinaba como el déspota inmortal sobre un cielo sangriento
+ESCENA: ¿Quién podría haber detenido a este caos? Tal vez una alianza entre Doctor Fate y Shazam habría salvado el universo
+----------------------------------------

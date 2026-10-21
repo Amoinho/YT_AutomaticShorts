@@ -483,3 +483,15 @@ ESCENA: Los Vengadores lanzaron un contra‑ataque con energía de vibranium, pe
 ESCENA: Al final, la Tierra se convirtió en un desierto de cuerpos cambiantes, donde solo la sombra de Mystique reinaba.
 ESCENA: ¿Quién podría haber detenido a Mystique antes de que el universo se volviera una pesadilla sin fin?
 ----------------------------------------
+FECHA: 2026-10-21 16:33:16
+ID_GUION: 0b69cdbee6659004cab46b4562e876a13dd51dbe74b38ff074a980bebca9f27e
+VIDEO_ID: fzwSn8xHPrA
+PERSONAJE: Moon Knight
+TITULO: ¿Qué pasaría si Moon Knight se volviera un virus zombie?
+ESCENA: ¿Qué pasaría si Moon Knight, el avatar de Khonshu, se transformara en un virus zombie?
+ESCENA: Todo empezó cuando encontró un sarcófago egipcio que contenía una sombra infectada, liberando una plaga misteriosa sobre él.
+ESCENA: Sus primeras víctimas fueron los guardias del templo, convertidos en zombis hambrientos que sembraron caos entre las ruinas.
+ESCENA: Los Vengadores y los Defensores llegaron, pero sus ataques resultaron inútiles, sumidos en una desesperación sin fin.
+ESCENA: Al final, la Luna quedó cubierta de cadáveres, y Moon Knight reinó sobre un mundo de devastación eterna.
+ESCENA: Solo una sombra de Khonshu logró romper la plaga, pero ¿quién habría podido ofrecer la verdadera salvación?
+----------------------------------------

@@ -507,3 +507,15 @@ ESCENA: Los Vengadores y la Justice League combinaron sus ataques, pero la infec
 ESCENA: Al final, la Tierra quedó cubierta de ruinas negras, mientras Black Adam reinaba como el déspota inmortal sobre un cielo sangriento
 ESCENA: ¿Quién podría haber detenido a este caos? Tal vez una alianza entre Doctor Fate y Shazam habría salvado el universo
 ----------------------------------------
+FECHA: 2026-10-22 00:08:19
+ID_GUION: c81ed0b827295f377d0a70c98e7e5b3e5f93db010ae30323e74652926e52b68f
+VIDEO_ID: l3JU-dyqkx4
+PERSONAJE: Silver Surfer
+TITULO: Silver Surfer: La pesadilla cósmica que devoró galaxias
+ESCENA: El Surfer quedó atrapado en una dimensión de sombras, donde cada pensamiento se volvió una pesadilla cósmica.
+ESCENA: Todo empezó cuando el Titán Galactus, moribundo, le ofreció a Norrin Radd energía prohibida para salvar su planeta.
+ESCENA: Al absorber esa energía, el Surfer se transformó en una entidad despiadada, capaz de devorar estrellas con un suspiro.
+ESCENA: El clímax llegó cuando cruzó el Núcleo Oscuro del Universo, liberando una ola que borró galaxias enteras.
+ESCENA: Solo los Eternos, guiados por la Luz Primordial, lograron sellar la fisura, pero dejaron al Surfer atrapado en la nada.
+ESCENA: Ahora, vagando entre los escombros cósmicos, el Surfer busca venganza; ¿podrá algún héroe detener su sed de destrucción?
+----------------------------------------

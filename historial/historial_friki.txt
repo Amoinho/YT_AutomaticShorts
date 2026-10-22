@@ -519,3 +519,15 @@ ESCENA: El clímax llegó cuando cruzó el Núcleo Oscuro del Universo, liberand
 ESCENA: Solo los Eternos, guiados por la Luz Primordial, lograron sellar la fisura, pero dejaron al Surfer atrapado en la nada.
 ESCENA: Ahora, vagando entre los escombros cósmicos, el Surfer busca venganza; ¿podrá algún héroe detener su sed de destrucción?
 ----------------------------------------
+FECHA: 2026-10-22 18:10:53
+ID_GUION: 9bdb7f4adab4b9db1c0228596a677ec16a4537b1d660ed4b3299c010a96dc2df
+VIDEO_ID: w4wbyqbby8Y
+PERSONAJE: Deadpool
+TITULO: ¿Qué pasaría si Deadpool desató una plaga mortal en el universo Marvel?
+ESCENA: ¿Qué pasaría si Deadpool se convirtiera en una plaga que destruye todo el universo Marvel?
+ESCENA: Todo empezó cuando Wade aceptó un experimento clandestino de Weapon X, que liberó una mutación contagiosa capaz de replicarse
+ESCENA: Las primeras víctimas fueron los X‑Men; Cyclops perdió la vista y Jean Grey se volvió inestable al contacto con la infección
+ESCENA: Los Vengadores intentaron usar el suero de vibranium, pero la plaga lo absorbió y potenció, dejándolos desesperados
+ESCENA: Al final, la infección devoró la Tierra, convirtiendo a los dioses en sombras y dejando a Deadpool como el único sobreviviente
+ESCENA: Solo un universo paralelo quedó intacto; ¿quién tendría la fuerza para cerrar la brecha y salvar todo?
+----------------------------------------

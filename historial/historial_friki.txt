@@ -531,3 +531,15 @@ ESCENA: Los Vengadores intentaron usar el suero de vibranium, pero la plaga lo a
 ESCENA: Al final, la infección devoró la Tierra, convirtiendo a los dioses en sombras y dejando a Deadpool como el único sobreviviente
 ESCENA: Solo un universo paralelo quedó intacto; ¿quién tendría la fuerza para cerrar la brecha y salvar todo?
 ----------------------------------------
+FECHA: 2026-10-22 20:22:20
+ID_GUION: 3384deb3237edd305e847ee772b6c6c6303a8374fdad213dced91e80a3078da3
+VIDEO_ID: oUvMHDh2xrs
+PERSONAJE: Gambit
+TITULO: Gambit: 3 curiosidades que no conocías del mutante de cartas
+ESCENA: Descubre el MISTERIO detrás del origen del poder de Gambit y su vínculo con el Triskelion.
+ESCENA: Gambit nació como Remy LeBeau, un ladrón de Nueva Orleans que obtuvo sus CARDS de energía tras un accidente con un experimento mutante.
+ESCENA: El accidente liberó una CHISPA de chi que convirtió sus objetos cotidianos en proyectiles explosivos, marcando su estilo único.
+ESCENA: En los años 90, Gambit protagonizó el crossover MUTANTE 'X‑Force/Power Pack', donde su habilidad para manipular el tiempo causó paradojas temporales.
+ESCENA: Ese arco reveló que Gambit podía ralentizar el TIEMPO alrededor de sus cartas, creando explosiones que duraban segundos extra.
+ESCENA: Curiosamente, Gambit nunca ha usado su propio SABER en una pelea oficial, ¿por qué crees que los escritores lo evitaron?
+----------------------------------------

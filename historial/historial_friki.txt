@@ -555,3 +555,15 @@ ESCENA: En medio del caos, Doctor Strange descubrió una fórmula anti‑virus q
 ESCENA: Con la ayuda de Magneto, canalizaron energía magnética para inyectar la cura, mientras Spider‑Man luchaba contra su propia sombra.
 ESCENA: Al final, la cura funcionó, Peter volvió a ser el amigable vecino, pero juró nunca olvidar ese horror.
 ----------------------------------------
+FECHA: 2026-10-23 18:00:35
+ID_GUION: 4969956152e9dfc1f2a77b3174c703d01847cb50461799076801aaf330f2edce
+VIDEO_ID: chOizN5ZjHQ
+PERSONAJE: Nebula
+TITULO: Nebula y la cena cósmica que casi destruye el universo
+ESCENA: Todo empezó cuando Nebula decidió cocinar una cena usando la Piedra del Poder como ingrediente principal.
+ESCENA: El problema fue que al servir el plato, la energía de la piedra desestabilizó la gravedad, haciendo que los objetos flotaran inesperadamente.
+ESCENA: Para arreglarlo, Nebula activó la piedra y abrió un portal hacia una dimensión de pizza, donde los chefs flotaban cantando.
+ESCENA: De repente, un enorme hamster espacial emergió del horno cósmico y devoró a Rocket y a Star‑Lord antes de eructar estrellas.
+ESCENA: Nebula, horrorizada, usó la piedra para revertir el tiempo, transformando al hamster en un peluche diminuto que quedó flotando.
+ESCENA: Al final, la nave volvió a la normalidad y Nebula juró nunca más intentar cocinar con una Infinity Stone.
+----------------------------------------

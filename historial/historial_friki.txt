@@ -567,3 +567,15 @@ ESCENA: De repente, un enorme hamster espacial emergió del horno cósmico y dev
 ESCENA: Nebula, horrorizada, usó la piedra para revertir el tiempo, transformando al hamster en un peluche diminuto que quedó flotando.
 ESCENA: Al final, la nave volvió a la normalidad y Nebula juró nunca más intentar cocinar con una Infinity Stone.
 ----------------------------------------
+FECHA: 2026-10-23 23:58:49
+ID_GUION: 0210fce9db93cc5e30233afb7a60dd8cb211b7ad372ed16c6c4192329587cd6c
+VIDEO_ID: fRoaGe1gh6Q
+PERSONAJE: Red Hood
+TITULO: Red Hood: 3 curiosidades que no sabías
+ESCENA: ¿Sabías que Red Hood fue el alias que usó Jason Todd antes de volverse el vigilante más oscuro?
+ESCENA: En 1986, Jason debutó como Red Hood cuando se disfrazó del Joker para infiltrarse en la mafia de Gotham.
+ESCENA: Eligió ese disfraz para provocar al Caballero Oscuro, demostrando que el caos podía ocultarse tras una máscara roja.
+ESCENA: Durante su paso por los Outlaws, Jason diseñó una pistola de gancho llamada Red Hook, capaz de escalar edificios en segundos.
+ESCENA: Esta herramienta le permitió ejecutar robos audaces y reforzó su reputación como el anti‑héroe más ingenioso de Gotham.
+ESCENA: Curiosamente, Jason una vez salvó a Batman sin que él lo supiera, y ahora te pregunto: ¿qué otro héroe debería enfrentar?
+----------------------------------------

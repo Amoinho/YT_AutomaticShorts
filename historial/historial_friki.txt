@@ -543,3 +543,15 @@ ESCENA: En los años 90, Gambit protagonizó el crossover MUTANTE 'X‑Force/Pow
 ESCENA: Ese arco reveló que Gambit podía ralentizar el TIEMPO alrededor de sus cartas, creando explosiones que duraban segundos extra.
 ESCENA: Curiosamente, Gambit nunca ha usado su propio SABER en una pelea oficial, ¿por qué crees que los escritores lo evitaron?
 ----------------------------------------
+FECHA: 2026-10-23 00:07:32
+ID_GUION: 2d3fdb3c8223b5a5f87c02294f8c578e83ff736a91ab50f3a9c02fac866e535a
+VIDEO_ID: hrqI_E_JcIc
+PERSONAJE: Spider-Man
+TITULO: El día que Spider-Man se volvió *zombie* y casi destruye el mundo
+ESCENA: Todo empezó cuando una mordida de un zombie contaminó a Peter en la guarida de los Vengadores.
+ESCENA: Al despertar, Peter sintió una sed insaciable de sangre y su traje se volvió gris, cubierto de pústulas.
+ESCENA: Intentó luchar contra su hambre, pero los héroes sobrevivientes lo persiguieron, creyendo que era una amenaza mortal.
+ESCENA: En medio del caos, Doctor Strange descubrió una fórmula anti‑virus que podría revertir la infección zombie.
+ESCENA: Con la ayuda de Magneto, canalizaron energía magnética para inyectar la cura, mientras Spider‑Man luchaba contra su propia sombra.
+ESCENA: Al final, la cura funcionó, Peter volvió a ser el amigable vecino, pero juró nunca olvidar ese horror.
+----------------------------------------

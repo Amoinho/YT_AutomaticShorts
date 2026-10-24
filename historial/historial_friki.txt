@@ -579,3 +579,15 @@ ESCENA: Durante su paso por los Outlaws, Jason diseñó una pistola de gancho ll
 ESCENA: Esta herramienta le permitió ejecutar robos audaces y reforzó su reputación como el anti‑héroe más ingenioso de Gotham.
 ESCENA: Curiosamente, Jason una vez salvó a Batman sin que él lo supiera, y ahora te pregunto: ¿qué otro héroe debería enfrentar?
 ----------------------------------------
+FECHA: 2026-10-24 16:49:36
+ID_GUION: 5c2495b604fba04b35097ce61cf2df214d51722a02310b4aa56ad80da2985a33
+VIDEO_ID: Pr0ql-2mTg4
+PERSONAJE: X-23
+TITULO: La versión multiversal más *poderosa* de X-23 – ¿Podrá ser detenida?
+ESCENA: Conoce a X‑23 Prime, la versión poderosa del clon que aterroriza universos enteros.
+ESCENA: En el cruce de Tierra‑1 y Tierra‑9, un evento de colisión dimensional le inyectó el suero Omega, creando a X‑23 Prime.
+ESCENA: Ahora posee clonación instantánea, garras de vibranium y la capacidad de manipular energía temporal a voluntad.
+ESCENA: Su mayor hazaña fue aniquilar la Ciudad‑Fortaleza de los Eternos, borrando mil años de historia en un solo golpe.
+ESCENA: Un equipo de héroes liderado por Wolverine y Doctor Strange intentó sellarlo, pero la energía del suero lo hizo indestructible.
+ESCENA: ¿Crees que algún villano podrá detener a X‑23 Prime o seguirá reinando como la sombra más letal del multiverso?
+----------------------------------------

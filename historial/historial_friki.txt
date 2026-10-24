@@ -591,3 +591,15 @@ ESCENA: Su mayor hazaña fue aniquilar la Ciudad‑Fortaleza de los Eternos, bor
 ESCENA: Un equipo de héroes liderado por Wolverine y Doctor Strange intentó sellarlo, pero la energía del suero lo hizo indestructible.
 ESCENA: ¿Crees que algún villano podrá detener a X‑23 Prime o seguirá reinando como la sombra más letal del multiverso?
 ----------------------------------------
+FECHA: 2026-10-24 19:42:18
+ID_GUION: 187f74a51e4919ffdbcf4376cb31b3b6a58e214306daa1f0bbfe94c4c4161bd9
+VIDEO_ID: pNaqViNlYlI
+PERSONAJE: Ghost Rider
+TITULO: Ghost Rider: La traición que apagó su llama
+ESCENA: Imagínate el día que Ghost Rider perdió su llama, sintiendo la traición más desgarradora.
+ESCENA: Antes, el ángel guardián Gabriel le había prometido proteger su alma, y Ghost Rider confiaba ciegamente en él.
+ESCENA: En la noche del eclipse, Gabriel reveló su pacto con Mefisto, arrebatando la cadena infernal y dejándolo vulnerable.
+ESCENA: Ghost Rider, furioso, encendió su motor demoníaco, pero el fuego se apagó al sentir la traición quemándole el corazón.
+ESCENA: Juró vengarse, convocó a los Cazadores del Infierno y destruyó el altar donde Gabriel selló su oscuro contrato.
+ESCENA: ¿Crees que la llama del Ghost Rider podrá renacer tras tal traición, o quedará eternamente consumida?
+----------------------------------------

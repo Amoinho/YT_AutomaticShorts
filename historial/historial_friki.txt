@@ -603,3 +603,15 @@ ESCENA: Ghost Rider, furioso, encendió su motor demoníaco, pero el fuego se ap
 ESCENA: Juró vengarse, convocó a los Cazadores del Infierno y destruyó el altar donde Gabriel selló su oscuro contrato.
 ESCENA: ¿Crees que la llama del Ghost Rider podrá renacer tras tal traición, o quedará eternamente consumida?
 ----------------------------------------
+FECHA: 2026-10-24 23:33:09
+ID_GUION: 4c029ccfad93a06d9aa638c76a15596378becdeb73583e6c3378304c696a40ac
+VIDEO_ID: IuASoOD5Hy0
+PERSONAJE: Robin
+TITULO: ¿Qué pasaría si Robin se convirtiera en un zombie y dominara Gotham?
+ESCENA: ¿Qué pasaría si Robin se infectara con un virus zombie y dominara Gotham?
+ESCENA: Todo empezó cuando una bomba química cayó en la Batcave, liberando un patógeno zombie que alteró su mente y fuerza.
+ESCENA: Robin, ahora imparable, atacó a Nightwing y Batgirl, convirtiéndolos en sus esclavos zombificados totalmente sin esperanza.
+ESCENA: Batman, Wonder Woman y la Liga intentaron neutralizarlo con una bomba de antimateria, pero el virus lo hizo invulnerable.
+ESCENA: Al final, Gotham se sumió en caos total, con ruinas humeantes y Robin reinando como el tirano zombie supremo.
+ESCENA: Solo quedó la pregunta: ¿Quién podría detener a este Robin descontrolado, o está el mundo condenado para siempre?
+----------------------------------------

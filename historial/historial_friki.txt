@@ -615,3 +615,15 @@ ESCENA: Batman, Wonder Woman y la Liga intentaron neutralizarlo con una bomba de
 ESCENA: Al final, Gotham se sumió en caos total, con ruinas humeantes y Robin reinando como el tirano zombie supremo.
 ESCENA: Solo quedó la pregunta: ¿Quién podría detener a este Robin descontrolado, o está el mundo condenado para siempre?
 ----------------------------------------
+FECHA: 2026-10-25 17:11:30
+ID_GUION: a2968bf27cd1d829f21186ddb4637f971f3d21486d2e3a5cd4e50a99788b9545
+VIDEO_ID: ogtRCI1FtOc
+PERSONAJE: Groot
+TITULO: ¿Qué pasaría si Groot se infectara y destruyera el universo?
+ESCENA: ¿Qué pasaría si Groot se infectara con un virus cósmico y destruyera todo el universo?
+ESCENA: Todo empezó cuando una anomalía espacial liberó una energía mutante que penetró la corteza de Groot, volviéndolo inestable.
+ESCENA: Su primer ataque devastó la Flota Kree, convirtiendo sus naves en asteroides vivientes bajo su control grotesco.
+ESCENA: Los Vengadores lanzaron un pulso de energía psi, pero la infección alteró la biología de Groot, absorbiendo la energía.
+ESCENA: Finalmente, Groot explotó como supernova, borrando galaxias enteras y dejando solo fragmentos de luz en la nada.
+ESCENA: El cosmos quedó en silencio; ¿quién podría haber detenido a un Groot descontrolado antes del final?
+----------------------------------------

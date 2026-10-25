@@ -651,3 +651,15 @@ ESCENA: Su acto más desgarrador fue borrar el Universo 616, sacrificando a los 
 ESCENA: Nadie logró detenerlo; incluso Doctor Strange y el Tribunal Temporal fallaron, dejando a Kang como el inmortal tirano del multiverso.
 ESCENA: Así termina la saga del Kang definitivo; ¿crees que algún héroe podrá romper su ciclo eterno?
 ----------------------------------------
+FECHA: 2026-10-25 23:28:13
+ID_GUION: 6e8bc6096086fd7916add42752812b5f3404f405c31e7ead0265ee8dfad554c2
+VIDEO_ID: DwIJtq0WsZI
+PERSONAJE: Mimic (Calvin Rankin)
+TITULO: Mimic: el mutante que copia cualquier poder y su sorprendente límite
+ESCENA: Este es Mimic, el mutante versátil que puede copiar cualquier poder que vea en combate.
+ESCENA: Apareció en 1977 dentro de X‑Force #1, creado por Chris Claremont y Sal Buscema, tras un experimento genético fallido.
+ESCENA: Su poder es absorción que le permite reproducir instantáneamente cualquier habilidad observada, desde fuerza hasta energía.
+ESCENA: En la saga Infinity War de 1992, imitó a todos los Vengadores, deteniendo una invasión cósmica con su combinación única.
+ESCENA: Curiosamente, su capacidad falla al intentar copiar habilidades que dependen de la moral del usuario, dejándolo vulnerable.
+ESCENA: ¿Conocías a Mimic y su límite moral? Dime si debería aparecer en la próxima película del MCU.
+----------------------------------------

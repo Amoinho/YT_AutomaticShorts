@@ -639,3 +639,15 @@ ESCENA: En la película X‑Men: Primera Clase, se revela que Xavier engañó a 
 ESCENA: Su plan consistía en manipular la mente de Magneto, usando la psicodelia del cristal para crear una tregua temporal.
 ESCENA: Finalmente, Xavier posee un cóctel de chips cerebrales que le permiten leer pensamientos a kilómetros, ¿qué otra habilidad te sorprendería?
 ----------------------------------------
+FECHA: 2026-10-25 19:54:07
+ID_GUION: fa8867dc2ab94d3bd1aa8fef0197738a4b861253d0f814de76441da963275122
+VIDEO_ID: HtgYbNgXWiQ
+PERSONAJE: Kang the Conqueror
+TITULO: La versión más *temible* de Kang the Conqueror: ¿Puede alguien detenerlo?
+ESCENA: Conoce al Kang Omnipotente, la variante multiversal que domina todas las líneas temporales y aterra a los héroes.
+ESCENA: Todo cambió cuando absorbió la Esencia del Tiempo en la Bomba Cronal, convirtiéndose en un ser fuera de la realidad.
+ESCENA: Tras la fusión, obtuvo el Dominio total sobre líneas temporales, manipulación de materia y capacidad de crear universos enteros al instante.
+ESCENA: Su acto más desgarrador fue borrar el Universo 616, sacrificando a los Vengadores y reescribiendo la historia para siempre.
+ESCENA: Nadie logró detenerlo; incluso Doctor Strange y el Tribunal Temporal fallaron, dejando a Kang como el inmortal tirano del multiverso.
+ESCENA: Así termina la saga del Kang definitivo; ¿crees que algún héroe podrá romper su ciclo eterno?
+----------------------------------------

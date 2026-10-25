@@ -627,3 +627,15 @@ ESCENA: Los Vengadores lanzaron un pulso de energía psi, pero la infección alt
 ESCENA: Finalmente, Groot explotó como supernova, borrando galaxias enteras y dejando solo fragmentos de luz en la nada.
 ESCENA: El cosmos quedó en silencio; ¿quién podría haber detenido a un Groot descontrolado antes del final?
 ----------------------------------------
+FECHA: 2026-10-25 18:11:41
+ID_GUION: 41731dcc2170e63df6818a661e7337f5edf87a14c49527cba2f4cd60bc6650b0
+VIDEO_ID: LM8usywWpys
+PERSONAJE: Professor X
+TITULO: Los secretos ocultos de Professor X que no conocías
+ESCENA: Descubre el oscuro pasado de Professor X, un misterio que los cómics nunca revelaron completamente.
+ESCENA: En los años 80, Xavier fundó la X‑Academia tras sobrevivir a un experimento que le otorgó telepatía absoluta.
+ESCENA: El experimento, llamado 'Proyecto Cerebro', buscaba crear un mutante perfecto, pero provocó la pérdida temporal de su humanidad.
+ESCENA: En la película X‑Men: Primera Clase, se revela que Xavier engañó a Magneto para evitar una guerra nuclear devastadora.
+ESCENA: Su plan consistía en manipular la mente de Magneto, usando la psicodelia del cristal para crear una tregua temporal.
+ESCENA: Finalmente, Xavier posee un cóctel de chips cerebrales que le permiten leer pensamientos a kilómetros, ¿qué otra habilidad te sorprendería?
+----------------------------------------

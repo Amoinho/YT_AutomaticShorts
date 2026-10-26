@@ -663,3 +663,15 @@ ESCENA: En la saga Infinity War de 1992, imitó a todos los Vengadores, detenien
 ESCENA: Curiosamente, su capacidad falla al intentar copiar habilidades que dependen de la moral del usuario, dejándolo vulnerable.
 ESCENA: ¿Conocías a Mimic y su límite moral? Dime si debería aparecer en la próxima película del MCU.
 ----------------------------------------
+FECHA: 2026-10-26 19:50:20
+ID_GUION: 50d64691348eaf685e24bea0a60e9e61bad233c40bb63dfee5a89590829ff8bc
+VIDEO_ID: HjSUrki2oTo
+PERSONAJE: Doctor Fate
+TITULO: Doctor Fate: La tormenta que casi destruye la realidad
+ESCENA: Una tormenta de sombras invadió la Torre de los Destinos, amenazando con devorar la realidad.
+ESCENA: Todo comenzó cuando el hechicero Nabu liberó accidentalmente al demonio Khaos, alimentado por energía caótica del multiverso.
+ESCENA: Khaos se extendió, corrompiendo los símbolos de la magia; incluso los amuletos de Doctor Fate comenzaron a sangrar energía negra.
+ESCENA: Desesperado, Doctor Fate tuvo que sacrificar su propia voluntad, fusionándose con el Núcleo de la Torre para contener la oscuridad.
+ESCENA: Al final, la fusión selló la brecha, pero dejó a Doctor Fate atrapado en un limbo eterno, sin recuerdos humanos.
+ESCENA: Ahora, la Torre vibra con un eco desconocido; ¿Podrá algún héroe liberar a Fate del silencio y restaurar la magia?
+----------------------------------------

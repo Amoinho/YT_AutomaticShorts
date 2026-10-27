@@ -675,3 +675,15 @@ ESCENA: Desesperado, Doctor Fate tuvo que sacrificar su propia voluntad, fusion�
 ESCENA: Al final, la fusión selló la brecha, pero dejó a Doctor Fate atrapado en un limbo eterno, sin recuerdos humanos.
 ESCENA: Ahora, la Torre vibra con un eco desconocido; ¿Podrá algún héroe liberar a Fate del silencio y restaurar la magia?
 ----------------------------------------
+FECHA: 2026-10-27 00:43:24
+ID_GUION: 0b3df56c23798a2996bf86b0c98ad1c6f7d18c07facaa9e0baff6de76c7f9db4
+VIDEO_ID: vb60hcS8MIo
+PERSONAJE: 3‑D Man
+TITULO: 3‑D Man: El héroe de Marvel que lucha en tres dimensiones
+ESCENA: Este es 3‑D Man, el héroe de Marvel que ve y combate en tres dimensiones simultáneas.
+ESCENA: Apareció en 1976 dentro de Marvel Premiere #35, creado por Roy Thomas y Jim Starlin, tras un experimento cuántico fallido.
+ESCENA: Su poder consiste en percibir y atacar a los enemigos en tres planos simultáneos, duplicando velocidad y daño.
+ESCENA: En la saga Infinity War de 1992, derrotó a Thanos usando su visión triplamente sincronizada, bloqueando la gema del tiempo.
+ESCENA: Curiosamente, su visión colapsa cuando enfrenta a enemigos que pueden alterar la percepción, dejándolo ciego temporalmente.
+ESCENA: ¿Conocías a 3‑D Man y su habilidad única? Dime si debería aparecer en la próxima película del MCU.
+----------------------------------------

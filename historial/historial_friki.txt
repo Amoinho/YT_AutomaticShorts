@@ -687,3 +687,15 @@ ESCENA: En la saga Infinity War de 1992, derrotó a Thanos usando su visión tri
 ESCENA: Curiosamente, su visión colapsa cuando enfrenta a enemigos que pueden alterar la percepción, dejándolo ciego temporalmente.
 ESCENA: ¿Conocías a 3‑D Man y su habilidad única? Dime si debería aparecer en la próxima película del MCU.
 ----------------------------------------
+FECHA: 2026-10-27 18:58:27
+ID_GUION: 083c448795afacf848c6f74a3d4022f805c11630a5584bc8d0e74f27939e2536
+VIDEO_ID: 9YncJlKDB5k
+PERSONAJE: Red Ghost
+TITULO: Red Ghost: El villano nuclear olvidado de Marvel
+ESCENA: Este es el Red Ghost, el enigmático villano de Marvel capaz de manipular la energía nuclear.
+ESCENA: Apareció en 1965 dentro de Marvel Team-Up #1, creado por Stan Lee y Jack Kirby, como científico soviético convertido.
+ESCENA: Su poder consiste en absorber energía nuclear y transformarla en fuerza sobrehumana, permitiendo volar y lanzar explosiones radiactivas.
+ESCENA: En Infinity War (1992) venció a Thanos usando su energía nuclear para desactivar la Gema del Poder, salvando la Tierra.
+ESCENA: Curiosamente, su fuerza desaparece al entrar en contacto con agua fría, volviéndolo vulnerable y temporalmente incapaz de volar.
+ESCENA: ¿Conocías al Red Ghost y crees que merece una película? Déjame tu opinión y suscríbete para más.
+----------------------------------------

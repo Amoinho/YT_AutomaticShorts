@@ -699,3 +699,15 @@ ESCENA: En Infinity War (1992) venció a Thanos usando su energía nuclear para 
 ESCENA: Curiosamente, su fuerza desaparece al entrar en contacto con agua fría, volviéndolo vulnerable y temporalmente incapaz de volar.
 ESCENA: ¿Conocías al Red Ghost y crees que merece una película? Déjame tu opinión y suscríbete para más.
 ----------------------------------------
+FECHA: 2026-10-28 00:40:57
+ID_GUION: 157cd625d98537785d8585cf385e3cb5659fbdc6a3699e14b9e04a78b057d138
+VIDEO_ID: 7HxxVCvzgNg
+PERSONAJE: Sabretooth
+TITULO: Sabretooth: La peor traición que cambió su vida
+ESCENA: El peor día de Sabretooth empezó con una llamada que cambió su destino para siempre.
+ESCENA: Confiaba plenamente en su hermano medio, Graydon, quien había prometido ayudarlo a escapar del programa Weapon X.
+ESCENA: Traición Graydon reveló su ubicación al gobierno, entregándolo a los soldados de la Agencia de Seguridad Mutante sin piedad.
+ESCENA: Sabretooth sintió una furia descontrolada, rugió y destruyó el cuartel, jurando cazar a su propio sangre.
+ESCENA: Meses después, Sabretooth rastreó a Graydon, lo enfrentó en un duelo cruel y lo dejó sin identidad.
+ESCENA: ¿Crees que la traición de Graydon define a Sabretooth o hay más bajo su salvaje exterior?
+----------------------------------------

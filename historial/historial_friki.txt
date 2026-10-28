@@ -711,3 +711,15 @@ ESCENA: Sabretooth sintió una furia descontrolada, rugió y destruyó el cuarte
 ESCENA: Meses después, Sabretooth rastreó a Graydon, lo enfrentó en un duelo cruel y lo dejó sin identidad.
 ESCENA: ¿Crees que la traición de Graydon define a Sabretooth o hay más bajo su salvaje exterior?
 ----------------------------------------
+FECHA: 2026-10-28 19:04:49
+ID_GUION: ac8c672bd524dade0d3d3008f4e551507230be0a71d6778bd5c3f693a47d476c
+VIDEO_ID: RvXzgqx0Uw0
+PERSONAJE: Robin
+TITULO: Robin del Multiverso Sombrío: La versión más temida y poderosa
+ESCENA: Conoce al Robin del Multiverso Sombrío, la versión más temida y letal de todos los universos.
+ESCENA: Todo cambió cuando una explosión de energía negra en la Baticueva fusionó su cuerpo con una entidad oscura cósmica desconocida.
+ESCENA: Tras la fusión, obtuvo control total sobre la materia oscura, teletransportación y la capacidad de absorber recuerdos enemigos.
+ESCENA: Su mayor hazaña fue aniquilar la Ciudad Gótica, convirtiendo cada edificio en una fortaleza de sombras que devoraba ánimas.
+ESCENA: Nadie pudo detenerlo; incluso Batman y la Liga fueron absorbidos, dejando al multiverso imparable sin esperanza ni héroes supervivientes.
+ESCENA: ¿Te atreves a imaginar otro universo donde este Robin sea el siniestro verdadero guardián? Déjame tu teoría en los comentarios.
+----------------------------------------

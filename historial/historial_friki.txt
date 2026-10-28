@@ -723,3 +723,15 @@ ESCENA: Su mayor hazaña fue aniquilar la Ciudad Gótica, convirtiendo cada edif
 ESCENA: Nadie pudo detenerlo; incluso Batman y la Liga fueron absorbidos, dejando al multiverso imparable sin esperanza ni héroes supervivientes.
 ESCENA: ¿Te atreves a imaginar otro universo donde este Robin sea el siniestro verdadero guardián? Déjame tu teoría en los comentarios.
 ----------------------------------------
+FECHA: 2026-10-28 22:18:58
+ID_GUION: 13f10826d3e0be4f7c954071418ac4791fafd87400ced0aacba4e5941e91e0df
+VIDEO_ID: KrzCil48Gwo
+PERSONAJE: The In-Betweener
+TITULO: El In-Betweener: El guardián del equilibrio cósmico que venció a Thanos
+ESCENA: Este es The In-Betweener, el ser cósmico de Marvel que equilibra el caos y el orden.
+ESCENA: Apareció en Marvel Two-in-One #11 en 1971, creado por Jack Kirby, y surgió como la personificación del equilibrio universal.
+ESCENA: Controla la energía entrelazada entre dimensiones, puede desintegrar materia o crear mundos con solo un pensamiento.
+ESCENA: En la saga Infinity War, anuló la energía de Thanos, obligándolo a perder la Gema del Tiempo temporalmente.
+ESCENA: Su mayor debilidad es el desbalance: si un lado del cosmos domina, pierde control y se vuelve inestable.
+ESCENA: ¿Conoces ya al In-Betweener? Dime si crees que merece una película para explorar su dualidad cósmica.
+----------------------------------------

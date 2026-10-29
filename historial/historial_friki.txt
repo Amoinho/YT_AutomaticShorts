@@ -747,3 +747,15 @@ ESCENA: En la Crisis de Infinite Crisis, detuvo una inundación masiva en Metrop
 ESCENA: Su mayor debilidad es la falta de oxígeno; bajo el agua puede respirar, pero en tierra se desangra rápidamente.
 ESCENA: ¿Conocías a Red Torpedo? Dime si crees que su historia merece una película submarina en el MCU.
 ----------------------------------------
+FECHA: 2026-10-29 19:08:12
+ID_GUION: d1907bd876777997e3dd52ad5e2563bcfba4b1449b255e2b6558792a131212ec
+VIDEO_ID: 6QhhGFoCPrI
+PERSONAJE: Shazam
+TITULO: Los secretos ocultos de Shazam que no conocías
+ESCENA: Descubre el SECRETO que oculta la verdadera identidad de Shazam desde su primera aparición.
+ESCENA: En 1940, el mago Balthazar cambió su nombre a Shazam para evitar conflictos legales con otro héroe.
+ESCENA: El acrónimo proviene de los nombres de seis sabios: Salomon, Hercules, Atlas, Zeus, Achilles y Mercury, dándole poderes divinos.
+ESCENA: Durante los años 70, la editorial cambió su nombre a Shazam para evadir la disputa legal con la compañía de cómics de Disney.
+ESCENA: El grito mágico Shazam proviene del antiguo hechicero Shazam, cuya estatua aparece en la película de 2019 como guiño a los fanáticos.
+ESCENA: ¿Sabías que en los cómics originales Shazam nunca pudo volar sin su capa, pero en la serie animada sí?
+----------------------------------------

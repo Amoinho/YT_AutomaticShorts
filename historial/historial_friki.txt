@@ -735,3 +735,15 @@ ESCENA: En la saga Infinity War, anuló la energía de Thanos, obligándolo a pe
 ESCENA: Su mayor debilidad es el desbalance: si un lado del cosmos domina, pierde control y se vuelve inestable.
 ESCENA: ¿Conoces ya al In-Betweener? Dime si crees que merece una película para explorar su dualidad cósmica.
 ----------------------------------------
+FECHA: 2026-10-29 01:10:04
+ID_GUION: 8f6090579c117333431b5741cd4969f57a01d33ea37e6a50a3dd74d64e42eb94
+VIDEO_ID: KWhEmenMQY4
+PERSONAJE: Red Torpedo
+TITULO: Red Torpedo: El submarinista con poderes de agua que nunca conociste
+ESCENA: Este es Red Torpedo, el héroe submarino de DC que controla el agua a su antojo.
+ESCENA: Apareció en Adventure Comics #229 en 1955, creado por John Rogers, como marinero que perdió su nave en una tormenta.
+ESCENA: Puede generar corrientes de agua a voluntad, crear escudos de vapor y transformar su cuerpo en líquido para infiltrarse.
+ESCENA: En la Crisis de Infinite Crisis, detuvo una inundación masiva en Metropolis, obligando a Superman a detenerse para ayudarle.
+ESCENA: Su mayor debilidad es la falta de oxígeno; bajo el agua puede respirar, pero en tierra se desangra rápidamente.
+ESCENA: ¿Conocías a Red Torpedo? Dime si crees que su historia merece una película submarina en el MCU.
+----------------------------------------

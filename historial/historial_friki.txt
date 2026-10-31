@@ -22,3 +22,15 @@ ESCENA: Sabretooth apareció brevemente en la película 'X-Men Origins: Wolverin
 ESCENA: En los cómics, esa versión se basó en 'Weapon X: Sabretooth', revelando su vínculo con el proyecto Arma X y su sed de sangre.
 ESCENA: Sabretooth una vez lideró una banda de feroces mutantes en la Antártida, ¿qué otras sorpresas crees que oculta?
 ----------------------------------------
+FECHA: 2026-10-31 17:55:37
+ID_GUION: dd3888cc659dd09b6b91fe025794d569a91073f597bf3580acd624392198e3c1
+VIDEO_ID: maE7kIqVsKg
+PERSONAJE: Green Arrow
+TITULO: El día que Green Arrow se volvió un asesino: la historia más oscura
+ESCENA: Oliver Queen descubrió que su ciudad estaba bajo la sombra de un asesino sangriento que cazaba héroes.
+ESCENA: Todo empezó cuando la mafia de Star City contrató al psicópata Mordisco, quien secuestró niños para venderlos al mercado negro.
+ESCENA: El asesino liberó a los niños en una explosión, dejando la ciudad en caos y obligando a Oliver a cazarlo sin descanso.
+ESCENA: Oliver tuvo que infiltrarse en el sótano del culto, disparando contra guardias para salvar a los niños antes de que el veneno los matara.
+ESCENA: Con una flecha explosiva, destruyó el reactor químico, acabó con el líder Mordisco y liberó a los niños.
+ESCENA: Después, Oliver juró nunca volver a confiar, pero ¿crees que el método violento de un héroe es justificable?
+----------------------------------------

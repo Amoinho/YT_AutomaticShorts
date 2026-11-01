@@ -918,6 +918,7 @@ REGLAS DE ORO PARA QUE EL HILO NARRATIVO SEA PERFECTO Y HUMANO:
 4. PALABRAS DESTACADAS EN AMARILLO: Encierra entre asteriscos (*PALABRA*) entre 1 y 2 palabras clave por escena (Ejemplo: "Este es el mutante más *PELIGROSO*."). Nunca metas más de una palabra dentro del mismo par de asteriscos.
 5. PROHIBIDO usar emojis de números (1️⃣, 2️⃣) o viñetas ("Punto 1:", "Curiosidad 2:").
 6. El idioma del guion tiene que ser el ESPAÑOL ya que es para un canal de Youtube español.  
+7. que todos los datos sean VERDADEROS Y CONTRASTADOS no inventes nada que no ses real o no pase en los comics
 
 DOBLE IMAGEN POR ESCENA (EN INGLÉS):
 Rellena para cada escena 2 imágenes que ilustren exactamente lo que se dice en esa frase:

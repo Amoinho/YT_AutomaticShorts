@@ -34,3 +34,15 @@ ESCENA: Oliver tuvo que infiltrarse en el sótano del culto, disparando contra g
 ESCENA: Con una flecha explosiva, destruyó el reactor químico, acabó con el líder Mordisco y liberó a los niños.
 ESCENA: Después, Oliver juró nunca volver a confiar, pero ¿crees que el método violento de un héroe es justificable?
 ----------------------------------------
+FECHA: 2026-11-01 00:20:16
+ID_GUION: 4ad7d31c50442fd1f33dc932139f097987b6851a5b0f56f700289b4909b3dffa
+VIDEO_ID: XeXzTOPLvqA
+PERSONAJE: Drax
+TITULO: Drax vs Lobo: ¡El duelo más brutal del multiverso!
+ESCENA: ¿Qué pasaría si Drax, el guerrero letal de los Guardianes, luchara contra Lobo, el temible cazarrecompensas?
+ESCENA: El combate arranca en el planeta Xandar, donde la fuerza sobrehumana de Drax le da la ventaja inicial, aplastando a Lobo.
+ESCENA: Lobo responde con su regeneración rápida y su pistola de plasma, esquivando golpes y devolviendo descargas que ponen a Drax en jaque.
+ESCENA: En el momento crítico, Drax activa su Rage of the Destroyer, una energía explosiva que puede desintegrar cualquier escudo.
+ESCENA: A pesar del poder de Drax, Lobo usa su capa de invisibilidad para atacar desde las sombras y finalmente derrota al guerrero.
+ESCENA: Así que, ¿crees que Drax habría sobrevivido con su ira o Lobo se lleva la victoria? Deja tu opinión abajo.
+----------------------------------------

@@ -58,3 +58,15 @@ ESCENA: En un cómic de 1992, su capa reveló ser la bandera de Krypton, un gui�
 ESCENA: En la película de 2013, el diseñador ocultó el símbolo en la estrella del escudo, homenaje a esa historia.
 ESCENA: Finalmente, Superman una vez perdió su visión roja por una explosión solar; ¿qué opinas de este poder inesperado?
 ----------------------------------------
+FECHA: 2026-11-01 21:40:49
+ID_GUION: 1f273805c60c0864bb49015a1791a579d5a113b3c778670c8b4cf7b52efb8d81
+VIDEO_ID: G25-ux1QCkI
+PERSONAJE: Maggott
+TITULO: Maggott, el mutante de los *Bocadillos* internos: descubre su poder más loco
+ESCENA: Este es Maggott, el mutante de Marvel capaz de devorar materia con sus bocadillos internos.
+ESCENA: Apareció en Uncanny X‑Men #125 (1999), creado por Joe Kelly, y obtuvo sus poderes tras un experimento fallido con una sustancia alienígena.
+ESCENA: Sus dos babosas, Eany y Uri, digieren cualquier material, transformándolo en energía que Maggott usa para curarse o lanzar explosiones.
+ESCENA: En la saga Apocalypse, devoró la armadura del villano, debilitándolo y permitiendo que los X‑Men lo derrotaran.
+ESCENA: Curiosamente, si sus babosas mueren, Maggott queda indefenso, pues pierde su fuente de energía y su metabolismo colapsa.
+ESCENA: ¿Conocías a Maggott y su poder de digestión cósmica, o crees que merece una película en el MCU?
+----------------------------------------

@@ -46,3 +46,15 @@ ESCENA: En el momento crítico, Drax activa su Rage of the Destroyer, una energ�
 ESCENA: A pesar del poder de Drax, Lobo usa su capa de invisibilidad para atacar desde las sombras y finalmente derrota al guerrero.
 ESCENA: Así que, ¿crees que Drax habría sobrevivido con su ira o Lobo se lleva la victoria? Deja tu opinión abajo.
 ----------------------------------------
+FECHA: 2026-11-01 18:32:58
+ID_GUION: 9b6846113427b4a2b56604b50cac36bc80022b6f0f26f6e08f02b81e1ab3defb
+VIDEO_ID: 1xm2E4MpJUM
+PERSONAJE: Superman
+TITULO: Los secretos ocultos de Superman que no conocías
+ESCENA: ¿Sabías que Superman ocultó un origen misterioso que ni los cómics revelan en las historias?
+ESCENA: En los años 70, los escritores introdujeron la kryptonita verde, que en vez de debilitar, potenciaba a Superman temporalmente.
+ESCENA: Esta variante surgió para crear historias donde el héroe debía controlar su nueva fuerza, evitando que todo fuera demasiado fácil.
+ESCENA: En un cómic de 1992, su capa reveló ser la bandera de Krypton, un guiño que pocos lectores notaron.
+ESCENA: En la película de 2013, el diseñador ocultó el símbolo en la estrella del escudo, homenaje a esa historia.
+ESCENA: Finalmente, Superman una vez perdió su visión roja por una explosión solar; ¿qué opinas de este poder inesperado?
+----------------------------------------

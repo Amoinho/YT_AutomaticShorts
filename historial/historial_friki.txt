@@ -82,3 +82,15 @@ ESCENA: Su mayor hazaña fue aniquilar la Ciudad de los Vengadores en la Tierra�
 ESCENA: Nadie logró detenerlo, excepto la unión de los Cuatro Jinetes y la Luz del Mago, que lo sellaron dentro del Abismo Eterno.
 ESCENA: ¿Crees que alguna vez volverá este Shazam oscuro a destruir el multiverso, o permanecerá atrapado para siempre?
 ----------------------------------------
+FECHA: 2026-11-02 23:40:04
+ID_GUION: 687598873ea7a9a12477b2834f83757c704a3117702fa64da7de3c4d8ad276c6
+VIDEO_ID: llaBB8MBRfc
+PERSONAJE: Green Arrow
+TITULO: 3 curiosidades que no sabías de Green Arrow | Datos ocultos del arquero
+ESCENA: Descubre el secreto que oculta Green Arrow desde su primera aparición en los cómics de los 80.
+ESCENA: En 1987, Oliver Queen perdió su vista ciego temporalmente, pero siguió luchando usando solo su agudo oído y olfato.
+ESCENA: Ese arco mostró que su verdadera arma era la determinación, y recuperó la vista tras una cirugía experimental con láser arco.
+ESCENA: En la serie 'Arrow', Green Arrow usa una flecha eléctrica para desactivar bombas, inspirada en el cómic 'The Longbow Hunters'.
+ESCENA: Ese cómic introdujo al villano Count Vertigo, quien controla la percepción y obliga a Oliver a enfrentarse a su propio miedo.
+ESCENA: Curiosamente, Green Arrow fue el primer héroe en usar flechas explosivas en 1970, ¿qué otra arma secreta conoces?
+----------------------------------------

@@ -70,3 +70,15 @@ ESCENA: En la saga Apocalypse, devoró la armadura del villano, debilitándolo y
 ESCENA: Curiosamente, si sus babosas mueren, Maggott queda indefenso, pues pierde su fuente de energía y su metabolismo colapsa.
 ESCENA: ¿Conocías a Maggott y su poder de digestión cósmica, o crees que merece una película en el MCU?
 ----------------------------------------
+FECHA: 2026-11-02 01:00:07
+ID_GUION: 47d75031d09e95ca54ebedc718db91e40843dfcdd4b2dee2d30533cc42c5a9b1
+VIDEO_ID: dspTfDt6Zps
+PERSONAJE: Shazam
+TITULO: La versión más *oscura* y peligrosa de Shazam que destruyó un universo
+ESCENA: Conoce al Dark Shazam, la versión corrupta del héroe que aterroriza todo el multiverso.
+ESCENA: Todo empezó cuando el Mago original perdió la fe y su magia se volvió negra durante la Crisis de los Multiversos.
+ESCENA: Al transformarse, obtuvo Omnipotencia mágica, manipulando sombras, absorbiendo energía divina y reescribiendo la realidad a su antojo.
+ESCENA: Su mayor hazaña fue aniquilar la Ciudad de los Vengadores en la Tierra‑5, borrando millones y desatando caos eterno.
+ESCENA: Nadie logró detenerlo, excepto la unión de los Cuatro Jinetes y la Luz del Mago, que lo sellaron dentro del Abismo Eterno.
+ESCENA: ¿Crees que alguna vez volverá este Shazam oscuro a destruir el multiverso, o permanecerá atrapado para siempre?
+----------------------------------------

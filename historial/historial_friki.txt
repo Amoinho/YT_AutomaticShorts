@@ -94,3 +94,15 @@ ESCENA: En la serie 'Arrow', Green Arrow usa una flecha eléctrica para desactiv
 ESCENA: Ese cómic introdujo al villano Count Vertigo, quien controla la percepción y obliga a Oliver a enfrentarse a su propio miedo.
 ESCENA: Curiosamente, Green Arrow fue el primer héroe en usar flechas explosivas en 1970, ¿qué otra arma secreta conoces?
 ----------------------------------------
+FECHA: 2026-11-03 20:18:05
+ID_GUION: 4cab8522e4ae96def71c497c62f74689ee53b6b8d11dbf7ed41b62c0101f5fc2
+VIDEO_ID: 1SSvU8y4coI
+PERSONAJE: Two-Face
+TITULO: La versión más *oscura* y peligrosa de Two-Face que arrasó un universo
+ESCENA: Conoce a Two-Face del Multiverso 13, llamado Maldición, temido por su imparable justicia retorcida.
+ESCENA: Todo comenzó cuando un rayo de energía de la crisis de los Multiversos impactó su rostro, fusionando su mente con la oscuridad.
+ESCENA: Como resultado, obtuvo la capacidad de dividir la realidad en dos, controlar probabilidades y lanzar monedas que alteran el destino.
+ESCENA: Su mayor hazaña fue desintegrar la Ciudad Gótica‑5, borrando millones y dejando un paisaje de ruinas bajo una lluvia de escombros.
+ESCENA: Nadie logró detenerlo; incluso el Joker multiversal intentó, pero la energía de su propia moneda lo consumió, desapareciendo en el vacío.
+ESCENA: Así termina la historia de Maldición Two-Face; ¿Crees que algún héroe podrá romper su espejo imposible?
+----------------------------------------

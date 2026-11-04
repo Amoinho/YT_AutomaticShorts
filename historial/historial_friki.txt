@@ -106,3 +106,15 @@ ESCENA: Su mayor hazaña fue desintegrar la Ciudad Gótica‑5, borrando millone
 ESCENA: Nadie logró detenerlo; incluso el Joker multiversal intentó, pero la energía de su propia moneda lo consumió, desapareciendo en el vacío.
 ESCENA: Así termina la historia de Maldición Two-Face; ¿Crees que algún héroe podrá romper su espejo imposible?
 ----------------------------------------
+FECHA: 2026-11-04 01:33:22
+ID_GUION: f476277ae88090602427fb54f25507d6073de3926e81033cf73706671edbeb37
+VIDEO_ID: Z1F3vjG-y74
+PERSONAJE: The Shroud
+TITULO: Descubre al Shroud: el vigilante de la oscuridad total de Marvel
+ESCENA: Este es Shroud, el vigilante de Marvel que controla la oscuridad total y el miedo.
+ESCENA: Apareció en Spectacular Spider-Man #29 en 1980, creado por Tom DeFalco, como un ex‑agente de S.H.I.E.L.D. que perdió la vista.
+ESCENA: Su poder consiste en crear una oscuridad total que ciega a sus enemigos y le permite moverse invisible entre sombras.
+ESCENA: En Infinity War #1, paralizó a Thanos durante minutos, obligándolo a retroceder mientras los Vengadores escapaban.
+ESCENA: Su mayor debilidad es la luz solar directa, que disuelve su campo oscuro y lo deja vulnerable al ataque.
+ESCENA: ¿Conocías al Shroud? Dime si crees que merece su película en el MCU, y cómo su estilo sombrío cambiaría la narrativa de los héroes.
+----------------------------------------

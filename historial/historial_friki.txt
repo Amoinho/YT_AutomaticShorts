@@ -118,3 +118,15 @@ ESCENA: En Infinity War #1, paralizó a Thanos durante minutos, obligándolo a r
 ESCENA: Su mayor debilidad es la luz solar directa, que disuelve su campo oscuro y lo deja vulnerable al ataque.
 ESCENA: ¿Conocías al Shroud? Dime si crees que merece su película en el MCU, y cómo su estilo sombrío cambiaría la narrativa de los héroes.
 ----------------------------------------
+FECHA: 2026-11-05 01:39:23
+ID_GUION: 03da1e593f222bc185543b771c47b56014f29170f7eba773f0dfd0545d14e7ac
+VIDEO_ID: xAS5hslGLIQ
+PERSONAJE: Magneto
+TITULO: Magneto levanta Genosha: la historia más *absurda* del cómic
+ESCENA: Todo empezó cuando Magneto decidió levantar la isla de Genosha con su poder absurdo magnético.
+ESCENA: El problema es que quería usar la isla como escudo gigantesco para detener a los X‑Men que lo perseguían.
+ESCENA: Con un grito, Magneto activó su campo y la tierra de Genosha empezó a elevarse, flotando como una enorme placa metálica.
+ESCENA: Los X‑Men intentaron detenerlo lanzando un pulso, pero la masa se desplazó sobre el océano, amenazando a millones.
+ESCENA: Al final, Magneto soltó su agarre, dejando caer Genosha sobre la costa, creando una ola de metal que arrasó ciudades enteras.
+ESCENA: Los X‑Men lograron escapar entre los escombros, mientras Magneto desapareció en la distancia, dejando al mundo atónito ante su poder desmesurado.
+----------------------------------------

@@ -130,3 +130,15 @@ ESCENA: Los X‑Men intentaron detenerlo lanzando un pulso, pero la masa se desp
 ESCENA: Al final, Magneto soltó su agarre, dejando caer Genosha sobre la costa, creando una ola de metal que arrasó ciudades enteras.
 ESCENA: Los X‑Men lograron escapar entre los escombros, mientras Magneto desapareció en la distancia, dejando al mundo atónito ante su poder desmesurado.
 ----------------------------------------
+FECHA: 2026-11-05 20:50:42
+ID_GUION: 8dc5740733378e98f1d13ce17c4f214c08a79f21089b49243b4e70679ad6db3a
+VIDEO_ID: U3e_xVSsHQE
+PERSONAJE: 3‑D Man
+TITULO: Descubre al 3‑D Man: el héroe de Marvel que manipula la realidad tridimensional
+ESCENA: Este es 3‑D Man, el héroe de Marvel que controla la materia mediante la tercera dimensión.
+ESCENA: Apareció en Marvel Premiere #35 en 1977, creado por Jim Starlin, como un soldado que obtuvo poderes tras exposición a extra‑dimensional energía.
+ESCENA: Puede doblar la realidad creando portales tridimensionales, manipular objetos a distancia y volverse intangible dentro de esas dimensiones.
+ESCENA: En Infinity War #1 detuvo a Thanos al abrir un portal que absorbió su Guantelete, salvando a los Vengadores temporalmente.
+ESCENA: Su debilidad es la luz solar directa, que cierra sus portales y lo deja vulnerable, razón por la que evita la exposición prolongada.
+ESCENA: ¿Conocías al 3‑D Man? Dime si crees que su poder tridimensional merece una película en el MCU.
+----------------------------------------

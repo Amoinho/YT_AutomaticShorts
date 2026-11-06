@@ -174,3 +174,20 @@ ESCENA: Batman y Superman lo confrontaron, destruyeron el dispositivo y lo entre
 ESCENA: Sin inmunidad, Joker fue arrestado, devuelto a Arkham Asylum donde volvió a planear su caos.
 ESCENA: ¿Crees que la ONU debería contratar villanos en su seguridad? Cuéntanos.
 ----------------------------------------
+FECHA: 2026-11-06 12:36:17
+ID_GUION: 5ee995395d1a1aa0ff1199d5747e0c4bec2e8180401850542cc700a3691554a8
+VIDEO_ID: yQDJp5qYJ9o
+PERSONAJE: Hawkeye
+FORMATO: poder_oculto
+TITULO: La flecha secreta de Hawkeye que nadie recuerda
+FUENTE: The Avengers #16 (May 1965)
+WIKI: Hawkeye (Clint Barton) — Skills and abilities
+MONTAJE: v2
+RESUMEN: Hawkeye usó una flecha con Pym particles, la disparó en Avengers #16, convirtiendo objetos en armas, pero evita su uso por limitaciones.
+ESCENA: Hawkeye lanzó una flecha que atravesó una nave espacial.
+ESCENA: Apareció en Avengers #16 (1965) mostrando una puntería sobrenatural.
+ESCENA: Usó Pym particles para aligerar la flecha y dispararla a velocidad extrema.
+ESCENA: En ese número convirtió una simple placa de metal en flecha y derribó a Iron Man.
+ESCENA: No la usa siempre porque los Pym particles son limitados y prefiere su arco tradicional.
+ESCENA: ¿Crees que Hawkeye es el verdadero francotirador más letal? Y recuerda que
+----------------------------------------

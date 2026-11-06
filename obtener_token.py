@@ -8,6 +8,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",  # para que el bot lea las visitas y aprenda qué funciona
+    "https://www.googleapis.com/auth/yt-analytics.readonly",  # para medir la retención (qué % del vídeo ve la gente)
 ]
 
 print("Abriendo el navegador para iniciar sesión...")

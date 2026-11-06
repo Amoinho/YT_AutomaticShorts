@@ -75,9 +75,13 @@ YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
 SCOPES_YOUTUBE = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",  # para leer visitas y aprender qué funciona
+    "https://www.googleapis.com/auth/yt-analytics.readonly",  # retención: qué % del vídeo ve la gente
 ]
 
 NOMBRE_CANAL = "CuriosGeekeras"
+# Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
+# de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle.
+VERSION_MONTAJE = "v2"
 VOZ_TTS = os.getenv("VOZ_TTS", "es-ES-AlvaroNeural")
 VELOCIDAD_TTS = os.getenv("VELOCIDAD_TTS", "+16%")
 
@@ -86,6 +90,12 @@ FUENTE_W, FUENTE_H = 900, 1600      # imágenes guardadas algo más grandes: el 
 TOTAL_ESCENAS = 6
 MOSTRAR_ROTULO = True                # titular arriba solo al principio del vídeo (luego deja ver las imágenes)
 DURACION_ROTULO, FUNDIDO_ROTULO = 3.5, 0.4   # segundos en pantalla y fundido de salida
+# Final en bucle: tras la pregunta final se añade una coletilla que, al repetirse el Short, enlaza con el gancho
+# ("...¿Tú qué harías? Y es que" → "Hulk se comió a Wolverine"). Groq no la escribía bien, por eso va en local.
+BUCLE = True
+PUENTES_BUCLE = ["Y es que", "Porque", "Y ojo, porque", "Y recuerda que"]
+SEG_POR_IMAGEN = 1.8                 # una imagen nueva cada ~1,8 s (antes 2 por escena: 3-4 s cada una)
+MAX_IMAGENES_ESCENA = 4
 Y_ROTULO, ALTO_ROTULO = 95, 230
 
 PROB_NICHO = 0.10          # personajes desconocidos (antes 25%: son los vídeos que menos visitas traen)
@@ -391,7 +401,7 @@ ESTILO:
 - Ortografía perfecta en español.
 - En cada escena marca 1-2 palabras clave con asteriscos: *PALABRA* (una sola palabra por par de asteriscos).
 
-IMÁGENES: por escena, 2 búsquedas para Bing Images en inglés (3-6 palabras) que muestren exactamente lo narrado, con el nombre en inglés de quien aparece. Ej.: "Venom eating Spider-Man comic".
+IMÁGENES: por escena, 3 búsquedas DISTINTAS para Bing Images en inglés (3-6 palabras) que muestren exactamente lo narrado, en el orden en que se cuenta, con el nombre en inglés de quien aparece. Ej.: "Venom eating Spider-Man comic".
 
 METADATOS:
 - fuente: el cómic, saga o película REAL en la que se basa todo (título y año). Es lo primero que decides; cuenta solo lo que pasa ahí.
@@ -725,7 +735,7 @@ CLAVES_TXT = {
     "FECHA": "fecha", "ID_GUION": "id_guion", "VIDEO_ID": "video_id", "PERSONAJE": "personaje",
     "TITULO": "titulo", "TÍTULO": "titulo", "FORMATO": "formato", "RIVAL": "rival",
     "RESUMEN": "resumen", "SECUELA_DE": "secuela_de", "FRANQUICIA": "universo", "FUENTE": "fuente",
-    "WIKI": "wiki",
+    "WIKI": "wiki", "MONTAJE": "montaje",
 }
 
 REGLAS_FORMATO = [
@@ -841,6 +851,7 @@ def guardar_en_historial(datos, plan, video_id):
         lineas.append(f"FUENTE: {datos['fuente']}")
     if plan.get("wiki"):
         lineas.append(f"WIKI: {plan['wiki']}")
+    lineas.append(f"MONTAJE: {VERSION_MONTAJE}")
     if datos.get("resumen"):
         lineas.append(f"RESUMEN: {datos['resumen']}")
     lineas += [f"ESCENA: {sin_asteriscos(e['texto'])}" for e in datos["escenas"]]
@@ -879,6 +890,11 @@ def aplicar_stats(videos, stats):
             v["views"] = s["views"]
             v["likes"] = s.get("likes", 0)
             v["comentarios"] = s.get("comentarios", 0)
+        if s and isinstance(s.get("pct_visto"), (int, float)):
+            v["pct_visto"] = s["pct_visto"]
+            v["seg_vistos"] = s.get("seg_vistos")
+            v["ret_3s"] = s.get("ret_3s")
+            v["curva"] = s.get("curva")
 
 
 def edad_horas(v):
@@ -930,10 +946,15 @@ def obtener_credenciales_youtube(permitir_navegador):
     return creds
 
 
+_creds_youtube = None
+
+
 def crear_servicio_youtube(permitir_navegador=True):
+    global _creds_youtube
     creds = obtener_credenciales_youtube(permitir_navegador)
     if not creds:
         return None
+    _creds_youtube = creds
     try:
         from googleapiclient.discovery import build
         return build("youtube", "v3", credentials=creds, cache_discovery=False)
@@ -987,12 +1008,77 @@ def actualizar_estadisticas(videos, stats, youtube):
             continue
         for vid in ids:
             if vid in datos:
-                stats[vid] = {**datos[vid], "ts": ahora}
+                stats[vid] = {**stats.get(vid, {}), **datos[vid], "ts": ahora}
             else:
                 stats.setdefault(vid, {})["ts"] = ahora  # borrado o privado
         print(f"   📈 Visitas actualizadas de {len(datos)} vídeos.")
         return True
     return False
+
+
+def _consulta_analytics(servicio, **kwargs):
+    return servicio.reports().query(ids="channel==MINE", startDate="2020-01-01",
+                                    endDate=datetime.now().strftime("%Y-%m-%d"), **kwargs).execute()
+
+
+def actualizar_retencion(videos, stats):
+    """Retención real (YouTube Analytics): % medio visto, segundos medios y curva de audiencia.
+    YouTube tarda ~2-3 días en tener estos datos: solo se piden para vídeos de más de 48 h, una vez al día,
+    y se dejan de pedir a los 21 días (ya no cambian). Devuelve True si cambió algo."""
+    if _creds_youtube is None:
+        return False
+    ahora = time.time()
+    ids = [v["video_id"] for v in videos
+           if id_valido(v.get("video_id")) and 48 <= edad_horas(v) <= 21 * 24
+           and ahora - stats.get(v["video_id"], {}).get("ret_ts", 0) > 20 * 3600]
+    if not ids:
+        return False
+    try:
+        from googleapiclient.discovery import build
+        servicio = build("youtubeAnalytics", "v2", credentials=_creds_youtube, cache_discovery=False)
+        filas = []
+        for i in range(0, len(ids), 50):
+            lote = ids[i:i + 50]
+            resp = _consulta_analytics(servicio, metrics="views,averageViewDuration,averageViewPercentage",
+                                       dimensions="video", filters="video==" + ",".join(lote),
+                                       sort="-views", maxResults=len(lote))
+            filas += resp.get("rows") or []
+    except Exception as e:
+        texto = str(e).lower()
+        if "accessnotconfigured" in texto or "has not been used" in texto or "is disabled" in texto:
+            print("   ℹ️ Activa la 'YouTube Analytics API' en Google Cloud Console (mismo proyecto que client_secrets.json).")
+        elif "insufficient" in texto or "scope" in texto or "forbidden" in texto:
+            print("   ℹ️ Sin permiso de YouTube Analytics: ejecuta obtener_token.py otra vez y actualiza el secret\n"
+                  "      YOUTUBE_TOKEN_B64 (o token_youtube.pickle) para que el bot mida la retención.")
+        else:
+            print(f"   [!] No se pudo leer la retención: {str(e)[:160]}")
+        return False
+
+    cambiado = 0
+    for vid, _vistas, seg, pct in filas:
+        if not pct:
+            continue
+        info = stats.setdefault(vid, {})
+        info.update({"pct_visto": round(float(pct), 1), "seg_vistos": round(float(seg), 1), "ret_ts": ahora})
+        duracion = float(seg) / (float(pct) / 100.0)
+        try:  # curva: qué parte de la audiencia sigue en cada 10 % del vídeo (>100 % = la gente lo repite)
+            puntos = _consulta_analytics(servicio, metrics="audienceWatchRatio", dimensions="elapsedVideoTimeRatio",
+                                         filters=f"video=={vid}").get("rows") or []
+            if puntos:
+                def en(x):
+                    return min(puntos, key=lambda r: abs(float(r[0]) - x))[1]
+                info["curva"] = [round(float(en(x / 10)) * 100) for x in range(0, 11)]
+                info["ret_3s"] = round(float(en(min(1.0, 3.0 / max(duracion, 3.0)))) * 100)
+        except Exception:
+            pass
+        cambiado += 1
+    for vid in ids:  # sin filas = YouTube aún no tiene datos: se vuelve a probar mañana
+        stats.setdefault(vid, {}).setdefault("ret_ts", 0)
+        if not any(f[0] == vid for f in filas):
+            stats[vid]["ret_ts"] = ahora - 8 * 3600
+    if cambiado:
+        print(f"   ⏱️ Retención actualizada de {cambiado} vídeos.")
+    return cambiado > 0
 
 
 def videos_con_stats(videos):
@@ -1024,8 +1110,26 @@ def imprimir_resumen(videos, detallado=False):
     print(f"   📊 {len(datos)} vídeos con datos · mediana {fmt(statistics.median(vistas))} visitas · récord {fmt(vistas[-1])}")
     for v in sorted(datos, key=lambda x: x["views"], reverse=True)[: (10 if detallado else 3)]:
         print(f"      🔥 {fmt(v['views']):>9} · {v.get('formato', '?'):<13} · {recortar(v.get('titulo') or v.get('personaje'), 60)}")
+    con_ret = [v for v in datos if isinstance(v.get("pct_visto"), (int, float))]
+    if con_ret:
+        print(f"   ⏱️ Retención: de media se ve el {statistics.median(v['pct_visto'] for v in con_ret):.0f} % del vídeo "
+              f"({len(con_ret)} vídeos con datos)")
     if not detallado:
         return
+    if con_ret:
+        print("   Retención por vídeo (% visto · % que sigue a los 3 s · curva cada 10 %):")
+        for v in sorted(con_ret, key=lambda x: -x["pct_visto"])[:12]:
+            r3 = f"{v['ret_3s']:>3} %" if isinstance(v.get("ret_3s"), (int, float)) else "  ? "
+            curva = " ".join(str(x) for x in (v.get("curva") or []))
+            print(f"      {v['pct_visto']:>5.1f} % · {r3} · {recortar(v.get('titulo') or v.get('personaje'), 40):<40} {curva}")
+        por_version = defaultdict(list)
+        for v in con_ret:
+            por_version[v.get("montaje") or "v1"].append(v)
+        if len(por_version) > 1:
+            print("   Comparación por versión del montaje (mediana):")
+            for ver, l in sorted(por_version.items()):
+                print(f"      {ver}: {statistics.median(x['pct_visto'] for x in l):.0f} % visto · "
+                      f"{fmt(statistics.median(x['views'] for x in l))} visitas  ({len(l)} vídeos)")
     por_formato = defaultdict(list)
     for v in datos:
         por_formato[v.get("formato", "?")].append(v["views"])
@@ -1559,12 +1663,12 @@ def normalizar_guion(datos, plan):
         texto = limitar_resaltados(limpiar_texto(e.get("texto")))
         if len(texto.split()) < 3:
             return None
-        consultas = [sin_asteriscos(q) for q in (e.get("imagenes") or []) if sin_asteriscos(q)]
+        consultas = list(dict.fromkeys(sin_asteriscos(q) for q in (e.get("imagenes") or []) if sin_asteriscos(q)))
         if not consultas:
             consultas = [f"{personaje} comic art"]
         if len(consultas) < 2:
             consultas.append(f"{consultas[0]} comic panel")
-        limpias.append({"texto": texto, "imagenes": consultas[:2]})
+        limpias.append({"texto": texto, "imagenes": consultas[:MAX_IMAGENES_ESCENA]})
 
     universo = universo_de(personaje) or (datos.get("universo") if datos.get("universo") in ("Marvel", "DC") else "Marvel")
     titulo = sin_asteriscos(datos.get("titulo_youtube")).replace("<", "").replace(">", "")
@@ -1572,6 +1676,12 @@ def normalizar_guion(datos, plan):
     if plan.get("parte") and f"(parte {plan['parte']})" not in titulo.lower():
         titulo = f"{titulo[:88].rstrip()} (Parte {plan['parte']})"
     rotulo = limpiar_texto(datos.get("titulo_pantalla")) or " ".join(sin_asteriscos(limpias[0]["texto"]).split()[:6])
+
+    gancho = limpias[0]["texto"].lstrip("*¡ ")
+    final = limpias[-1]["texto"].rstrip()
+    ya_tiene = any(final.endswith(x) for x in PUENTES_BUCLE)
+    if BUCLE and not ya_tiene and not gancho.startswith("¿"):  # "Y es que ¿y si...?" no suena bien
+        limpias[-1]["texto"] = f"{final} {rng.choice(PUENTES_BUCLE)}"
 
     palabras = sum(len(e["texto"].split()) for e in limpias)
     if palabras > 125:
@@ -1629,6 +1739,8 @@ async def generar_guion(plan, videos, contexto=None):
 BUENAS = ["official", "artwork", "illustration", "comic art", "comic", "poster", "promotional", "promo",
           "movie still", "film still", "scene", "concept art", "character art", "screencap", "wallpaper",
           "cover", "panel"]
+BANCOS_IMAGENES = ["shutterstock", "istockphoto", "istock", "alamy", "dreamstime", "depositphotos", "123rf",
+                   "gettyimages", "stock adobe", "adobestock", "bigstockphoto", "canstockphoto", "vecteezy", "freepik"]
 MALAS = ["phone", "smartphone", "screenshot", "screen shot", "comic store", "comic shop", "shelf", "shelves",
          "person holding", "holding comic", "bookstore", "store", "shopping", "advertisement", "advertising",
          "banner", "tracking", "restaurant", "hotel", "football", "soccer", "basketball", "hockey", "calendar",
@@ -1768,6 +1880,8 @@ def puntuacion_imagen(resultado, personaje, consulta):
 
     score += 7 * sum(1 for p in BUENAS if p in texto)
     score -= 30 * sum(1 for p in MALAS if f" {p} " in con_espacios)
+    if any(f" {p} " in con_espacios for p in BANCOS_IMAGENES):
+        score -= 100  # fotos de stock: marca de agua y casi nunca son de cómic
     try:
         w, h = int(resultado.get("width") or 0), int(resultado.get("height") or 0)
         if w and h:
@@ -1811,6 +1925,9 @@ def crear_consultas_busqueda(personaje, consulta, es_apertura):
     return resultado
 
 
+_cache_busquedas = {}
+
+
 async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usados, urls_usadas, es_apertura=False):
     print(f"   🔎 Imagen: {recortar(consulta, 60)}")
     minimo_score = 45 if es_apertura else 15
@@ -1822,14 +1939,18 @@ async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usado
         return False
 
     for q in crear_consultas_busqueda(personaje, consulta, es_apertura):
-        try:
-            await asyncio.sleep(0.6)
+        if q in _cache_busquedas:
+            resultados = _cache_busquedas[q]
+        else:
             try:
-                resultados = list(buscador.images(q, region="us-en", safesearch="moderate", max_results=25, backend="bing"))
-            except TypeError:
-                resultados = list(buscador.images(q, max_results=25))
-        except Exception:
-            continue
+                await asyncio.sleep(0.6)
+                try:
+                    resultados = list(buscador.images(q, region="us-en", safesearch="moderate", max_results=25, backend="bing"))
+                except TypeError:
+                    resultados = list(buscador.images(q, max_results=25))
+            except Exception:
+                continue
+            _cache_busquedas[q] = resultados
         for r in resultados:
             url = r.get("image")
             if url and url not in urls_usadas and url not in vistas:
@@ -2118,6 +2239,20 @@ def crear_clip_subtitulo(estados, duracion, dur_pop=0.12):
     clip = VideoClip(frame_function=lambda t: fotograma(t)[0], duration=duracion)
     mascara = VideoClip(frame_function=lambda t: fotograma(t)[1], is_mask=True, duration=duracion)
     return clip.with_mask(mascara)
+
+
+def repartir_cortes(duracion, n, inicios_subtitulos, iman=0.35):
+    """Divide la escena en n tramos iguales y pega cada corte al subtítulo más cercano (cortar justo cuando
+    entra una palabra nueva se nota más rítmico). Devuelve [(inicio, fin), ...]."""
+    cortes = []
+    for k in range(1, n):
+        t = duracion * k / n
+        cerca = [x for x in inicios_subtitulos if abs(x - t) <= iman]
+        cortes.append(min(cerca, key=lambda x: abs(x - t)) if cerca else t)
+    bordes = [0.0] + cortes + [duracion]
+    for k in range(1, len(bordes)):  # ningún tramo de menos de 0,6 s
+        bordes[k] = min(max(bordes[k], bordes[k - 1] + 0.6), duracion)
+    return [(a, b) for a, b in zip(bordes, bordes[1:]) if b - a > 0.05]
 
 
 def filtrar_golpes(tiempos, duracion, es_apertura):
@@ -2439,10 +2574,23 @@ async def montar_video(datos):
         print(f"\n--- ESCENA {i + 1}/{len(escenas)} ---")
         voz, duracion = cargar_voz(rutas_audio[i], marcas_todas[i])
 
+        chunks = dividir_en_chunks_dinamicos(escena["texto"])
+        tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
+
+        # Una imagen cada ~SEG_POR_IMAGEN. Las 2 primeras son obligatorias (búsqueda → IA → reutilizar);
+        # las extra solo si la búsqueda encuentra algo nuevo: si no, ese tramo se funde con el anterior.
+        consultas = escena["imagenes"]
+        n_imgs = max(2, min(MAX_IMAGENES_ESCENA, round(duracion / SEG_POR_IMAGEN)))
         rutas_imgs = []
-        for j, consulta in enumerate(escena["imagenes"][:2], start=1):
-            ruta = f"cache/imagen_{i}_{j}.jpg"
+        for j in range(n_imgs):
+            consulta = consultas[j % len(consultas)]
+            ruta = f"cache/imagen_{i}_{j + 1}.jpg"
             ok = await buscar_imagen_dinamica(personaje, consulta, ruta, hashes_usados, urls_usadas, es_apertura)
+            if j >= 2:
+                if ok:
+                    imagenes_buenas.append(ruta)
+                    rutas_imgs.append(ruta)
+                continue
             if not ok:
                 ok = await generar_imagen_ia(personaje, consulta, ruta, hashes_usados)
             if ok:
@@ -2451,14 +2599,13 @@ async def montar_video(datos):
                 generar_imagen_emergencia(personaje, ruta)
             rutas_imgs.append(ruta)
 
-        mitad = duracion / 2.0
+        tramos = repartir_cortes(duracion, len(rutas_imgs), [t for t, _ in tiempos])
+        print(f"   🎞️ {len(tramos)} imágenes: cortes en {', '.join(f'{a:.1f}s' for a, _ in tramos[1:]) or '-'}")
         fondo = CompositeVideoClip([
-            crear_clip_visual(rutas_imgs[0], mitad, aplicar_trans=i > 0, movimiento="zoom_in" if es_apertura else None),
-            crear_clip_visual(rutas_imgs[1], duracion - mitad, aplicar_trans=False).with_start(mitad),
+            crear_clip_visual(ruta, b - a, aplicar_trans=(k == 0 and i > 0),
+                              movimiento="zoom_in" if (es_apertura and k == 0) else None).with_start(a)
+            for k, (ruta, (a, b)) in enumerate(zip(rutas_imgs, tramos))
         ], size=(ANCHO, ALTO), bg_color=(0, 0, 0)).with_duration(duracion)
-
-        chunks = dividir_en_chunks_dinamicos(escena["texto"])
-        tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
         pos_y = 380 if es_apertura else 730
         subtitulos, golpes = [], []
         for n, (chunk, (t_inicio, t_dur)) in enumerate(zip(chunks, tiempos)):
@@ -2585,7 +2732,9 @@ async def main():
             print("❌ Sin acceso a YouTube: se cancela antes de gastar tokens y minutos de render.")
             return 1
     if youtube is not None or (args.stats and YOUTUBE_API_KEY):
-        if actualizar_estadisticas(videos, stats, youtube):
+        cambio = actualizar_estadisticas(videos, stats, youtube)
+        cambio = actualizar_retencion(videos, stats) or cambio
+        if cambio:
             guardar_stats(stats)
             aplicar_stats(videos, stats)
     imprimir_resumen(videos, detallado=args.stats)

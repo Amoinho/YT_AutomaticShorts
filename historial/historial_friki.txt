@@ -142,3 +142,19 @@ ESCENA: En Infinity War #1 detuvo a Thanos al abrir un portal que absorbió su G
 ESCENA: Su debilidad es la luz solar directa, que cierra sus portales y lo deja vulnerable, razón por la que evita la exposición prolongada.
 ESCENA: ¿Conocías al 3‑D Man? Dime si crees que su poder tridimensional merece una película en el MCU.
 ----------------------------------------
+FECHA: 2026-11-06 11:58:33
+ID_GUION: eabda0bb203e32b7f5cbc57d639c6389c9cbed12c880f4694f91dcbe990be940
+VIDEO_ID: PSDcz9CrLEg
+PERSONAJE: Aquaman
+FORMATO: what_if
+TITULO: Aquaman sin compasión: la guerra que hundió Europa
+FUENTE: Flashpoint (2011) – Flashpoint #1
+WIKI: Aquaman — Other versions / Flashpoint
+RESUMEN: En Flashpoint, Aquaman sin padre causa guerra, hunde Europa y enfrenta a Wonder Woman.
+ESCENA: Aquaman hundió Europa y mató a 60 millones… sin piedad alguna.
+ESCENA: Todo empezó cuando su padre murió al intentar rescatarlo de los agentes atlantes.
+ESCENA: Sin la guía de su padre, el joven Arthur nunca aprendió compasión y lanzó el ataque a la superficie.
+ESCENA: Wonder Woman intentó detenerlo enviando a Siren y Ocean Master para asesinar a Terra, pero fallaron.
+ESCENA: El momento más brutal: Aquaman hizo que toda la costa occidental de Europa se sumergiera bajo el mar.
+ESCENA: Al final, quedó atrapado en una batalla con Diana; ¿crees que Aquaman merecía su caída?
+----------------------------------------

@@ -208,3 +208,21 @@ ESCENA: Desató una ola de muertos vivientes que aniquiló a los Vengadores y a 
 ESCENA: Nadie pudo detenerlo; solo los héroes alternativos lograron sellar la brecha temporal.
 ESCENA: ¿Crees que el Sentry zombie debería volver a la historia? Cuéntanos. Y es que
 ----------------------------------------
+FECHA: 2026-11-06 13:22:00
+ID_GUION: cfb40df7342d15f7f2f33d335e4ca775cd38d63847815e1bc3e960ee75bdeade
+VIDEO_ID: 4J60XO7Q28g
+PERSONAJE: GTA VI
+FORMATO: vj_secretos
+TEMATICA: videojuegos
+TITULO: El secreto de envejecimiento en GTA VI
+FUENTE: Grand Theft Auto VI (2024)
+WIKI: Grand Theft Auto VI — Research and design
+MONTAJE: v2
+RESUMEN: GTA VI cambia la apariencia al comer, ejercitarse, incluye murales reales y centra la trama en un romance.
+ESCENA: GTA VI hace que tu avatar envejece al comer.
+ESCENA: Rockstar añadió mecánica que cambia la apariencia tras ejercitarse o evadir la policía.
+ESCENA: Más de 50 artistas callejeros diseñaron murales reales para los barrios de Vice City.
+ESCENA: El equipo investigó Miami desde 2015, entrevistando policías, promotores y ex-criminales para capturar su esencia.
+ESCENA: La historia central gira en torno a un romance entre Jason Duval y Lucia Caminos.
+ESCENA: ¿Crees que este amor cambiará la fórmula de GTA? Vota. Y es que
+----------------------------------------

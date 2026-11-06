@@ -2032,8 +2032,10 @@ def etiqueta_plan(plan):
 
 
 def _numeros(texto):
-    """Cifras de un texto sin separadores: '1.500' y '1,500' -> '1500'; '81 million' -> '81'."""
-    return {re.sub(r"[.,]", "", n).lstrip("0") or "0" for n in re.findall(r"\d[\d.,]*\d|\d", str(texto or ""))}
+    """Cifras de un texto sin separadores: '1.500', '1,500' y '1 500' -> '1500'; '81 million' -> '81'.
+    (Groq escribe los miles con espacio, como en español: sin esto '9 860' se leía como '9' y '860'.)"""
+    cifras = re.findall(r"\d{1,3}(?:[   .,]\d{3})+(?!\d)|\d[\d.,]*\d|\d", str(texto or ""))
+    return {re.sub(r"[   .,]", "", n).lstrip("0") or "0" for n in cifras}
 
 
 def cifras_inventadas(datos, contexto, plan):
@@ -2065,6 +2067,14 @@ TITULOS_TRADUCIDOS = {"capitan", "capitana", "princesa", "principe", "doctor", "
                       "profesor", "profesora", "hermano", "hermana", "tio", "tia", "don", "dona", "san", "santa"}
 
 
+ARTICULOS_EN = {"the", "a", "an", "in", "on", "at", "of", "and", "but", "however", "after", "when", "while",
+                "during", "this", "that", "his", "her", "its", "their", "both", "some"}
+
+
+ARTICULOS_ES = {"el", "la", "los", "las", "un", "una", "del", "al", "en", "con", "por", "para", "pero", "cuando",
+                "tras", "este", "esta", "ese", "esa", "sus", "ambos"}
+
+
 def nombres_cambiados(datos, contexto):
     """Nombre + apellido del guion cuyo apellido sí está en los DATOS pero con otro nombre:
     'Hideo Miyazaki' cuando Wikipedia dice 'Hidetaka Miyazaki' (gpt-oss lo hacía a menudo)."""
@@ -2077,8 +2087,10 @@ def nombres_cambiados(datos, contexto):
     errores = []
     for e in datos["escenas"]:
         for nombre, apellido in _NOMBRE_PROPIO.findall(sin_asteriscos(e["texto"])):
-            reales = en_datos.get(apellido, set())
-            if not reales or nombre in reales or normalizar_texto(nombre) in TITULOS_TRADUCIDOS:
+            # "The Carroll" o "However Ito" no son nombres: "El Carroll" es el artículo traducido, no un error
+            reales = {r for r in en_datos.get(apellido, set()) if normalizar_texto(r) not in ARTICULOS_EN}
+            if (not reales or nombre in reales or len(nombre) < 3 or normalizar_texto(nombre) in TITULOS_TRADUCIDOS
+                    or normalizar_texto(nombre) in ARTICULOS_ES):
                 continue
             # Parecido pero distinto = el mismo nombre mal copiado (Hideo/Hidetaka: 0,61). Muy distinto = otra cosa.
             # Traducciones como Princesa/Princess (0,88) se quedan por encima; Masashi/Masahiro (0,80) sí cuenta.

@@ -74,7 +74,14 @@ jobs:
             echo "ℹ️ El historial no ha cambiado."
           else
             git commit -m "Actualizar historial del bot friki"
-            git pull --rebase
-            git push
+            # El bot deja otros archivos modificados (token refrescado, client_secrets, cache...).
+            # Se descartan para que el pull --rebase no falle; solo nos interesa subir historial/.
+            git reset --hard HEAD
+            for i in 1 2 3; do
+              if git pull --rebase && git push; then break; fi
+              if [ "$i" = 3 ]; then echo "❌ No se pudo subir el historial"; exit 1; fi
+              echo "⚠️ Push fallido, reintentando ($i/3)..."
+              sleep 5
+            done
             echo "✅ Historial actualizado correctamente."
           fi

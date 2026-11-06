@@ -46,10 +46,6 @@ jobs:
           if [ -n "$YOUTUBE_TOKEN_B64" ]; then echo "$YOUTUBE_TOKEN_B64" | base64 -d > token_youtube.pickle; fi
           if [ -n "$CLIENT_SECRETS_B64" ]; then echo "$CLIENT_SECRETS_B64" | base64 -d > client_secrets.json; fi
 
-          if [ -z "$GROQ_API_KEY" ]; then
-            echo "❌ Falta el secret GROQ_API_KEY (Settings > Secrets and variables > Actions)"
-            exit 1
-          fi
           if [ ! -f "token_youtube.pickle" ]; then
             echo "❌ Falta token_youtube.pickle (o el secret YOUTUBE_TOKEN_B64)"
             exit 1

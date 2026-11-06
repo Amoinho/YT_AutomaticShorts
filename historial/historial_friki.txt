@@ -191,3 +191,20 @@ ESCENA: En ese número convirtió una simple placa de metal en flecha y derribó
 ESCENA: No la usa siempre porque los Pym particles son limitados y prefiere su arco tradicional.
 ESCENA: ¿Crees que Hawkeye es el verdadero francotirador más letal? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-06 12:45:13
+ID_GUION: 7900895006684491be97f3c007dce1231259ef12b5a168247ae88c8cdcfe13b6
+VIDEO_ID: wgsue8yUCs4
+PERSONAJE: Sentry
+FORMATO: version_rota
+TITULO: La versión zombie de Sentry que destruyó el multiverso
+FUENTE: Marvel Zombies #1 (2005) – Sentry as patient zero of the zombie outbreak
+WIKI: Sentry (Robert Reynolds) — Other versions
+MONTAJE: v2
+RESUMEN: Sentry se infecta como paciente cero, adquiere poderes zombificados y causa una plaga que amenaza todo el multiverso.
+ESCENA: El Sentry se volvió la plaga que acabó con millones de héroes.
+ESCENA: En Marvel Zombies #1 (2005), su futuro yo viaja al pasado y lo infecta.
+ESCENA: Al volverse zombi, conserva su fuerza infinita y la energía del Void.
+ESCENA: Desató una ola de muertos vivientes que aniquiló a los Vengadores y a los X-Men.
+ESCENA: Nadie pudo detenerlo; solo los héroes alternativos lograron sellar la brecha temporal.
+ESCENA: ¿Crees que el Sentry zombie debería volver a la historia? Cuéntanos. Y es que
+----------------------------------------

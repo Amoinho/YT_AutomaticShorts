@@ -158,3 +158,19 @@ ESCENA: Wonder Woman intentó detenerlo enviando a Siren y Ocean Master para ase
 ESCENA: El momento más brutal: Aquaman hizo que toda la costa occidental de Europa se sumergiera bajo el mar.
 ESCENA: Al final, quedó atrapado en una batalla con Diana; ¿crees que Aquaman merecía su caída?
 ----------------------------------------
+FECHA: 2026-11-06 12:03:01
+ID_GUION: 5425c782293b7259d447676c888c39dff5327484edf605cf6e22d14e7c66d005
+VIDEO_ID: fPLmHkGl7N0
+PERSONAJE: Joker
+FORMATO: absurdo
+TITULO: Joker, embajador iraní en la ONU con inmunidad diplomática
+FUENTE: Joker #1 (1999)
+WIKI: Joker (character) — Character biography
+RESUMEN: Joker fue nombrado embajador iraní en la ONU, intentó envenenar a los delegados y fue detenido por Batman y Superman.
+ESCENA: Joker nombrado embajador iraní en la ONU, obtuvo inmunidad.
+ESCENA: El ayatolá Khomeini lo designó tras una serie de atentados, buscando aprovechar su locura para desestabilizar.
+ESCENA: Joker intentó envenenar a los delegados de la ONU con gas mortal oculto en su sonrisa.
+ESCENA: Batman y Superman lo confrontaron, destruyeron el dispositivo y lo entregaron a la justicia.
+ESCENA: Sin inmunidad, Joker fue arrestado, devuelto a Arkham Asylum donde volvió a planear su caos.
+ESCENA: ¿Crees que la ONU debería contratar villanos en su seguridad? Cuéntanos.
+----------------------------------------

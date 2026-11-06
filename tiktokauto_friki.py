@@ -53,6 +53,7 @@ from moviepy import (
     VideoClip,
     concatenate_videoclips,
     concatenate_audioclips,
+    vfx,
 )
 
 
@@ -83,7 +84,8 @@ VELOCIDAD_TTS = os.getenv("VELOCIDAD_TTS", "+16%")
 ANCHO, ALTO, FPS = 720, 1280, 30
 FUENTE_W, FUENTE_H = 900, 1600      # imágenes guardadas algo más grandes: el zoom no pierde nitidez
 TOTAL_ESCENAS = 6
-MOSTRAR_ROTULO = True                # titular fijo arriba: da contexto a quien entra a mitad del vídeo
+MOSTRAR_ROTULO = True                # titular arriba solo al principio del vídeo (luego deja ver las imágenes)
+DURACION_ROTULO, FUNDIDO_ROTULO = 3.5, 0.4   # segundos en pantalla y fundido de salida
 Y_ROTULO, ALTO_ROTULO = 95, 230
 
 PROB_NICHO = 0.10          # personajes desconocidos (antes 25%: son los vídeos que menos visitas traen)
@@ -2376,8 +2378,10 @@ async def montar_video(datos):
             crear_clip_visual(rutas_imgs[0], mitad, aplicar_trans=i > 0, movimiento="zoom_in" if es_apertura else None),
             crear_clip_visual(rutas_imgs[1], duracion - mitad, aplicar_trans=False).with_start(mitad),
         ]
-        if rotulo:
-            elementos.append(ImageClip(rotulo).with_duration(duracion).with_position((0, Y_ROTULO)))
+        if rotulo and es_apertura:
+            dur_rotulo = min(duracion, DURACION_ROTULO)
+            elementos.append(ImageClip(rotulo).with_duration(dur_rotulo).with_position((0, Y_ROTULO))
+                             .with_effects([vfx.CrossFadeOut(min(FUNDIDO_ROTULO, dur_rotulo / 2))]))
 
         chunks = dividir_en_chunks_dinamicos(escena["texto"])
         tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)

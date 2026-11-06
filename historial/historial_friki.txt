@@ -226,3 +226,21 @@ ESCENA: El equipo investigó Miami desde 2015, entrevistando policías, promotor
 ESCENA: La historia central gira en torno a un romance entre Jason Duval y Lucia Caminos.
 ESCENA: ¿Crees que este amor cambiará la fórmula de GTA? Vota. Y es que
 ----------------------------------------
+FECHA: 2026-11-06 20:00:46
+ID_GUION: 55538e5e6fb02ce4c00e0ce7ac47a00c4db3202df75023d13817288d9f123920
+VIDEO_ID: lSS0j3s4y3Y
+PERSONAJE: Green Goblin
+FORMATO: tragedia
+TEMATICA: comics
+TITULO: El día que el Duende Verde perdió todo
+FUENTE: The Amazing Spider-Man #122 (1973) – Gathering of Five aftermath
+WIKI: Green Goblin — Fictional character biography / Nameless construct
+MONTAJE: v2
+RESUMEN: Norman Osborn pierde la fórmula del Duende Verde, busca a Liz Allan, se desenmascara y se vuelve protoplasma.
+ESCENA: El Duende Verde perdió su fórmula y se volvió protoplasma… ¿cómo llegó allí?
+ESCENA: Después del Gathering de Cinco, Norman quedó sin acceso a la Goblin Fórmula que lo mantenía estable.
+ESCENA: Desesperado, buscó a Liz Allan, creyendo que ella podría curarle la degeneración.
+ESCENA: Spider-Man lo detuvo, y el Goblin, furioso, se quitó la máscara frente a él.
+ESCENA: Al quedar sin la fórmula, su cuerpo colapsó en una masa de protoplasma, desapareciendo para siempre.
+ESCENA: Una caída irreversible. ¿Crees que Norman alguna vez podrá volver? Y recuerda que
+----------------------------------------

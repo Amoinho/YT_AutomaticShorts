@@ -10,3 +10,6 @@ video/
 cookies.txt
 token_youtube_b64.txt
 .env
+
+# Muestras de voz para comparar (no van al repo)
+pruebas_voz/

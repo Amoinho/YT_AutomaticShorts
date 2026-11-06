@@ -81,8 +81,24 @@ NOMBRE_CANAL = "CuriosGeekeras"
 # Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
 # de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle.
 VERSION_MONTAJE = "v2"
-VOZ_TTS = os.getenv("VOZ_TTS", "es-ES-AlvaroNeural")
-VELOCIDAD_TTS = os.getenv("VELOCIDAD_TTS", "+16%")
+VOZ_TTS = "es-ES-AlvaroNeural"
+VELOCIDAD_TTS = 16          # % más rápido que la voz normal (ritmo de Short)
+# Ritmo como una persona: el gancho entra con más energía y el final (pregunta) va algo más pausado
+AJUSTE_VELOCIDAD_GANCHO, AJUSTE_VELOCIDAD_FINAL = +4, -5
+# Tratamiento de la voz con FFmpeg (gratis, en local): ecualizador de locutor, menos 's' chillonas y compresión
+# para que suene presente y constante como la de un YouTuber. No cambia la duración: el karaoke sigue cuadrando.
+TRATAR_VOZ = True
+CADENA_VOZ = ",".join([
+    "highpass=f=75",                                         # fuera retumbes
+    "equalizer=f=140:width_type=o:width=1.2:g=2.5",          # cuerpo, voz de locutor
+    "equalizer=f=320:width_type=o:width=1:g=-2.5",           # quita el sonido 'de caja'
+    "equalizer=f=3200:width_type=o:width=1.4:g=3",           # presencia: se entiende mejor en el móvil
+    "equalizer=f=9000:width_type=o:width=1.5:g=1.5",         # aire
+    "deesser=i=0.4",                                         # suaviza las 's'
+    "acompressor=threshold=-26dB:ratio=4:attack=3:release=60:makeup=9dB:knee=4",
+    "volume=6dB",
+    "alimiter=limit=0.89:attack=2:release=50:level=disabled",
+])
 
 ANCHO, ALTO, FPS = 720, 1280, 30
 FUENTE_W, FUENTE_H = 900, 1600      # imágenes guardadas algo más grandes: el zoom no pierde nitidez
@@ -597,12 +613,32 @@ def limpiar_texto_para_voz(texto):
     return texto_audio.strip()
 
 
-async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio):
+def velocidad_escena(i, total):
+    v = VELOCIDAD_TTS + (AJUSTE_VELOCIDAD_GANCHO if i == 0 else AJUSTE_VELOCIDAD_FINAL if i == total - 1 else 0)
+    return f"{v:+d}%"
+
+
+def tratar_voz(ruta_audio):
+    """Aplica CADENA_VOZ al mp3 en el sitio. Si FFmpeg falla, se queda la voz original."""
+    if not TRATAR_VOZ:
+        return
+    try:
+        import subprocess
+        import imageio_ffmpeg
+        tmp = ruta_audio + ".tratada.mp3"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", ruta_audio, "-af", CADENA_VOZ,
+                        "-ar", "24000", "-b:a", "160k", tmp], check=True, timeout=60)
+        os.replace(tmp, ruta_audio)
+    except Exception as e:
+        print(f"   [!] No se pudo tratar la voz (se usa la original): {e}")
+
+
+async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio, velocidad=None):
     sig = inspect.signature(edge_tts.Communicate.__init__)
     kwargs = {
         "text": texto_limpio_audio,
         "voice": VOZ_TTS,
-        "rate": VELOCIDAD_TTS,
+        "rate": velocidad or f"{VELOCIDAD_TTS:+d}%",
         "pitch": "+0Hz",
         "volume": "+25%",
     }
@@ -626,6 +662,7 @@ async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio):
                 raise RuntimeError("Audio vacío recibido de Edge-TTS.")
             with open(ruta_audio, "wb") as f:
                 f.write(audio_bytes)
+            tratar_voz(ruta_audio)
             return marcas_palabras
         except Exception:
             if intento_voz == 3:
@@ -2560,7 +2597,8 @@ async def montar_video(datos):
     print("\n🎙️ Generando las voces (en paralelo)...")
     rutas_audio = [f"cache/audio_{i}.mp3" for i in range(len(escenas))]
     marcas_todas = await asyncio.gather(*[
-        generar_voz_con_tiempos(limpiar_texto_para_voz(e["texto"]), ruta) for e, ruta in zip(escenas, rutas_audio)
+        generar_voz_con_tiempos(limpiar_texto_para_voz(e["texto"]), ruta, velocidad_escena(i, len(escenas)))
+        for i, (e, ruta) in enumerate(zip(escenas, rutas_audio))
     ])
 
     rotulo = crear_rotulo(datos.get("titulo_pantalla"), personaje) if MOSTRAR_ROTULO else None

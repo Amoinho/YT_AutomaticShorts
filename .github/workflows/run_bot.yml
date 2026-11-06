@@ -36,28 +36,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Preparar credenciales
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
-          CLIENT_SECRETS_B64: ${{ secrets.CLIENT_SECRETS_B64 }}
+      # Las claves van en el código y el token en token_youtube.pickle (repo privado: sin secrets)
+      - name: Comprobar credenciales
         run: |
-          # Opcional: si guardas el token como secret (recomendado), se usa ese en vez del archivo del repo
-          if [ -n "$YOUTUBE_TOKEN_B64" ]; then echo "$YOUTUBE_TOKEN_B64" | base64 -d > token_youtube.pickle; fi
-          if [ -n "$CLIENT_SECRETS_B64" ]; then echo "$CLIENT_SECRETS_B64" | base64 -d > client_secrets.json; fi
-
           if [ ! -f "token_youtube.pickle" ]; then
-            echo "❌ Falta token_youtube.pickle (o el secret YOUTUBE_TOKEN_B64)"
+            echo "❌ Falta token_youtube.pickle en el repositorio (créalo con obtener_token.py)"
             exit 1
           fi
           echo "✅ Credenciales listas"
 
       - name: Generar y publicar Short
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          # Opcional (Settings > Secrets and variables > Actions > Variables): URL de tu canal, para Wikipedia
-          WIKI_CONTACTO: ${{ vars.WIKI_CONTACTO }}
           PYTHONUNBUFFERED: "1"
         run: python tiktokauto_friki.py
 

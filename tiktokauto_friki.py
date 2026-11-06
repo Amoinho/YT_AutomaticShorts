@@ -12,10 +12,8 @@ Uso:
   python tiktokauto_friki.py --guion F.json  Monta un guion ya generado (0 tokens)
   python tiktokauto_friki.py --stats         Actualiza y muestra qué personajes y formatos funcionan
 
-Variables de entorno:
-  GROQ_API_KEY      obligatoria para generar guiones (en GitHub: Settings > Secrets and variables > Actions)
-  YOUTUBE_API_KEY   opcional: permite leer las visitas aunque el token solo tenga permiso de subida
-  MODELO_GUION, ESFUERZO_RAZONAMIENTO, VOZ_TTS, VELOCIDAD_TTS   opcionales
+Claves: van escritas en este archivo (GROQ_API_KEY, YOUTUBE_API_KEY) y el token de YouTube en token_youtube.pickle.
+El repositorio es privado: no se usan los secrets de GitHub.
 """
 
 import os
@@ -63,7 +61,7 @@ from moviepy import (
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-GROQ_API_KEY = (os.getenv("GROQ_API_KEY") or "").strip() or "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"
+GROQ_API_KEY = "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"
 MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
 # gpt-oss "piensa" antes de responder y esos tokens se cobran como salida.
 # "low" basta para escribir un guion de 30 s y gasta muchísimo menos que el valor por defecto ("medium").
@@ -71,7 +69,8 @@ ESFUERZO_RAZONAMIENTO = os.getenv("ESFUERZO_RAZONAMIENTO", "low")
 MAX_TOKENS_GUION = 3000
 INTENTOS_GUION = 3
 
-YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
+# Opcional: clave de la YouTube Data API para leer visitas aunque el token falle. Pégala aquí si la tienes.
+YOUTUBE_API_KEY = ""
 SCOPES_YOUTUBE = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",  # para leer visitas y aprender qué funciona
@@ -1002,7 +1001,7 @@ def actualizar_estadisticas(videos, stats, youtube):
             texto = str(e)
             if nombre == "token" and ("insufficient" in texto.lower() or "403" in texto):
                 print("   ℹ️ El token de YouTube solo tiene permiso de subida. Para que el bot aprenda de tus visitas,\n"
-                      "      ejecuta obtener_token.py otra vez (o crea el secret YOUTUBE_API_KEY).")
+                      "      ejecuta obtener_token.py otra vez y sube el token_youtube.pickle nuevo al repositorio.")
             else:
                 print(f"   [!] No se pudieron leer las visitas ({nombre}): {texto[:160]}")
             continue
@@ -1048,8 +1047,8 @@ def actualizar_retencion(videos, stats):
         if "accessnotconfigured" in texto or "has not been used" in texto or "is disabled" in texto:
             print("   ℹ️ Activa la 'YouTube Analytics API' en Google Cloud Console (mismo proyecto que client_secrets.json).")
         elif "insufficient" in texto or "scope" in texto or "forbidden" in texto:
-            print("   ℹ️ Sin permiso de YouTube Analytics: ejecuta obtener_token.py otra vez y actualiza el secret\n"
-                  "      YOUTUBE_TOKEN_B64 (o token_youtube.pickle) para que el bot mida la retención.")
+            print("   ℹ️ Sin permiso de YouTube Analytics: ejecuta obtener_token.py otra vez y sube el\n"
+                  "      token_youtube.pickle nuevo al repositorio para que el bot mida la retención.")
         else:
             print(f"   [!] No se pudo leer la retención: {str(e)[:160]}")
         return False
@@ -1234,7 +1233,7 @@ def planificar_video(videos):
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 # Wikipedia pide que los bots se identifiquen. Opcional: pon en WIKI_CONTACTO la URL de tu canal (menos bloqueos 429).
-WIKI_CONTACTO = os.getenv("WIKI_CONTACTO", "").strip()
+WIKI_CONTACTO = ""
 WIKI_HEADERS = {"User-Agent": f"CuriosGeekerasBot/1.0 ({WIKI_CONTACTO or 'YouTube Shorts sobre comics'}) python-requests"}
 MAX_CONTEXTO = 2600  # caracteres de Wikipedia por guion
 
@@ -1549,8 +1548,7 @@ def cliente_groq():
     global _cliente_groq
     if _cliente_groq is None:
         if not GROQ_API_KEY:
-            raise RuntimeError("Falta GROQ_API_KEY. Defínela como variable de entorno "
-                               "(en GitHub: Settings > Secrets and variables > Actions > New repository secret).")
+            raise RuntimeError("Falta GROQ_API_KEY: pégala al principio de tiktokauto_friki.py.")
         from groq import Groq
         _cliente_groq = Groq(api_key=GROQ_API_KEY, max_retries=2)
     return _cliente_groq

@@ -1,5 +1,4 @@
 import os
-import base64
 import pickle
 from google_auth_oauthlib.flow import InstalledAppFlow
 
@@ -19,12 +18,6 @@ credentials = flow.run_local_server(port=0, prompt="consent")
 with open("token_youtube.pickle", "wb") as f:
     pickle.dump(credentials, f)
 
-with open("token_youtube.pickle", "rb") as f:
-    token_b64 = base64.b64encode(f.read()).decode("ascii")
-with open("token_youtube_b64.txt", "w", encoding="ascii") as f:
-    f.write(token_b64)
-
 print("✅ ARCHIVO 'token_youtube.pickle' CREADO CON ÉXITO.")
-print("Opción recomendada: copia el contenido de token_youtube_b64.txt en un secret de GitHub")
-print("llamado YOUTUBE_TOKEN_B64 (Settings > Secrets and variables > Actions) y borra el .txt.")
-print("Opción rápida: sube token_youtube.pickle al repositorio como hasta ahora.")
+print("Ahora súbelo al repositorio para que lo use GitHub Actions:")
+print('   git add token_youtube.pickle && git commit -m "Nuevo token de YouTube" && git push')

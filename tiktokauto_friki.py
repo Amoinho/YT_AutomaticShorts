@@ -1927,6 +1927,13 @@ def generar_imagen_emergencia(personaje, ruta_destino):
 # ============================================================
 
 AMARILLO, BLANCO = "#FFEA00", "#FFFFFF"
+# Subtítulos karaoke: la palabra que se está diciendo lleva una caja de color detrás
+KARAOKE = True
+COLOR_CAJA_KARAOKE = "#FF1F4B"
+# Golpes visuales en las palabras clave (*palabra*): zoom rápido + temblor + destello
+GOLPES = True
+DUR_GOLPE, ZOOM_GOLPE, TEMBLOR_GOLPE, DESTELLO_GOLPE = 0.28, 0.09, 14, 0.35
+SEPARACION_GOLPES, MAX_GOLPES_ESCENA = 1.2, 3
 
 RUTAS_FUENTES = [
     os.path.join(BASE_DIR, "fuentes", "Anton-Regular.ttf"),   # incluida en el repo (estilo Impact, licencia OFL)
@@ -2013,7 +2020,9 @@ def cargar_fuente(texto, max_width=570, es_apertura=False):
     return fuente(36)
 
 
-def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
+def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False, activa=None):
+    """Dibuja el subtítulo. 'activa' = índice de la palabra que se está diciendo (karaoke): lleva caja detrás.
+    La maquetación no depende de 'activa', así que las palabras no se mueven al cambiar de una a otra."""
     max_ancho_seguro = 570
     font = cargar_fuente(texto_crudo.replace("*", ""), max_width=max_ancho_seguro, es_apertura=es_apertura)
     tokens = [{"text": w.replace("*", "").upper(), "color": AMARILLO if "*" in w else BLANCO}
@@ -2041,11 +2050,16 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
         alturas.append(bbox[3] - bbox[1])
     y = (350 - (sum(alturas) + (len(lines) - 1) * 14)) // 2
 
+    k = 0
     for i, line in enumerate(lines):
         x = (ANCHO - draw.textlength(" ".join(t["text"] for t in line), font=font)) / 2
         for t in line:
+            if k == activa:
+                x0, y0, x1, y1 = draw.textbbox((x, y), t["text"], font=font, stroke_width=6)
+                draw.rounded_rectangle((x0 - 10, y0 - 6, x1 + 10, y1 + 6), radius=16, fill=COLOR_CAJA_KARAOKE)
             draw.text((x, y), t["text"], font=font, fill=t["color"], stroke_width=6, stroke_fill="black")
             x += draw.textlength(t["text"], font=font) + space_width
+            k += 1
         y += alturas[i] + 14
 
     ruta = f"cache/subtitulo_{indice}.png"
@@ -2053,17 +2067,44 @@ def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False):
     return ruta
 
 
-def crear_clip_subtitulo(ruta_png, duracion, dur_pop=0.12):
-    """Subtítulo con efecto 'pop'. Los fotogramas se precalculan: antes se redimensionaba con LANCZOS
-    en cada frame aunque la animación ya hubiera terminado."""
-    img = Image.open(ruta_png).convert("RGBA")
+def palabras_subtitulo(chunk):
+    """Las mismas palabras (y en el mismo orden) que dibuja crear_subtitulo_rich_text."""
+    return [w for w in chunk.split() if w.replace("*", "")]
+
+
+def tiempos_palabras(palabras, t_inicio, t_dur, marcas):
+    """Segundo (dentro de la escena) en que empieza cada palabra del subtítulo. Usa las marcas de Edge-TTS
+    si cuadran con el número de palabras; si no (números, siglas...), reparte por longitud."""
+    if not palabras:
+        return []
+    t_fin = t_inicio + t_dur
+    dentro = [m["start"] for m in (marcas or []) if t_inicio - 0.05 <= m["start"] < t_fin - 0.02]
+    if len(dentro) == len(palabras):
+        return [t_inicio] + [max(t_inicio, x) for x in dentro[1:]]
+    largos = [max(len(re.sub(r"[^\wáéíóúüñÁÉÍÓÚÜÑ]", "", p)), 1) for p in palabras]
+    inicios, acumulado = [], 0
+    for largo in largos:
+        inicios.append(t_inicio + t_dur * acumulado / sum(largos))
+        acumulado += largo
+    return inicios
+
+
+def crear_clip_subtitulo(estados, duracion, dur_pop=0.12):
+    """Subtítulo con efecto 'pop' al aparecer. 'estados' = ruta PNG o lista de (ruta PNG, segundo en que empieza),
+    una por palabra activa (karaoke). Los fotogramas se precalculan para que el render no se frene."""
+    if isinstance(estados, str):
+        estados = [(estados, 0.0)]
+    imagenes = [(Image.open(r).convert("RGBA"), t) for r, t in estados]
+    finales = [(np.array(im.convert("RGB")), np.asarray(im.getchannel("A"), dtype=np.float32) / 255.0)
+               for im, _ in imagenes]
+    img = imagenes[0][0]
     w, h = img.size
-    final = (np.array(img.convert("RGB")), np.asarray(img.getchannel("A"), dtype=np.float32) / 255.0)
     cache = {}
 
     def fotograma(t):
-        if t >= dur_pop:
-            return final
+        if t >= dur_pop or (len(imagenes) > 1 and t >= imagenes[1][1]):
+            k = max(j for j, (_, inicio) in enumerate(imagenes) if j == 0 or t >= inicio)
+            return finales[k]
         escala = round(1.12 - (t / dur_pop) * 0.12, 3)
         if escala not in cache:
             nw, nh = int(w * escala), int(h * escala)
@@ -2077,6 +2118,46 @@ def crear_clip_subtitulo(ruta_png, duracion, dur_pop=0.12):
     clip = VideoClip(frame_function=lambda t: fotograma(t)[0], duration=duracion)
     mascara = VideoClip(frame_function=lambda t: fotograma(t)[1], is_mask=True, duration=duracion)
     return clip.with_mask(mascara)
+
+
+def filtrar_golpes(tiempos, duracion, es_apertura):
+    """Como mucho MAX_GOLPES_ESCENA por escena y separados: si todo golpea, nada destaca."""
+    elegidos = []
+    for t in sorted(tiempos):
+        if (es_apertura and t < 0.35) or t > duracion - 0.15:
+            continue  # en la apertura ya suena el golpe inicial
+        if elegidos and t - elegidos[-1] < SEPARACION_GOLPES:
+            continue
+        elegidos.append(t)
+    return elegidos[:MAX_GOLPES_ESCENA]
+
+
+def aplicar_golpes(clip, golpes):
+    """Zoom de golpe que vuelve suave, temblor que se apaga y destello blanco breve en cada golpe.
+    Fuera de los golpes devuelve el fotograma tal cual (no frena el render)."""
+    def efecto(get_frame, t):
+        frame = get_frame(t)
+        pasados = [t - g for g in golpes if 0 <= t - g < DUR_GOLPE]
+        if not pasados:
+            return frame
+        d = min(pasados)
+        k = 1.0 - d / DUR_GOLPE                       # 1 justo en el golpe -> 0 al acabar
+        h, w = frame.shape[:2]
+        temblor = TEMBLOR_GOLPE * k
+        zoom = 1.0 + ZOOM_GOLPE * k * k + 2.2 * temblor / w   # margen para que el temblor no deje bordes negros
+        vw, vh = w / zoom, h / zoom
+        n = int(t * FPS)
+        x0 = min(max((w - vw) / 2 + temblor * np.sin(n * 2.7), 0), w - vw)
+        y0 = min(max((h - vh) / 2 + temblor * np.cos(n * 1.9), 0), h - vh)
+        salida = np.asarray(Image.fromarray(frame).transform((w, h), Image.Transform.EXTENT,
+                                                             data=(x0, y0, x0 + vw, y0 + vh),
+                                                             resample=Image.Resampling.BILINEAR))
+        if d < 0.1:
+            a = DESTELLO_GOLPE * (1 - d / 0.1)
+            salida = (salida * (1 - a) + 255 * a).astype(np.uint8)
+        return salida
+
+    return clip.transform(efecto)
 
 
 def crear_rotulo(texto, personaje, ruta="cache/rotulo.png"):
@@ -2238,9 +2319,6 @@ def efecto_para_escena(i, duracion, impactos, whooshes):
         if i > 0 and whooshes:
             sfx = AudioFileClip(rng.choice(whooshes))
             return sfx.subclipped(0, min(0.6, sfx.duration, duracion)).with_volume_scaled(0.22)
-        if i == 3 and impactos:
-            sfx = AudioFileClip(rng.choice(impactos))
-            return sfx.subclipped(0, min(0.45, sfx.duration, duracion)).with_volume_scaled(0.18)
     except Exception:
         return None
     return None
@@ -2374,26 +2452,51 @@ async def montar_video(datos):
             rutas_imgs.append(ruta)
 
         mitad = duracion / 2.0
-        elementos = [
+        fondo = CompositeVideoClip([
             crear_clip_visual(rutas_imgs[0], mitad, aplicar_trans=i > 0, movimiento="zoom_in" if es_apertura else None),
             crear_clip_visual(rutas_imgs[1], duracion - mitad, aplicar_trans=False).with_start(mitad),
-        ]
+        ], size=(ANCHO, ALTO), bg_color=(0, 0, 0)).with_duration(duracion)
+
+        chunks = dividir_en_chunks_dinamicos(escena["texto"])
+        tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
+        pos_y = 380 if es_apertura else 730
+        subtitulos, golpes = [], []
+        for n, (chunk, (t_inicio, t_dur)) in enumerate(zip(chunks, tiempos)):
+            palabras = palabras_subtitulo(chunk)
+            inicios = tiempos_palabras(palabras, t_inicio, t_dur, marcas_todas[i])
+            if KARAOKE and palabras:
+                estados = [(crear_subtitulo_rich_text(chunk, f"{i}_{n}_{k}", es_apertura, activa=k), inicio - t_inicio)
+                           for k, inicio in enumerate(inicios)]
+            else:
+                estados = crear_subtitulo_rich_text(chunk, f"{i}_{n}", es_apertura)
+            subtitulos.append(crear_clip_subtitulo(estados, t_dur).with_start(t_inicio).with_position(("center", pos_y)))
+            golpes += [t for p, t in zip(palabras, inicios) if "*" in p]
+
+        golpes = filtrar_golpes(golpes, duracion, es_apertura) if GOLPES else []
+        if golpes:
+            fondo = aplicar_golpes(fondo, golpes)
+            print(f"   💥 Golpes en: {', '.join(f'{g:.1f}s' for g in golpes)}")
+
+        # Los golpes solo mueven el fondo: subtítulos y rótulo quedan quietos y se leen bien
+        elementos = [fondo]
         if rotulo and es_apertura:
             dur_rotulo = min(duracion, DURACION_ROTULO)
             elementos.append(ImageClip(rotulo).with_duration(dur_rotulo).with_position((0, Y_ROTULO))
                              .with_effects([vfx.CrossFadeOut(min(FUNDIDO_ROTULO, dur_rotulo / 2))]))
 
-        chunks = dividir_en_chunks_dinamicos(escena["texto"])
-        tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
-        pos_y = 380 if es_apertura else 730
-        for n, (chunk, (t_inicio, t_dur)) in enumerate(zip(chunks, tiempos)):
-            png = crear_subtitulo_rich_text(chunk, f"{i}_{n}", es_apertura)
-            elementos.append(crear_clip_subtitulo(png, t_dur).with_start(t_inicio).with_position(("center", pos_y)))
+        elementos += subtitulos
 
         audios = [voz]
         sfx = efecto_para_escena(i, duracion, impactos, whooshes)
         if sfx is not None:
             audios.append(sfx)
+        for g in golpes:  # golpe de sonido flojito, sincronizado con el visual
+            if impactos:
+                try:
+                    golpe = AudioFileClip(rng.choice(impactos))
+                    audios.append(golpe.subclipped(0, min(0.4, golpe.duration)).with_volume_scaled(0.14).with_start(g))
+                except Exception:
+                    pass
 
         # bg_color opaco: sin máscaras intermedias, el render va varias veces más rápido
         clips.append(CompositeVideoClip(elementos, size=(ANCHO, ALTO), bg_color=(0, 0, 0))

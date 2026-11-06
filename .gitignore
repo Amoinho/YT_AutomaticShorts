@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.tmp
+
+# Archivos temporales del bot (se regeneran en cada ejecución)
+cache/
+video/
+
+# Datos sensibles: nunca en git
+cookies.txt
+token_youtube_b64.txt
+.env

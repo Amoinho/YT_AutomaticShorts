@@ -17,107 +17,68 @@ concurrency:
 jobs:
   generar-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Si algo se cuelga, que no se coma los minutos del mes (un vídeo normal tarda ~5-8 min)
+    timeout-minutes: 30
 
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Instalar Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
-      - name: Instalar FFmpeg y fuentes
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            ffmpeg \
-            fonts-dejavu-core \
-            fonts-liberation
-
+      # Ya no hace falta apt-get: MoviePy trae su propio FFmpeg y la fuente va en fuentes/
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
-          pip install \
-            groq \
-            edge-tts \
-            requests \
-            pillow \
-            moviepy \
-            ddgs==9.14.4 \
-            google-api-python-client \
-            google-auth \
-            google-auth-oauthlib \
-            google-auth-httplib2
+          pip install -r requirements.txt
 
-      - name: Comprobar archivos
+      - name: Preparar credenciales
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+          CLIENT_SECRETS_B64: ${{ secrets.CLIENT_SECRETS_B64 }}
         run: |
-          echo "========================================"
-          echo "COMPROBANDO ARCHIVOS"
-          echo "========================================"
+          # Opcional: si guardas el token como secret (recomendado), se usa ese en vez del archivo del repo
+          if [ -n "$YOUTUBE_TOKEN_B64" ]; then echo "$YOUTUBE_TOKEN_B64" | base64 -d > token_youtube.pickle; fi
+          if [ -n "$CLIENT_SECRETS_B64" ]; then echo "$CLIENT_SECRETS_B64" | base64 -d > client_secrets.json; fi
 
-          if [ ! -f "tiktokauto_friki.py" ]; then
-            echo "❌ No existe tiktokauto_friki.py"
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "❌ Falta el secret GROQ_API_KEY (Settings > Secrets and variables > Actions)"
             exit 1
           fi
-
-          if [ ! -f "client_secrets.json" ]; then
-            echo "❌ No existe client_secrets.json"
-            exit 1
-          fi
-
           if [ ! -f "token_youtube.pickle" ]; then
-            echo "❌ No existe token_youtube.pickle"
+            echo "❌ Falta token_youtube.pickle (o el secret YOUTUBE_TOKEN_B64)"
             exit 1
           fi
-
-          echo "✅ tiktokauto_friki.py encontrado"
-          echo "✅ client_secrets.json encontrado"
-          echo "✅ token_youtube.pickle encontrado"
-
-      - name: Comprobar DDGS
-        run: |
-          python -c "from ddgs import DDGS; print('✅ DDGS OK')"
-
-      - name: Preparar carpetas
-        run: |
-          mkdir -p historial
-          mkdir -p cache
-          mkdir -p video
-
-      - name: Limpiar cache
-        run: |
-          rm -f cache/audio_*.mp3
-          rm -f cache/imagen_*.jpg
-          rm -f cache/subtitulo_*.png
-          rm -f cache/musica_fondo.mp3
+          echo "✅ Credenciales listas"
 
       - name: Generar y publicar Short
-        run: |
-          echo "========================================"
-          echo "🚀 INICIANDO BOT CURIOSGEEKERAS"
-          echo "========================================"
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # Opcional (Settings > Secrets and variables > Actions > Variables): URL de tu canal, para Wikipedia
+          WIKI_CONTACTO: ${{ vars.WIKI_CONTACTO }}
+          PYTHONUNBUFFERED: "1"
+        run: python tiktokauto_friki.py
 
-          python tiktokauto_friki.py
-
-          echo "========================================"
-          echo "✅ BOT TERMINADO"
-          echo "========================================"
-
-      - name: Guardar historial
+      # Se ejecuta aunque falle el paso anterior: así no se pierden las estadísticas descargadas
+      - name: Guardar historial y estadísticas
+        if: success() || failure()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add historial/historial_friki.txt
+          git add historial/
 
           if git diff --cached --quiet; then
             echo "ℹ️ El historial no ha cambiado."
           else
             git commit -m "Actualizar historial del bot friki"
+            git pull --rebase
             git push
             echo "✅ Historial actualizado correctamente."
           fi

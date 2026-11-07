@@ -315,3 +315,23 @@ ESCENA: Riley regresa, le muestra su colgante de los Fireflies y se besan.
 ESCENA: Al ser mordidos, Ellie sobrevive y descubre su inmunidad, cambiando el destino.
 ESCENA: ¿Quién lleva la culpa del final, Ellie o Riley? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-07 14:17:54
+ID_GUION: 58b55d22eea0963edfe7b851163f3a82a581dde7137a3c472afce016c6cf9bab
+VIDEO_ID: khqjS51xHOQ
+PERSONAJE: Luigi
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Luigi: el salto que lo hizo único | Secretos gamer #1
+FUENTE: Super Mario Bros.: The Lost Levels (1986)
+WIKI: Luigi (character) — Concept and characteristics
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 1
+RESUMEN: Luigi supera a Mario en salto, nació como paleta cambiada, destaca en Super Mario Bros. 2, protagoniza Luigi's Mansion y su apellido quedó confirmado en 2015.
+ESCENA: Luigi fue el primer personaje que saltó más alto que Mario en Super Mario Bros.: The Lost Levels.
+ESCENA: Pero lo más loco es que su origen fue simplemente cambiar la paleta de colores de Mario durante Donkey Kong.
+ESCENA: En 1988, Nintendo lanzó la versión occidental de Super Mario Bros. 2 donde Luigi mostró su salto largo y su figura más alta.
+ESCENA: Su papel destacado llegó en Luigi's Mansion, juego que consolidó su personalidad temerosa y cuidadosa.
+ESCENA: En 2015, Miyamoto confirmó que el apellido de Mario es Mario, lo que indirectamente confirmó que el de Luigi también es Mario.
+ESCENA: ¿Sabías que Luigi tiene un salto superior al de Mario? Sí o No. Y recuerda que
+----------------------------------------

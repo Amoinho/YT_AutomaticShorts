@@ -244,3 +244,21 @@ ESCENA: Spider-Man lo detuvo, y el Goblin, furioso, se quitó la máscara frente
 ESCENA: Al quedar sin la fórmula, su cuerpo colapsó en una masa de protoplasma, desapareciendo para siempre.
 ESCENA: Una caída irreversible. ¿Crees que Norman alguna vez podrá volver? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-07 01:00:58
+ID_GUION: 1205472df6fea938446b0c05422486da2d4a0337f0ee26aea51b8140785762ed
+VIDEO_ID: nkUW4a56h5g
+PERSONAJE: Arnim Zola
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Arnim Zola clonó a Hitler y creó al Hate-Monger
+FUENTE: Captain America and the Falcon #208 (1977)
+WIKI: Arnim Zola — Fictional character biography
+MONTAJE: v2
+RESUMEN: Zola, científico nazi suizo, apareció en 1977, clonó a Hitler creando al Hate-Monger; su cerebro flotante es su debilidad.
+ESCENA: Arnim Zola clonó la mente de Hitler y creó al Hate-Monger.
+ESCENA: Apareció en Captain America & The Falcon #208 (1977) como científico nazi suizo.
+ESCENA: Usa dispositivos bio-químicos para transferir conciencias a cuerpos clonados, creando soldados perfectos.
+ESCENA: Recreó la mente de Hitler en el monstruo Hate-Monger, enfrentándose a Capitán América.
+ESCENA: Su cuerpo es sólo una carcasa; la verdadera amenaza es su cerebro flotante en hidro-tanques.
+ESCENA: ¿Lo conocías? ¿Debería volver realmente en la próxima película? Porque
+----------------------------------------

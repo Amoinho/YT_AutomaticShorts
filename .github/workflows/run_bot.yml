@@ -2,8 +2,12 @@ name: Generar y publicar Short Friki (CuriosGeekeras)
 
 on:
   schedule:
-    # 3 vídeos diarios en horas pico (España y Latinoamérica): 13:23, 17:23 y 21:23 UTC
-    - cron: "23 13,17,21 * * *"
+    # 3 vídeos diarios para la tarde-noche de Latinoamérica (94 % del público): 18:23, 22:23 y 01:23 UTC
+    # = 12:23, 16:23 y 19:23 en México. GitHub suele arrancarlos 2-3 h tarde, así que se publican más o menos
+    # entre las 18:00 y las 04:00 UTC (tarde y noche allí). Separados 3-4 h: nunca en ráfaga.
+    # El bot de curiosidades va a 12:23, 16:23 y 20:23 UTC (comparten la clave de Groq): no coinciden.
+    - cron: "23 18,22 * * *"
+    - cron: "23 1 * * *"
 
   workflow_dispatch:
 

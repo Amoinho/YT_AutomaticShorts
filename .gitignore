@@ -13,3 +13,6 @@ token_youtube_b64.txt
 
 # Muestras de voz para comparar (no van al repo)
 pruebas_voz/
+
+# Vista previa de la mascota (se regenera con crear_mascota.py; el bot no la usa)
+mascota/preview.png

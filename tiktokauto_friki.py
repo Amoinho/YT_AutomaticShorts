@@ -88,8 +88,9 @@ SCOPES_YOUTUBE = [
 NOMBRE_CANAL = "CuriosGeekeras"
 # Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
 # de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle;
-# v3 = voz Giuseppe + mascota (ajolote) + onomatopeyas + corte con zoom + ganchos concretos + verificación de hechos.
-VERSION_MONTAJE = "v3"
+# v3 = voz mexicana + mascota robot + onomatopeyas + corte con zoom + ganchos concretos + verificación de hechos;
+# v4 = voz Giuseppe + mascota pingüino + series con número + horario de tarde-noche en Latinoamérica.
+VERSION_MONTAJE = "v4"
 # Voz multilingüe (lee el español con naturalidad y da las marcas de cada palabra para el karaoke). La eligió el
 # usuario por sonar más natural. Habla más rápido que Álvaro: a +10 % lleva el mismo ritmo que los vídeos de antes.
 # (El 94 % del público es de Latinoamérica: si se cambia, mejor una voz es-MX que una es-ES.)
@@ -580,6 +581,21 @@ FORMATO_NICHO = {
             "6: \"¿Merece su propia película: sí o no?\".",
 }
 
+# Series con número ("¿Quién gana? #12"): crean hábito y la gente se suscribe para no perderse el siguiente.
+# Cada formato pertenece a una serie; el número sale del historial (el mayor EPISODIO de esa serie + 1) y va en el
+# título, en una insignia en pantalla y en la descripción.
+SERIES = True
+SERIE_DE_FORMATO = {
+    "versus": "¿Quién gana?", "pelea_real": "¿Quién gana?",
+    "what_if": "¿Qué pasaría si...?",
+    "oscuro": "Cómics oscuros", "tragedia": "Cómics oscuros", "version_rota": "Cómics oscuros",
+    "curiosidades": "Datos que nadie sabe", "poder_oculto": "Datos que nadie sabe",
+    "debilidad": "Datos que nadie sabe", "absurdo": "Datos que nadie sabe",
+    "nicho": "Personajes olvidados",
+    "vj_curiosidades": "Secretos gamer", "vj_secretos": "Secretos gamer", "vj_desarrollo": "Secretos gamer",
+    "vj_lore": "Secretos gamer", "vj_record": "Secretos gamer", "vj_polemica": "Secretos gamer",
+}
+
 # Sección de Wikipedia que mejor alimenta cada formato
 SECCIONES_FORMATO = {
     "what_if": ("alternative versions", "alternate versions", "other versions"),
@@ -1027,6 +1043,7 @@ CLAVES_TXT = {
     "TITULO": "titulo", "TÍTULO": "titulo", "FORMATO": "formato", "RIVAL": "rival",
     "RESUMEN": "resumen", "SECUELA_DE": "secuela_de", "FRANQUICIA": "universo", "FUENTE": "fuente",
     "WIKI": "wiki", "MONTAJE": "montaje", "TEMATICA": "tematica", "TEMÁTICA": "tematica",
+    "SERIE": "serie", "EPISODIO": "episodio",
 }
 
 REGLAS_FORMATO = [
@@ -1145,6 +1162,8 @@ def guardar_en_historial(datos, plan, video_id):
     if plan.get("wiki"):
         lineas.append(f"WIKI: {plan['wiki']}")
     lineas.append(f"MONTAJE: {VERSION_MONTAJE}")
+    if datos.get("serie"):
+        lineas += [f"SERIE: {datos['serie']}", f"EPISODIO: {datos['episodio']}"]
     if datos.get("resumen"):
         lineas.append(f"RESUMEN: {datos['resumen']}")
     lineas += [f"ESCENA: {sin_asteriscos(e['texto'])}" for e in datos["escenas"]]
@@ -1158,6 +1177,23 @@ def guardar_en_historial(datos, plan, video_id):
                 prefijo = "\n"
     with open(RUTA_LOG, "a", encoding="utf-8") as f:
         f.write(prefijo + "\n".join(lineas))
+
+
+def asignar_serie(datos, plan, videos):
+    """Serie y número del vídeo según su formato: título "... | ¿Quién gana? #12" (máx. 100 caracteres).
+    El número es el mayor EPISODIO de esa serie en el historial + 1."""
+    serie = SERIE_DE_FORMATO.get(plan.get("formato")) if SERIES else None
+    if not serie:
+        return datos
+    previos = [int(v["episodio"]) for v in videos
+               if v.get("serie") == serie and str(v.get("episodio", "")).strip().isdigit()]
+    episodio = max(previos, default=0) + 1
+    sufijo = f" | {serie} #{episodio}"
+    titulo = re.sub(r"\s*\|[^|]*#\d+\s*$", "", datos["titulo_youtube"])  # por si el guion ya traía una serie
+    if len(titulo) + len(sufijo) > 100:
+        titulo = titulo[:100 - len(sufijo)].rstrip(" |-:,")
+    datos.update(serie=serie, episodio=episodio, titulo_youtube=titulo + sufijo)
+    return datos
 
 
 def cargar_stats():
@@ -2686,8 +2722,8 @@ PALABRAS_ONOMATOPEYA_JUEGOS = ["¡K.O.!", "¡COMBO!", "¡CRÍTICO!", "¡BOOM!", 
 DUR_ONOMATOPEYA, DUR_LINEAS = 0.65, 0.3
 ZONA_ONOMATOPEYA = (200, 470, 470, 620)   # dónde cae su centro (x mín, x máx, y mín, y máx): sobre los subtítulos
 FUENTE_COMIC = os.path.join(BASE_DIR, "fuentes", "Bangers-Regular.ttf")   # licencia OFL (fuentes/OFL_Bangers.txt)
-# Mascota del canal: un ajolote friki (icono mexicano, México = 32 % del público) con auriculares gamer, en una
-# burbuja arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote justo al acabar el gancho
+# Mascota del canal: un pingüino gamer (tupé de punta, auriculares y sudadera con rayo), en una
+# burbuja de hielo arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote justo al acabar el gancho
 # (cuando más gente se va), mueve la boca con la voz, parpadea, se sorprende y da un saltito en cada golpe y pone
 # ojos felices en la pregunta final. Capas en mascota/*.png (se dibujan con crear_mascota.py).
 MASCOTA = True
@@ -3136,12 +3172,38 @@ def crear_clip_pop(ruta, duracion, dur_pop=0.16, dur_salida=0.16):
             cache[e] = (np.array(lienzo.convert("RGB")), np.asarray(lienzo.getchannel("A"), dtype=np.float32) / 255.0)
         return cache[e]
 
-    def opacidad(t):
-        return min(1.0, max(0.0, (duracion - t) / dur_salida))
+    def opacidad(t):  # dur_salida = 0: se queda hasta el final sin desvanecerse
+        return 1.0 if dur_salida <= 0 else min(1.0, max(0.0, (duracion - t) / dur_salida))
 
     clip = VideoClip(frame_function=lambda t: fotograma(t)[0], duration=duracion)
     mascara = VideoClip(frame_function=lambda t: fotograma(t)[1] * opacidad(t), is_mask=True, duration=duracion)
     return clip.with_mask(mascara)
+
+
+INSIGNIA_POS = (24, 150)   # arriba a la izquierda, frente a la mascota (que va a la derecha)
+
+
+def crear_insignia_serie(serie, episodio, ruta="cache/insignia_serie.png"):
+    """Etiqueta de la serie ('¿QUIÉN GANA? #12'): caja roja del canal, texto blanco y el número en amarillo."""
+    nombre, numero = serie.upper(), f"#{episodio}"
+    medida = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    for tamano in range(38, 20, -2):  # que no llegue a la burbuja de la mascota
+        font = fuente(tamano)
+        espacio = medida.textlength(" ", font=font)
+        ancho = medida.textlength(nombre, font=font) + espacio + medida.textlength(numero, font=font)
+        if ancho + 40 <= MASCOTA_POS[0] - INSIGNIA_POS[0] - 24:
+            break
+    ascenso, descenso = font.getmetrics()
+    w, h = int(ancho + 40), ascenso + descenso + 18
+    img = Image.new("RGBA", (w + 8, h + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((4, 4, w + 4, h + 4), radius=h // 2, fill=COLOR_CAJA_KARAOKE, outline="black", width=4)
+    x, y = 24, 4 + 9
+    d.text((x, y), nombre, font=font, fill=BLANCO, stroke_width=2, stroke_fill="black")
+    d.text((x + medida.textlength(nombre, font=font) + espacio, y), numero, font=font, fill=AMARILLO,
+           stroke_width=2, stroke_fill="black")
+    img.save(ruta)
+    return ruta
 
 
 @lru_cache(maxsize=1)
@@ -3329,6 +3391,8 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None):
     descripcion = "\n\n".join(x for x in [
         datos.get("descripcion_youtube"),
         f"👉 {pregunta} ¡Te leo en comentarios!" if pregunta else "¿Qué opinas? ¡Te leo en comentarios!",
+        (f"📺 Serie «{datos['serie']}» · episodio {datos['episodio']}. Suscríbete para no perderte el siguiente."
+         if datos.get("serie") else None),
         f"Suscríbete a {NOMBRE_CANAL} para más secretos de cómics y videojuegos cada día.",
         credito,
         hashtags,
@@ -3392,6 +3456,7 @@ async def montar_video(datos):
     ])
 
     rotulo = crear_rotulo(datos.get("titulo_pantalla"), personaje) if MOSTRAR_ROTULO else None
+    insignia = crear_insignia_serie(datos["serie"], datos["episodio"]) if datos.get("serie") else None
     impactos, whooshes = clasificar_sfx()
     clips, hashes_usados, urls_usadas, imagenes_buenas = [], set(), set(), []
     parpadeos, t_parpadeo = [], rng.uniform(1.5, 3.0)   # la mascota parpadea cada 2,4-5 s (tiempo de todo el vídeo)
@@ -3482,6 +3547,11 @@ async def montar_video(datos):
                                          entrada=(i == 1), final=es_ultima)
             if mascota is not None:
                 elementos.append(mascota)
+
+        if insignia and not es_apertura:  # la serie aparece con la mascota y se queda hasta el final
+            clip_insignia = (crear_clip_pop(insignia, duracion, dur_salida=0) if i == 1
+                             else ImageClip(insignia).with_duration(duracion))
+            elementos.append(clip_insignia.with_position(INSIGNIA_POS))
 
         elementos += subtitulos
 
@@ -3614,6 +3684,7 @@ async def main():
             print("❌ No se pudo generar un guion válido.")
             return 1
 
+    datos = asignar_serie(datos, plan, videos)
     with open(RUTA_ULTIMO_GUION, "w", encoding="utf-8") as f:
         json.dump({**datos, "_plan": plan}, f, ensure_ascii=False, indent=2)
 

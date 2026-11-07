@@ -335,3 +335,22 @@ ESCENA: Su papel destacado llegó en Luigi's Mansion, juego que consolidó su pe
 ESCENA: En 2015, Miyamoto confirmó que el apellido de Mario es Mario, lo que indirectamente confirmó que el de Luigi también es Mario.
 ESCENA: ¿Sabías que Luigi tiene un salto superior al de Mario? Sí o No. Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-07 18:31:22
+ID_GUION: 4b07a185c9cca8b9e49af56b0603a43135816cfb22ce7ab04ffd31c993ace0d3
+VIDEO_ID: 5UO5gGRJids
+PERSONAJE: Kratos
+FORMATO: vj_desarrollo
+TEMATICA: videojuegos
+TITULO: El origen inesperado de Kratos y sus cadenas | Secretos gamer #2
+FUENTE: God of War (2005)
+WIKI: Kratos (God of War) — Concept and design
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 2
+RESUMEN: Kratos surgió en una servilleta, creado por Charlie Wen en 2005, las cadenas resaltan su naturaleza animal y fluidifican el combate, consolidando al personaje.
+ESCENA: Kratos nació en una servilleta: el diseño empezó en un napkin.
+ESCENA: Charlie Wen, director de desarrollo visual, dibujó a Kratos en 2005.
+ESCENA: Eligieron las cadenas para resaltar su ferocidad y mantener combate fluido.
+ESCENA: Las cadenas también subrayan su naturaleza animalística, clave para el estilo del juego.
+ESCENA: Así nació el guerrero más brutal. ¿Cadenas o espada? Y es que
+----------------------------------------

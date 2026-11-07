@@ -262,3 +262,21 @@ ESCENA: Recreó la mente de Hitler en el monstruo Hate-Monger, enfrentándose a 
 ESCENA: Su cuerpo es sólo una carcasa; la verdadera amenaza es su cerebro flotante en hidro-tanques.
 ESCENA: ¿Lo conocías? ¿Debería volver realmente en la próxima película? Porque
 ----------------------------------------
+FECHA: 2026-11-07 02:50:16
+ID_GUION: 8eb457841bd8cd3e14342a283ace434f46d5891edaa997f199dbf60775b8a0a9
+VIDEO_ID: nozYCLCVSy8
+PERSONAJE: Link
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: El origen del nombre Link y sus misterios
+FUENTE: The Legend of Zelda (1986) – Nintendo
+WIKI: Link (The Legend of Zelda) — Concept and creation / Characterisation
+MONTAJE: v3
+RESUMEN: Link es el vínculo entre épocas, su nombre nace de chips, cada encarnación es distinta y la serie cubre miles de años.
+ESCENA: Link no se llama así por azar: su nombre es vínculo entre dos épocas.
+ESCENA: Pero lo más loco es que Miyamoto pensó en usar chips de Trifuerza para conectar pasado y futuro.
+ESCENA: Cada juego muestra a un Link diferente; no son la misma persona a lo largo de la serie.
+ESCENA: En Skyward Sword (2011) se reveló que el Demonio Rey Demise maldijo al héroe a repetir la lucha eternamente.
+ESCENA: La cronología oficial muestra que la saga abarca miles de años en la historia de Hyrule.
+ESCENA: ¿El nombre Link es solo un nombre o una verdadera conexión? ¿Sí o no? Y recuerda que
+----------------------------------------

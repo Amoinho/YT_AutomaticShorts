@@ -297,3 +297,21 @@ ESCENA: Edge le otorgó 3 galardones: Mejor Juego, Innovación y Diseño visual,
 ESCENA: Computer Games Magazine lo nombró Mejor Tecnología, superando a Doom 3 en esa categoría.
 ESCENA: ¿Más premios o más ventas? Responde con una palabra. Porque
 ----------------------------------------
+FECHA: 2026-11-07 13:09:18
+ID_GUION: 1271041a8fc9304d9e9866a2a7a91dfb93ce3fb3500e5b1c0836208642dab207
+VIDEO_ID: CkAzbTestCQ
+PERSONAJE: Ellie
+FORMATO: vj_lore
+TEMATICA: videojuegos
+TITULO: El momento más oscuro de Ellie en The Last of Us
+FUENTE: The Last of Us (2013) – Naughty Dog
+WIKI: Ellie (The Last of Us) — Appearances
+MONTAJE: v3
+RESUMEN: Ellie y Riley son mordidas, Riley muere y Ellie descubre su inmunidad, marcando su futuro.
+ESCENA: Ellie perdió a Riley cuando ambas fueron mordidas.
+ESCENA: Pero lo más cruel es que la infección casi les cuesta la vida a ambas.
+ESCENA: Ellie tiene 14 años en The Last of Us (2013), acompañada por Joel.
+ESCENA: Riley regresa, le muestra su colgante de los Fireflies y se besan.
+ESCENA: Al ser mordidos, Ellie sobrevive y descubre su inmunidad, cambiando el destino.
+ESCENA: ¿Quién lleva la culpa del final, Ellie o Riley? Y recuerda que
+----------------------------------------

@@ -4,6 +4,8 @@ CURIOSGEEKERAS · Bot de YouTube Shorts automáticos sobre cómics (Marvel y DC)
 
 Flujo: elegir tema (aprendiendo de las visitas reales del canal) -> guion con Groq (1 llamada barata)
        -> voz (Edge-TTS) -> imágenes (Bing vía DDGS, IA de respaldo) -> montaje (MoviePy) -> YouTube
+Montaje: karaoke, golpes en las palabras clave, onomatopeyas de cómic y la mascota del canal (mascota/*.png,
+se dibuja con crear_mascota.py), que habla con la voz desde una burbuja arriba a la derecha.
 
 Uso:
   python tiktokauto_friki.py                 Genera y publica un Short
@@ -69,6 +71,11 @@ MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
 ESFUERZO_RAZONAMIENTO = os.getenv("ESFUERZO_RAZONAMIENTO", "low")
 MAX_TOKENS_GUION = 3000
 INTENTOS_GUION = 3
+# Verificación de hechos: 2.ª llamada corta (~2.000 tokens) que comprueba escena a escena que lo contado está en
+# los datos de Wikipedia. Hace falta: sin historia real en los datos, gpt-oss se la inventa aunque se le prohíba
+# (prueba del 7-nov-2026: "Iron Man se convirtió en una tostadora gigante", sin cifras ni nombres que lo delataran).
+VERIFICAR_HECHOS = True
+MAX_TOKENS_VERIFICACION = 1200
 
 # Opcional: clave de la YouTube Data API para leer visitas aunque el token falle. Pégala aquí si la tienes.
 YOUTUBE_API_KEY = ""
@@ -80,10 +87,13 @@ SCOPES_YOUTUBE = [
 
 NOMBRE_CANAL = "CuriosGeekeras"
 # Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
-# de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle.
-VERSION_MONTAJE = "v2"
-VOZ_TTS = "es-ES-AlvaroNeural"
-VELOCIDAD_TTS = 16          # % más rápido que la voz normal (ritmo de Short)
+# de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle;
+# v3 = voz mexicana + mascota + onomatopeyas + corte con zoom + ganchos concretos y escena 2 que sube la apuesta.
+VERSION_MONTAJE = "v3"
+# El 94 % del público es de Latinoamérica (México 32 %, Argentina 11 %... España solo 6 %; YouTube Analytics,
+# nov. 2026): voz mexicana. Jorge habla un 5 % más despacio que Álvaro, por eso va a +20 % (mismo ritmo que antes).
+VOZ_TTS = "es-MX-JorgeNeural"
+VELOCIDAD_TTS = 20          # % más rápido que la voz normal (ritmo de Short)
 # Ritmo como una persona: el gancho entra con más energía y el final (pregunta) va algo más pausado
 AJUSTE_VELOCIDAD_GANCHO, AJUSTE_VELOCIDAD_FINAL = +4, -5
 # Tratamiento de la voz con FFmpeg (gratis, en local): ecualizador de locutor, menos 's' chillonas y compresión
@@ -113,6 +123,11 @@ PUENTES_BUCLE = ["Y es que", "Porque", "Y ojo, porque", "Y recuerda que"]
 SEG_POR_IMAGEN = 1.8                 # una imagen nueva cada ~1,8 s (antes 2 por escena: 3-4 s cada una)
 MAX_IMAGENES_ESCENA = 4
 Y_ROTULO, ALTO_ROTULO = 95, 230
+# Cambio de escena: corte seco con un zoom que vuelve rápido (antes la imagen entraba deslizando y dejaba ver
+# negro). También en la primera imagen: el vídeo se mueve desde el fotograma 0, que es cuando la gente decide.
+ZOOM_CORTE, DUR_ZOOM_CORTE = 0.14, 0.22
+# Silencio que se deja tras la última palabra de cada escena (las escenas van pegadas, sin aire muerto)
+COLA_VOZ, COLA_VOZ_FINAL = 0.12, 0.08
 
 PROB_VIDEOJUEGOS = 0.35    # % de vídeos de videojuegos (el resto, cómics). Con datos, las visitas lo ajustan solas
 MIN_VIDEOS_TEMATICA = 4    # vídeos con datos de cada temática antes de que las visitas muevan ese %
@@ -122,6 +137,10 @@ PROB_SECUELA = 0.20        # prob. de hacer "Parte 2" cuando un vídeo reciente 
 COOLDOWN_PERSONAJE = 9     # vídeos que tienen que pasar antes de repetir protagonista (3 días)
 HORAS_MIN_STATS = 36       # un vídeo más joven todavía no tiene visitas representativas
 MIN_VIDEOS_STATS = 8       # mínimo de vídeos con datos antes de empezar a sesgar la elección
+# Enganche = % de reproducciones que no deslizan en los primeros segundos (engagedViews / views de YouTube Analytics).
+# En los 115 vídeos del canal es lo que más predice las visitas (correlación 0,49; el % visto no predice nada: 0,03):
+# cada +0,10 de enganche trae x1,28 visitas. Por eso al aprender cuenta como log-visitas con esta pendiente.
+PESO_ENGANCHE = 2.5
 
 RUTA_LOG = "historial/historial_friki.txt"     # historial legible: fuente de verdad (se sube a git)
 RUTA_ARCHIVO = "historial/historial_antiguo.txt"  # opcional: vídeos antiguos (solo lectura, para aprender)
@@ -200,7 +219,7 @@ PERSONAJES = {
     "Sabretooth": ("Marvel", "B", "Dientes de Sable"),
     "X-23": ("Marvel", "B", None),
     "Cable": ("Marvel", "B", None),
-    "The Thing": ("Marvel", "B", "La Cosa"),
+    "The Thing": ("Marvel", "B", "La Mole"),  # así se llama en el doblaje latino (en España, "La Cosa")
     "Human Torch": ("Marvel", "B", "Antorcha Humana"),
     "Mister Fantastic": ("Marvel", "B", "Míster Fantástico"),
     "Quicksilver": ("Marvel", "B", "Mercurio"),
@@ -385,16 +404,16 @@ FORMATOS_JUEGOS = {
     "vj_desarrollo": {
         "peso": 2.5,
         "nombre": "Cómo se creó (y lo que casi sale distinto)",
-        "guia": "La historia REAL de cómo se creó {p}. 1: el dato de desarrollo más sorprendente. 2: quién lo creó "
-                "y cuándo. 3: cómo iba a ser al principio. 4: qué cambió y por qué. 5: el problema o la decisión que "
-                "lo cambió todo. 6: resultado + pregunta.",
+        "guia": "La historia REAL de cómo se creó {p}. 1: el dato de desarrollo más sorprendente. 2: lo más raro "
+                "de cómo iba a ser al principio. 3: quién lo creó y cuándo. 4: qué cambió y por qué. 5: el problema "
+                "o la decisión que lo cambió todo. 6: resultado + pregunta.",
     },
     "vj_lore": {
         "peso": 2.5,
         "solo_con_historia": True,
         "nombre": "Su historia más oscura",
         "guia": "El momento o la historia más oscura o trágica del lore OFICIAL de {p}. 1: gancho con lo más duro. "
-                "2: contexto. 3: qué pasó. 4: lo peor. 5: la consecuencia. 6: remate + pregunta.",
+                "2: un detalle todavía peor. 3: contexto. 4: qué pasó. 5: la consecuencia. 6: remate + pregunta.",
     },
     "vj_record": {
         "peso": 1.5,
@@ -406,8 +425,8 @@ FORMATOS_JUEGOS = {
     "vj_polemica": {
         "peso": 1.5,
         "nombre": "La polémica que casi lo hunde",
-        "guia": "Una polémica, demanda, censura o problema legal REAL de {p}. 1: el gancho. 2: qué pasó. "
-                "3: cómo reaccionó la gente. 4: lo más grave. 5: cómo acabó. 6: opinión + pregunta.",
+        "guia": "Una polémica, demanda, censura o problema legal REAL de {p}. 1: la polémica concreta en una frase. "
+                "2: lo más grave. 3: qué pasó. 4: cómo reaccionó la gente. 5: cómo acabó. 6: opinión + pregunta.",
     },
 }
 
@@ -435,12 +454,13 @@ PALABRAS_CIFRAS = ("million", "billion", "copies", "record", "best-selling", "hi
 PROMPT_SISTEMA_JUEGOS = """Eres guionista de YouTube Shorts virales en español sobre videojuegos (personajes, sagas, secretos y desarrollo). Tus guiones duran 25-35 segundos, se entienden a la primera y la gente los ve hasta el final.
 
 ESTRUCTURA: 6 escenas que cuentan UNA sola historia continua; cada escena sigue a la anterior (causa → consecuencia).
-- Escena 1 (gancho, 7-12 palabras): nombra el juego o personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?". Ej.: "Mario no se llamaba Mario: al principio era Jumpman." Prohibido empezar con "¿Sabías que", "Hoy", "En este vídeo", "Hola" o "Te cuento", y prohibidas las frases vacías ("deja a todos sin aliento", "nadie lo vio venir").
-- Escenas 2-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué juego, cuándo, qué pasó, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
-- Escena 6 (9-14 palabras): remate breve + una pregunta corta y polémica para los comentarios.
+- Escena 1 (gancho, 7-12 palabras): nombra el juego o personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?" y entenderse al instante. Ej.: "Mario no se llamaba Mario: al principio era Jumpman." Prohibido empezar con "¿Sabías que", "Descubre", "Conoce", "Imagina", "Hoy", "En este video", "Hola" o "Te cuento", y prohibidas las promesas vagas ("el secreto que oculta", "lo que nadie sabe", "deja a todos sin aliento", "nadie lo vio venir").
+- Escena 2 (12-18 palabras): no frenes con contexto: sigue con el siguiente hecho más fuerte de los DATOS o abre una duda ("Pero lo más loco es que…"). El contexto (quién, cuándo) va en las escenas 3-4.
+- Escenas 3-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué juego, cuándo, qué pasó, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
+- Escena 6 (9-14 palabras): remate breve + una pregunta que se conteste con una palabra, eligiendo entre dos opciones concretas. Ej.: "¿Mario o Sonic?", "¿Lo sabías: sí o no?".
 
 ESTILO:
-- Español neutro (que se entienda en España y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo gamer.
+- Español latino neutro (casi todo el público es de México y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo gamer. Nada de "vosotros" ni de palabras de España ("vale", "tío", "mola", "flipar", "guay", "pillar") y nunca "coger".
 - Conectores naturales: "pero", "el problema es que", "y lo peor", "así que", "por eso".
 - Prohibido: "cabe mencionar", "fascinante", "icónico", "épico", "sin lugar a dudas", "demostrando así", "en resumen", emojis y numeraciones.
 - Todos los datos tienen que ser VERDADEROS y comprobables en los juegos oficiales o en su desarrollo documentado: no inventes secretos, trucos, cifras, fechas ni escenas. Si dudas de un dato, no lo uses. Cita juegos, años, ventas o nombres de creadores solo si aparecen en los DATOS que te paso, y copia los nombres de personas tal cual vienen. Escribe las cifras siempre con dígitos, no con letras.
@@ -463,92 +483,100 @@ EXTRA_ALIAS = {
     "castigador": "Punisher", "el castigador": "Punisher", "doctor muerte": "Doctor Doom",
     "dr doom": "Doctor Doom", "the joker": "Joker", "guason": "Joker", "the hulk": "Hulk",
     "mister freeze": "Mr. Freeze", "the riddler": "Riddler", "the penguin": "Penguin",
-    "the sentry": "Sentry", "capitan america": "Captain America", "x 23": "X-23",
+    "the sentry": "Sentry", "capitan america": "Captain America", "x 23": "X-23", "la cosa": "The Thing",
 }
 
+# Pesos revisados con los 115 vídeos del canal (nov. 2026): "¿qué pasaría si...?" es lo que más gente retiene en el
+# primer segundo (51 %) y más visitas saca; los duelos y los personajes de nicho también enganchan (50 %);
+# curiosidades y tragedias son lo que más se desliza (43 %). Las visitas reales siguen ajustándolos solas.
+# En todas las guías la escena 2 sube la apuesta: el contexto ("qué lo provocó") va después, no justo tras el gancho.
 FORMATOS = {
     "what_if": {
-        "peso": 3.0,
+        "peso": 3.5,
         "nombre": "¿Qué pasaría si...? (universo alternativo)",
         "guia": "Un universo alternativo REAL (What If, Elseworlds, Marvel Zombies, DCeased, Injustice, "
                 "Old Man Logan, Kingdom Come...) donde {p} cambia, se corrompe o pierde el control. "
-                "1: la premisa más impactante. 2: qué lo provocó. 3: lo primero que hizo. "
+                "1: la premisa más impactante. 2: lo primero (y más bestia) que hizo. 3: qué lo provocó. "
                 "4: quién intentó pararlo y por qué falló. 5: el momento más brutal. 6: cómo acabó + pregunta.",
     },
     "pelea_real": {
         "peso": 3.0,
         "nombre": "Su pelea real más brutal",
         "guia": "El combate más brutal que {p} tuvo DE VERDAD en un cómic oficial contra un rival conocido; si te paso "
-                "DATOS, elige un combate que aparezca en ellos. 1: quién contra quién y lo más bestia que pasó. 2: por qué se pelearon. "
-                "3: cómo empezó el combate. 4: el momento más salvaje. 5: quién ganó y cómo. "
-                "6: consecuencia + \"¿Quién ganaría la revancha?\".",
+                "DATOS, elige un combate que aparezca en ellos. 1: quién contra quién y lo más bestia que pasó. "
+                "2: un momento del combate aún más salvaje. 3: por qué se pelearon. 4: el giro del combate. "
+                "5: quién ganó y cómo. 6: consecuencia + \"¿Quién gana la revancha?\".",
     },
     "versus": {
-        "peso": 2.0,
+        "peso": 2.5,
         "nombre": "Duelo a muerte",
         "guia": "Análisis de un duelo hipotético {p} contra {rival}: escríbelo en condicional (ganaría, podría) y "
                 "apoya cada argumento en una habilidad o hazaña REAL de los DATOS; no narres una pelea inventada "
                 "como si hubiera pasado. 1: el choque y por qué está tan igualado. 2: quién tendría ventaja al "
                 "principio y por qué. 3: cómo chocarían sus poderes concretos. 4: la carta oculta (real) que lo "
-                "cambiaría todo. 5: quién ganaría y por qué. 6: veredicto + \"¿Quién ganaría para ti?\".",
+                "cambiaría todo. 5: quién ganaría y por qué. 6: veredicto + \"¿{p} o {rival}?\".",
     },
     "oscuro": {
-        "peso": 3.0,
+        "peso": 2.5,
         "nombre": "Su historia más oscura",
         "guia": "UNA historia real y perturbadora de {p} en un cómic oficial. 1: lo más impactante. "
-                "2: cómo empezó y quién lo causó. 3: cómo empeoró. 4: lo más extremo que tuvo que hacer. "
-                "5: cómo terminó. 6: la consecuencia final + pregunta.",
+                "2: un detalle todavía más perturbador. 3: cómo empezó y quién lo causó. "
+                "4: lo más extremo que tuvo que hacer. 5: cómo terminó. 6: la consecuencia final + pregunta.",
     },
     "version_rota": {
-        "peso": 2.5,
+        "peso": 2.0,
         "nombre": "Su versión más rota",
         "guia": "La versión alternativa más poderosa o retorcida de {p}, con su nombre real. "
-                "1: por qué es la más temida. 2: qué la creó. 3: sus nuevos poderes. "
-                "4: su peor hazaña o atrocidad. 5: cómo la pararon (o si nadie pudo). 6: remate + pregunta.",
+                "1: por qué es la más temida. 2: su peor hazaña o atrocidad. 3: qué la creó. "
+                "4: sus nuevos poderes. 5: cómo la pararon (o si nadie pudo). 6: remate + pregunta.",
     },
     "curiosidades": {
         "peso": 2.0,
         "nombre": "Datos que casi nadie sabe",
         "guia": "3 datos reales y poco conocidos de {p} (cómics, películas, su creación o easter eggs). "
-                "1: promete el dato más loco. 2-3: primer dato bien explicado. "
-                "4-5: segundo dato, el más fuerte. 6: tercer dato rápido + pregunta.",
+                "1: el dato más loco, contado ya en una frase concreta (no lo prometas: cuéntalo). "
+                "2-3: otro dato sorprendente bien explicado. 4-5: el dato con más historia detrás. "
+                "6: un último dato rápido + pregunta.",
     },
     "tragedia": {
-        "peso": 2.0,
+        "peso": 1.5,
         "nombre": "Su peor día",
-        "guia": "La peor traición o tragedia real que sufrió {p} en los cómics. 1: gancho emocional. "
-                "2: contexto (quién y por qué confiaba). 3: el momento exacto. 4: su reacción. "
-                "5: cómo se vengó o cómo le cambió. 6: reflexión + pregunta.",
+        "guia": "La peor traición o tragedia real que sufrió {p} en los cómics. 1: la traición o tragedia concreta "
+                "en una frase (quién le hizo qué). 2: el detalle más cruel. 3: contexto (quién y por qué confiaba). "
+                "4: su reacción. 5: cómo se vengó o cómo le cambió. 6: reflexión + pregunta.",
     },
     "debilidad": {
         "peso": 2.0,
         "nombre": "Su debilidad más absurda o peligrosa",
-        "guia": "La debilidad, límite o derrota más sorprendente de {p} que sea canon. 1: gancho. "
-                "2: de dónde viene. 3: cómo funciona. 4: la vez que casi acaba con su vida. "
+        "guia": "La debilidad, límite o derrota más sorprendente de {p} que sea canon. 1: la debilidad concreta, "
+                "dicha sin rodeos. 2: la vez que casi acaba con su vida. 3: de dónde viene. 4: cómo funciona. "
                 "5: quién la explotó mejor. 6: remate + pregunta.",
     },
     "poder_oculto": {
         "peso": 2.0,
         "nombre": "El poder que nadie recuerda",
         "guia": "Un poder, habilidad o hazaña real de {p} que casi nadie conoce y que lo hace mucho más "
-                "peligroso. 1: gancho. 2: cuándo apareció. 3: cómo funciona. 4: la vez que lo usó al máximo. "
-                "5: por qué no lo usa siempre. 6: remate + pregunta.",
+                "peligroso. 1: el poder concreto, dicho sin rodeos. 2: la vez que lo usó al máximo. "
+                "3: cuándo apareció. 4: cómo funciona. 5: por qué no lo usa siempre. 6: remate + pregunta.",
     },
     "absurdo": {
-        "peso": 1.0,
+        "peso": 1.0,  # sin historia absurda en los DATOS, la IA se la inventa (Iron Man "tostadora"): poco peso
         "nombre": "Momento absurdo pero canon",
-        "guia": "Una historia ridícula o surrealista que le pasó de verdad a {p} en un cómic oficial. "
-                "1: lo más absurdo. 2: cómo llegó a esa situación. 3-4: qué pasó exactamente. "
+        "guia": "Una historia ridícula o surrealista que le pasó de verdad a {p} en un cómic oficial y que aparezca en "
+                "los DATOS; si no traen ninguna, cuenta el hecho más raro que sí aparezca. 1: lo más absurdo. "
+                "2: otro detalle ridículo de esa historia. 3: cómo llegó a esa situación. 4: qué pasó exactamente. "
                 "5: cómo terminó. 6: remate + pregunta.",
     },
 }
 
 FORMATO_NICHO = {
     "nombre": "Personaje de culto con poderes alucinantes",
+    # El orden original (origen en la escena 2) funciona: estos ganchos retienen al 50-56 %, y pedir aquí "su hazaña
+    # más bestia" hacía que la IA se inventara peleas que no salen en los datos (pruebas del 7-nov-2026)
     "guia": "Preséntalo desde cero a alguien que no lo conoce. 1: \"Este es {p}, el [héroe/villano] de [Marvel/DC] "
             "capaz de [su poder o hazaña más loca]\". 2: origen y primera aparición. 3: cómo funcionan sus poderes. "
-            "4: su hazaña más bestia, mejor si es contra alguien famoso. 5: dato curioso o debilidad. "
-            "6: ¿lo conocías? + si merece salir en el cine.",
+            "4: su hazaña más bestia que aparezca en los DATOS. 5: dato curioso o debilidad. "
+            "6: \"¿Merece su propia película: sí o no?\".",
 }
 
 # Sección de Wikipedia que mejor alimenta cada formato
@@ -570,12 +598,13 @@ SECCIONES_FORMATO = {
 PROMPT_SISTEMA = """Eres guionista de YouTube Shorts virales en español sobre cómics de Marvel y DC. Tus guiones duran 25-35 segundos, se entienden a la primera y la gente los ve hasta el final.
 
 ESTRUCTURA: 6 escenas que cuentan UNA sola historia continua; cada escena sigue a la anterior (causa → consecuencia).
-- Escena 1 (gancho, 7-12 palabras): nombra al personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?". Ej.: "Hulk se comió a Wolverine… y Logan salió cortándole el estómago." Prohibido empezar con "¿Sabías que", "Hoy", "En este vídeo", "Hola" o "Te cuento", y prohibidas las frases vacías ("deja a todos sin aliento", "nadie lo vio venir").
-- Escenas 2-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué cómic, qué hizo, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
-- Escena 6 (9-14 palabras): remate breve + una pregunta corta y polémica para los comentarios.
+- Escena 1 (gancho, 7-12 palabras): nombra al personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?" y entenderse al instante; funciona mejor un choque entre dos nombres conocidos o una imagen imposible. Ej.: "Hulk se comió a Wolverine… y Logan salió cortándole el estómago." Prohibido empezar con "¿Sabías que", "Descubre", "Conoce", "Imagina", "Hoy", "En este video", "Hola" o "Te cuento", y prohibidas las promesas vagas ("el secreto que oculta", "lo que nadie sabe", "deja a todos sin aliento", "nadie lo vio venir").
+- Escena 2 (12-18 palabras): no frenes con contexto: sigue con el siguiente hecho más fuerte de los DATOS o abre una duda ("Pero lo peor es que…"). El contexto (quién, cuándo, por qué) va en las escenas 3-4.
+- Escenas 3-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué cómic, qué hizo, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
+- Escena 6 (9-14 palabras): remate breve + una pregunta que se conteste con una palabra, eligiendo entre dos opciones concretas. Ej.: "¿Hulk o Wolverine?", "¿Lo perdonarías: sí o no?".
 
 ESTILO:
-- Español neutro (que se entienda en España y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo.
+- Español latino neutro (casi todo el público es de México y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo. Nada de "vosotros" ni de palabras de España ("vale", "tío", "mola", "flipar", "guay", "pillar") y nunca "coger".
 - Conectores naturales: "pero", "el problema es que", "y lo peor", "así que", "por eso".
 - Prohibido: "cabe mencionar", "fascinante", "icónico", "épico", "vasto universo", "sin lugar a dudas", "demostrando así", "en resumen", emojis y numeraciones.
 - Todos los datos tienen que ser VERDADEROS y comprobables en cómics o películas oficiales: no inventes poderes, armas, escenas ni resultados. Si dudas de un dato, no lo uses. Cita números de cómic, sagas o años solo si aparecen en los DATOS que te paso. Escribe las cifras siempre con dígitos, no con letras.
@@ -867,21 +896,50 @@ async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio, velocidad=None
     return []
 
 
-def cargar_voz(ruta_audio, marcas):
-    """Carga la voz, corta el silencio final (justo tras la última palabra) y normaliza el volumen."""
+def cargar_voz(ruta_audio, marcas, ultima=False):
+    """Carga la voz sin el silencio inicial (~0,1 s en cada escena) ni el final, y normaliza el volumen: las escenas
+    quedan pegadas, sin aire muerto entre frase y frase. Las marcas de las palabras se desplazan lo mismo que se
+    recorta (se modifican en la propia lista). Devuelve (audio, duración, segundo del mp3 donde empieza)."""
     audio = AudioFileClip(ruta_audio)
     dur_audio = audio.duration
-    fin_habla = (marcas[-1]["end"] + 0.15) if marcas else (dur_audio - 0.12)
-    duracion = max(0.8, min(dur_audio, fin_habla))
-    if duracion < dur_audio - 0.02:
-        audio = audio.subclipped(0, duracion)
+    inicio = max(0.0, min(marcas[0]["start"] - 0.04, 0.4)) if marcas else 0.0
+    if inicio > 0:
+        for m in marcas:
+            m["start"] = max(0.0, m["start"] - inicio)
+            m["end"] = max(0.0, m["end"] - inicio)
+    cola = COLA_VOZ_FINAL if ultima else COLA_VOZ
+    fin = (inicio + marcas[-1]["end"] + cola) if marcas else (dur_audio - 0.12)
+    fin = max(inicio + 0.8, min(dur_audio, fin))
+    if inicio > 0 or fin < dur_audio - 0.02:
+        audio = audio.subclipped(inicio, fin)
     try:
         pico = audio.max_volume(chunksize=2000)  # bloques pequeños: con el valor por defecto MoviePy falla al leer mp3
         if pico and pico > 0.01:
             audio = audio.with_volume_scaled(min(3.0, 0.85 / pico))
     except Exception:
         audio = audio.with_volume_scaled(1.3)
-    return audio, duracion
+    return audio, fin - inicio, inicio
+
+
+def envolvente_voz(ruta_audio, inicio, duracion):
+    """Volumen de la voz en cada fotograma (0 = silencio, 1 = fuerte) para mover la boca de la mascota.
+    Se decodifica el mp3 con el FFmpeg que trae MoviePy; si falla, la mascota se queda con la boca cerrada."""
+    n = max(1, int(math.ceil(duracion * FPS)) + 1)
+    try:
+        import subprocess
+        import imageio_ffmpeg
+        crudo = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-ss", f"{inicio:.3f}",
+                                "-t", f"{duracion:.3f}", "-i", ruta_audio, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                               check=True, capture_output=True, timeout=60).stdout
+        muestras = np.frombuffer(crudo, dtype=np.int16).astype(np.float32) / 32768.0
+    except Exception as e:
+        print(f"   [!] No se pudo medir la voz para la mascota: {str(e)[:120]}")
+        return np.zeros(n, dtype=np.float32)
+    paso = 16000 // FPS
+    muestras = np.pad(muestras, (0, max(0, n * paso - muestras.size)))[:n * paso]
+    rms = np.sqrt(np.mean(muestras.reshape(n, paso) ** 2, axis=1))
+    referencia = np.percentile(rms, 90) if np.any(rms > 1e-4) else 1.0
+    return np.clip(rms / max(referencia, 1e-4), 0.0, 1.0).astype(np.float32)
 
 
 def calcular_tiempos_subtitulos(chunks, marcas_palabras, duracion_total):
@@ -1129,6 +1187,8 @@ def aplicar_stats(videos, stats):
             v["seg_vistos"] = s.get("seg_vistos")
             v["ret_3s"] = s.get("ret_3s")
             v["curva"] = s.get("curva")
+        if s and isinstance(s.get("enganche"), (int, float)):
+            v["enganche"] = s["enganche"]
 
 
 def edad_horas(v):
@@ -1256,7 +1316,8 @@ def _consulta_analytics(servicio, **kwargs):
 
 
 def actualizar_retencion(videos, stats):
-    """Retención real (YouTube Analytics): % medio visto, segundos medios y curva de audiencia.
+    """Retención real (YouTube Analytics): enganche (engagedViews / views = los que no deslizan al empezar),
+    % medio visto, segundos medios y curva de audiencia.
     YouTube tarda ~2-3 días en tener estos datos: solo se piden para vídeos de más de 48 h, una vez al día,
     y se dejan de pedir a los 21 días (ya no cambian). Devuelve True si cambió algo."""
     if _creds_youtube is None:
@@ -1273,7 +1334,7 @@ def actualizar_retencion(videos, stats):
         filas = []
         for i in range(0, len(ids), 50):
             lote = ids[i:i + 50]
-            resp = _consulta_analytics(servicio, metrics="views,averageViewDuration,averageViewPercentage",
+            resp = _consulta_analytics(servicio, metrics="views,engagedViews,averageViewDuration,averageViewPercentage",
                                        dimensions="video", filters="video==" + ",".join(lote),
                                        sort="-views", maxResults=len(lote))
             filas += resp.get("rows") or []
@@ -1289,11 +1350,13 @@ def actualizar_retencion(videos, stats):
         return False
 
     cambiado = 0
-    for vid, _vistas, seg, pct in filas:
+    for vid, vistas, enganchadas, seg, pct in filas:
         if not pct:
             continue
         info = stats.setdefault(vid, {})
         info.update({"pct_visto": round(float(pct), 1), "seg_vistos": round(float(seg), 1), "ret_ts": ahora})
+        if vistas and enganchadas is not None and float(vistas) >= 50:
+            info["enganche"] = round(float(enganchadas) / float(vistas), 3)
         duracion = float(seg) / (float(pct) / 100.0)
         try:  # curva: qué parte de la audiencia sigue en cada 10 % del vídeo (>100 % = la gente lo repite)
             puntos = _consulta_analytics(servicio, metrics="audienceWatchRatio", dimensions="elapsedVideoTimeRatio",
@@ -1319,18 +1382,30 @@ def videos_con_stats(videos):
     return [v for v in videos if isinstance(v.get("views"), int) and edad_horas(v) >= HORAS_MIN_STATS]
 
 
+def puntuacion_video(v, media_enganche):
+    """Log-visitas + el enganche respecto a la media del canal (convertido a log-visitas con PESO_ENGANCHE).
+    El enganche depende del gancho y del tema, no de la suerte del día, así que separa antes lo bueno de lo malo."""
+    p = math.log1p(v["views"])
+    if media_enganche is not None and isinstance(v.get("enganche"), (int, float)):
+        p += PESO_ENGANCHE * (v["enganche"] - media_enganche)
+    return p
+
+
 def multiplicadores(videos, campo):
-    """Cuánto rinde cada personaje/formato respecto a la media del canal (media de log-visitas suavizada).
+    """Cuánto rinde cada personaje/formato respecto a la media del canal (media suavizada de puntuacion_video).
     x1.0 = normal, x2.0 = suele sacar ~el doble. Con pocos datos se queda cerca de 1."""
     datos = videos_con_stats(videos)
     if len(datos) < MIN_VIDEOS_STATS:
         return {}
-    media = sum(math.log1p(v["views"]) for v in datos) / len(datos)
+    enganches = [v["enganche"] for v in datos if isinstance(v.get("enganche"), (int, float))]
+    media_eng = statistics.mean(enganches) if len(enganches) >= 5 else None
+    puntos = [(v, puntuacion_video(v, media_eng)) for v in datos]
+    media = sum(p for _, p in puntos) / len(puntos)
     grupos = defaultdict(list)
-    for v in datos:
+    for v, p in puntos:
         clave = clave_personaje(v.get("personaje")) if campo == "personaje" else v.get(campo)
         if clave:
-            grupos[clave].append(math.log1p(v["views"]))
+            grupos[clave].append(p)
     return {k: max(0.35, min(3.0, math.exp((sum(l) + 2.0 * media) / (len(l) + 2.0) - media)))
             for k, l in grupos.items()}
 
@@ -1345,25 +1420,37 @@ def imprimir_resumen(videos, detallado=False):
     for v in sorted(datos, key=lambda x: x["views"], reverse=True)[: (10 if detallado else 3)]:
         print(f"      🔥 {fmt(v['views']):>9} · {v.get('formato', '?'):<13} · {recortar(v.get('titulo') or v.get('personaje'), 60)}")
     con_ret = [v for v in datos if isinstance(v.get("pct_visto"), (int, float))]
+    con_eng = [v for v in datos if isinstance(v.get("enganche"), (int, float))]
+    if con_eng:
+        print(f"   👆 Enganche: el {100 * statistics.median(v['enganche'] for v in con_eng):.0f} % no desliza al empezar "
+              f"({len(con_eng)} vídeos). Es lo que más predice las visitas: el gancho y el primer segundo.")
     if con_ret:
         print(f"   ⏱️ Retención: de media se ve el {statistics.median(v['pct_visto'] for v in con_ret):.0f} % del vídeo "
               f"({len(con_ret)} vídeos con datos)")
     if not detallado:
         return
+
+    def enganche_txt(lista):
+        e = [x["enganche"] for x in lista if isinstance(x.get("enganche"), (int, float))]
+        return f"{100 * statistics.median(e):.0f} % enganche" if e else "enganche ?"
+
     if con_ret:
-        print("   Retención por vídeo (% visto · % que sigue a los 3 s · curva cada 10 %):")
-        for v in sorted(con_ret, key=lambda x: -x["pct_visto"])[:12]:
+        print("   Retención por vídeo (enganche · % visto · % que sigue a los 3 s · curva cada 10 %):")
+        for v in sorted(con_ret, key=lambda x: -(x.get("enganche") or 0))[:12]:
+            eng = f"{100 * v['enganche']:>3.0f} %" if isinstance(v.get("enganche"), (int, float)) else "  ? "
             r3 = f"{v['ret_3s']:>3} %" if isinstance(v.get("ret_3s"), (int, float)) else "  ? "
             curva = " ".join(str(x) for x in (v.get("curva") or []))
-            print(f"      {v['pct_visto']:>5.1f} % · {r3} · {recortar(v.get('titulo') or v.get('personaje'), 40):<40} {curva}")
-        por_version = defaultdict(list)
-        for v in con_ret:
-            por_version[v.get("montaje") or "v1"].append(v)
-        if len(por_version) > 1:
-            print("   Comparación por versión del montaje (mediana):")
-            for ver, l in sorted(por_version.items()):
-                print(f"      {ver}: {statistics.median(x['pct_visto'] for x in l):.0f} % visto · "
-                      f"{fmt(statistics.median(x['views'] for x in l))} visitas  ({len(l)} vídeos)")
+            print(f"      {eng} · {v['pct_visto']:>5.1f} % · {r3} · "
+                  f"{recortar(v.get('titulo') or v.get('personaje'), 40):<40} {curva}")
+    por_version = defaultdict(list)
+    for v in datos:
+        por_version[v.get("montaje") or "v1"].append(v)
+    if len(por_version) > 1:
+        print("   Comparación por versión del montaje (mediana):")
+        for ver, l in sorted(por_version.items()):
+            ret = [x["pct_visto"] for x in l if isinstance(x.get("pct_visto"), (int, float))]
+            print(f"      {ver}: {fmt(statistics.median(x['views'] for x in l))} visitas · {enganche_txt(l)} · "
+                  f"{(f'{statistics.median(ret):.0f} % visto') if ret else '% visto ?'}  ({len(l)} vídeos)")
     por_tematica = defaultdict(list)
     for v in datos:
         por_tematica[v.get("tematica") or "comics"].append(v["views"])
@@ -1373,10 +1460,10 @@ def imprimir_resumen(videos, detallado=False):
             print(f"      {t:<13} {fmt(statistics.median(l)):>9}  ({len(l)} vídeos)")
     por_formato = defaultdict(list)
     for v in datos:
-        por_formato[v.get("formato", "?")].append(v["views"])
-    print("   Mediana de visitas por formato:")
-    for f, l in sorted(por_formato.items(), key=lambda kv: -statistics.median(kv[1])):
-        print(f"      {f:<13} {fmt(statistics.median(l)):>9}  ({len(l)} vídeos)")
+        por_formato[v.get("formato", "?")].append(v)
+    print("   Mediana por formato:")
+    for f, l in sorted(por_formato.items(), key=lambda kv: -statistics.median(x["views"] for x in kv[1])):
+        print(f"      {f:<15} {fmt(statistics.median(x['views'] for x in l)):>9} visitas · {enganche_txt(l)}  ({len(l)} vídeos)")
     mult = multiplicadores(videos, "personaje")
     if mult:
         mejores = sorted(mult.items(), key=lambda kv: -kv[1])[:8]
@@ -1593,7 +1680,10 @@ def localizar_articulos(personaje, universo=None):
     alternativo = None
     for candidato in alternativas:
         t = _resolver_titulo(consulta, candidato)  # a veces redirige al artículo principal: entonces no cuenta
-        if paginas.get(t) and not paginas[t].get("missing") and t != principal:
+        # "Alternative versions of Thor" redirige a "Thor", el dios nórdico: solo vale si es un artículo de
+        # versiones alternativas o una página de cómic (si no, el guion se escribía sobre la mitología, inventado)
+        valido = "alternative versions" in t.lower() or _es_pagina_de_comic(paginas.get(t))
+        if paginas.get(t) and not paginas[t].get("missing") and t != principal and valido:
             alternativo = t
             break
     return principal, alternativo
@@ -1856,7 +1946,9 @@ def construir_prompt_usuario(plan, videos, contexto=None):
     if contexto:
         partes.append("DATOS REALES (Wikipedia, en inglés). Cuenta SOLO hechos que aparezcan aquí, elige lo más "
                       "impactante y escríbelo en español. La guía por escena es orientativa: si los DATOS no cubren un "
-                      "paso, cuenta otro hecho real de los DATOS en su lugar; nunca rellenes con inventos:\n<<<\n"
+                      "paso, cuenta otro hecho real de los DATOS en su lugar (si no hay nada más fuerte para la "
+                      "escena 2, cuenta el origen o el contexto); nunca rellenes con inventos. Un guion menos "
+                      "espectacular pero verdadero es mejor que uno inventado: se comprueba escena a escena:\n<<<\n"
                       + contexto + "\n>>>")
     return "\n\n".join(partes)
 
@@ -1897,6 +1989,60 @@ def imprimir_uso(respuesta):
     razonamiento = getattr(detalles, "reasoning_tokens", None) if detalles else None
     extra = f" (razonamiento {razonamiento})" if razonamiento else ""
     print(f"   📊 Tokens: entrada {uso.prompt_tokens} · salida {uso.completion_tokens}{extra} · total {uso.total_tokens}")
+
+
+PROMPT_VERIFICADOR = """Eres verificador de datos de un canal de YouTube. Te paso unos DATOS (Wikipedia, en inglés) y el guion de un Short en español. Para cada escena decide si sus HECHOS CONCRETOS están en los DATOS (vale si están resumidos, traducidos o dichos con otras palabras).
+- respaldada = false SOLO si la escena afirma un hecho concreto (un suceso, una escena, un objeto, un poder, un lugar, una fecha, una persona o una causa) que no aparece en los DATOS o que los contradice.
+- respaldada = true para todo lo que no es un hecho concreto: valoraciones generales ("cambió la saga para siempre", "se volvió un fenómeno"), opiniones, preguntas, remates, frases de transición ("pero lo peor es que…") y comparaciones en condicional ("ganaría", "podría") basadas en habilidades que sí están en los DATOS.
+- motivo: máx. 15 palabras; si no está respaldada, di qué hecho es inventado."""
+
+ESQUEMA_VERIFICACION = {
+    "type": "object",
+    "properties": {
+        "escenas": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"n": {"type": "integer"}, "respaldada": {"type": "boolean"}, "motivo": {"type": "string"}},
+                "required": ["n", "respaldada", "motivo"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["escenas"],
+    "additionalProperties": False,
+}
+
+
+def escenas_inventadas(datos, contexto):
+    """Pide a la IA que compare cada escena con los DATOS. Devuelve [(n.º de escena, motivo)] de las no respaldadas.
+    Si la verificación falla (red, límite de tokens), no bloquea el vídeo: siguen valiendo las otras comprobaciones."""
+    if not VERIFICAR_HECHOS or not contexto:
+        return []
+    guion = "\n".join(f"{n}. {sin_asteriscos(e['texto'])}" for n, e in enumerate(datos["escenas"], start=1))
+    kwargs = {
+        "model": MODELO_GUION,
+        "messages": [{"role": "system", "content": PROMPT_VERIFICADOR},
+                     {"role": "user", "content": f"DATOS:\n<<<\n{contexto}\n>>>\n\nGUION:\n{guion}"}],
+        "temperature": 0.0,
+        "max_completion_tokens": MAX_TOKENS_VERIFICACION,
+        "response_format": {"type": "json_schema",
+                            "json_schema": {"name": "verificacion", "strict": True, "schema": ESQUEMA_VERIFICACION}},
+    }
+    if MODELO_GUION.startswith("openai/gpt-oss"):
+        kwargs["reasoning_effort"] = "low"
+        kwargs["include_reasoning"] = False
+    try:
+        respuesta = cliente_groq().chat.completions.create(**kwargs)
+        imprimir_uso(respuesta)
+        resultado = extraer_json(respuesta.choices[0].message.content) or {}
+    except Exception as e:
+        print(f"   [!] No se pudo verificar el guion (se publica con las otras comprobaciones): {str(e)[:160]}")
+        return []
+    total = len(datos["escenas"])
+    return [(int(x["n"]), recortar(limpiar_texto(x.get("motivo")), 120)) for x in resultado.get("escenas") or []
+            if isinstance(x, dict) and x.get("respaldada") is False and str(x.get("n", "")).isdigit()
+            and 1 <= int(x["n"]) <= total]
 
 
 def extraer_json(texto):
@@ -2116,7 +2262,8 @@ async def generar_guion(plan, videos, contexto=None):
             if datos:
                 malas = cifras_inventadas(datos, contexto, plan)
                 nombres = nombres_cambiados(datos, contexto)
-                if not malas and not nombres:
+                inventadas = [] if (malas or nombres) else escenas_inventadas(datos, contexto)
+                if not malas and not nombres and not inventadas:
                     return datos
                 avisos = []
                 if malas:
@@ -2126,6 +2273,20 @@ async def generar_guion(plan, videos, contexto=None):
                 if nombres:
                     print(f"   [!] Nombres mal copiados: {'; '.join(nombres)}.")
                     avisos.append(f"Estos nombres están mal copiados: {'; '.join(nombres)}. Usa el nombre exacto de los DATOS.")
+                if inventadas:
+                    detalle = "; ".join(f"escena {n}: {m}" for n, m in inventadas)
+                    print(f"   [!] Escenas que no están en Wikipedia: {detalle}.")
+                    sobrante = [n for n, _ in inventadas if 1 < n < len(datos["escenas"])]
+                    if intento == INTENTOS_GUION and len(inventadas) == 1 and sobrante:
+                        # Último intento y solo falla una escena intermedia: se quita (5 escenas verificadas)
+                        datos["escenas"].pop(sobrante[0] - 1)
+                        print(f"   ✂️ Quito la escena {sobrante[0]}: el resto está comprobado en Wikipedia.")
+                        return datos
+                    avisos.append(f"Estas escenas cuentan hechos que NO están en los DATOS ({detalle}). Cámbialas por "
+                                  f"hechos que sí aparezcan en los DATOS, aunque sean menos impactantes (si hace falta, "
+                                  f"cambia el enfoque), o por una reflexión breve sin hechos nuevos. Deja como están "
+                                  f"las escenas que no te señalo.")
+                    await asyncio.sleep(20)  # que se recupere el límite de tokens por minuto de Groq
                 mensajes = base + [
                     {"role": "assistant", "content": contenido},
                     {"role": "user", "content": " ".join(avisos) + " Reescribe el guion completo. Mismo JSON."},
@@ -2278,6 +2439,20 @@ def preparar_imagen(ruta):
         return False
 
 
+# Nombres de personajes que también son palabras corrientes en inglés: no sirven para detectar "otro personaje"
+NOMBRES_COMUNES = {"storm", "vision", "cable", "rogue", "raven", "robin", "falcon", "bane", "flash", "the flash",
+                   "sentry", "nebula", "legion", "nightmare", "rhino", "sandman", "deadman", "chemo", "parallax",
+                   "ragman", "arcade", "proteus", "blade", "groot", "la cosa", "la mole", "the thing", "penguin",
+                   "joker", "riddler", "catwoman", "supergirl", "cyborg", "lobo", "drax", "hela", "loki", "thor"}
+
+
+@lru_cache(maxsize=1)
+def nombres_personajes():
+    nombres = {normalizar_texto(n) for c, info in PERSONAJES.items() for n in (c, info[2]) if n}
+    nombres |= {normalizar_texto(n) for n in NICHO}
+    return {n for n in nombres if len(n) >= 5 and n not in NOMBRES_COMUNES}
+
+
 def puntuacion_imagen(resultado, personaje, consulta, tematica="comics"):
     texto = normalizar_texto(" ".join(str(resultado.get(c, "")) for c in ["title", "url", "source", "image"]))
     con_espacios = f" {texto} "
@@ -2296,6 +2471,11 @@ def puntuacion_imagen(resultado, personaje, consulta, tematica="comics"):
 
     score += 7 * sum(1 for p in buenas if p in texto)
     score -= 30 * sum(1 for p in malas if f" {p} " in con_espacios)
+    if tematica != "videojuegos":
+        # Sale otro personaje que no está en la búsqueda (la boda de Mystique en un vídeo de Spider-Man): mala señal
+        buscado = f" {normalizar_texto(consulta)} {' '.join(nombres)} "
+        if any(f" {n} " in con_espacios and f" {n} " not in buscado for n in nombres_personajes()):
+            score -= 35
     if any(f" {p} " in con_espacios for p in BANCOS_IMAGENES):
         score -= 100  # fotos de stock: marca de agua y casi nunca son de cómic
     try:
@@ -2362,7 +2542,9 @@ _cache_busquedas = {}
 async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usados, urls_usadas, es_apertura=False,
                                  tematica="comics"):
     print(f"   🔎 Imagen: {recortar(consulta, 60)}")
-    minimo_score = 45 if es_apertura else 15
+    # Antes 15 fuera del gancho: pasaban fotos de stock sin el personaje ni la escena (una mujer con chaqueta en un
+    # vídeo de Spider-Man). Con 30 hace falta el nombre o varias palabras de la búsqueda; si no, IA o reutilizar.
+    minimo_score = 45 if es_apertura else 30
     candidatos, vistas = [], set()
     try:
         buscador = DDGS()
@@ -2494,6 +2676,23 @@ COLOR_CAJA_KARAOKE = "#FF1F4B"
 GOLPES = True
 DUR_GOLPE, ZOOM_GOLPE, TEMBLOR_GOLPE, DESTELLO_GOLPE = 0.28, 0.09, 14, 0.35
 SEPARACION_GOLPES, MAX_GOLPES_ESCENA = 1.2, 3
+# Onomatopeyas de cómic (¡BOOM!, ¡ZAS!...) con líneas de velocidad en el primer golpe de algunas escenas.
+# Nunca en el gancho (ahí manda el titular) ni en la pregunta final.
+ONOMATOPEYAS = True
+PROB_ONOMATOPEYA = 0.45
+PALABRAS_ONOMATOPEYA = ["¡BOOM!", "¡ZAS!", "¡POW!", "¡CRACK!", "¡BAM!", "¡WHAM!", "¡KABOOM!", "¡PUM!"]
+PALABRAS_ONOMATOPEYA_JUEGOS = ["¡K.O.!", "¡COMBO!", "¡CRÍTICO!", "¡BOOM!", "¡PUM!", "¡WOW!"]
+DUR_ONOMATOPEYA, DUR_LINEAS = 0.65, 0.3
+ZONA_ONOMATOPEYA = (200, 470, 470, 620)   # dónde cae su centro (x mín, x máx, y mín, y máx): sobre los subtítulos
+FUENTE_COMIC = os.path.join(BASE_DIR, "fuentes", "Bangers-Regular.ttf")   # licencia OFL (fuentes/OFL_Bangers.txt)
+# Mascota del canal: robot presentador en una burbuja arriba a la derecha (lejos de los botones de YouTube).
+# Entra con un rebote justo al acabar el gancho (cuando más gente se va), mueve la boca con la voz, parpadea,
+# se sorprende y da un saltito en cada golpe y pone ojos felices en la pregunta final. Capas en mascota/*.png.
+MASCOTA = True
+MASCOTA_DIAMETRO = 200
+MASCOTA_POS = (ANCHO - MASCOTA_DIAMETRO - 26, 128)
+ESCALA_ROBOT, Y_ROBOT = 1.06, 0.09   # tamaño del robot dentro de la burbuja y cuánto baja (se ven cabeza y hombros)
+ESTADOS_OJOS_MASCOTA = ("normal", "cerrados", "sorpresa", "felices")
 
 RUTAS_FUENTES = [
     os.path.join(BASE_DIR, "fuentes", "Anton-Regular.ttf"),   # incluida en el repo (estilo Impact, licencia OFL)
@@ -2807,23 +3006,9 @@ def crear_rotulo(texto, personaje, ruta="cache/rotulo.png"):
 MOVIMIENTOS = ["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "pan_down", "zoom_in_left", "zoom_in_right"]
 
 
-def aplicar_transicion(clip, dur_transicion=0.32):
-    tipo = rng.choice(["izquierda", "derecha", "abajo"])
-
-    def posicion(t):
-        if t >= dur_transicion:
-            return (0, 0)
-        resto = (1 - t / dur_transicion) ** 3   # ease-out: entra rápido y frena suave
-        if tipo == "izquierda":
-            return (int(ANCHO * resto), 0)
-        if tipo == "derecha":
-            return (int(-ANCHO * resto), 0)
-        return (0, int(ALTO * resto))
-
-    return clip.with_position(posicion)
-
-
 def crear_clip_visual(ruta_imagen, duracion, aplicar_trans, movimiento=None):
+    """Imagen con movimiento de cámara (zoom o paneo). Con aplicar_trans entra con un zoom que vuelve rápido:
+    el corte se nota con fuerza y, a diferencia del deslizamiento de antes, nunca enseña bordes negros."""
     img = Image.open(ruta_imagen).convert("RGB")
     if img.size != (FUENTE_W, FUENTE_H):
         img = img.resize((FUENTE_W, FUENTE_H), Image.Resampling.LANCZOS)
@@ -2850,16 +3035,201 @@ def crear_clip_visual(ruta_imagen, duracion, aplicar_trans, movimiento=None):
             zoom, x_pct = 1.0 + intensidad * progreso, 0.2
         elif tipo == "zoom_in_right":
             zoom, x_pct = 1.0 + intensidad * progreso, 0.8
+        if aplicar_trans and t < DUR_ZOOM_CORTE:
+            zoom *= 1.0 + ZOOM_CORTE * (1.0 - t / DUR_ZOOM_CORTE) ** 2
         vw, vh = src_w / zoom, src_h / zoom
         x0, y0 = (src_w - vw) * x_pct, (src_h - vh) * y_pct
         return np.asarray(img.transform((ANCHO, ALTO), Image.Transform.EXTENT, data=(x0, y0, x0 + vw, y0 + vh),
                                         resample=Image.Resampling.BILINEAR))
 
-    clip = VideoClip(frame_function=frame_func, duration=duracion)
-    if aplicar_trans:
-        # bg_color opaco = sin máscara: MoviePy no calcula transparencias en cada frame (mucho más rápido)
-        clip = CompositeVideoClip([aplicar_transicion(clip)], size=(ANCHO, ALTO), bg_color=(0, 0, 0)).with_duration(duracion)
-    return clip
+    return VideoClip(frame_function=frame_func, duration=duracion)
+
+
+# ============================================================
+# EFECTOS DE CÓMIC (ONOMATOPEYAS) Y MASCOTA
+# ============================================================
+
+@lru_cache(maxsize=1)
+def ruta_fuente_comic():
+    try:
+        ImageFont.truetype(FUENTE_COMIC, 20)
+        return FUENTE_COMIC
+    except Exception:
+        return ruta_fuente()
+
+
+def crear_onomatopeya(texto, ruta):
+    """'¡BOOM!' de cómic: letras amarillas con contorno negro y sombra roja sobre un estallido blanco, algo girado."""
+    ruta_font = ruta_fuente_comic()
+    medida = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    tamano = 120
+    while True:
+        font = ImageFont.truetype(ruta_font, tamano) if ruta_font else fuente(tamano)
+        x0, y0, x1, y1 = medida.textbbox((0, 0), texto, font=font, stroke_width=9)
+        if x1 - x0 <= 320 or tamano <= 60:
+            break
+        tamano -= 6
+    tw, th = x1 - x0, y1 - y0
+    rx, ry = tw * 0.5 + 44, th * 0.5 + 56
+    lado = int(2 * max(rx, ry) * 1.1 + 30)
+    img = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = lado / 2
+    puntas = 14
+    estallido = []
+    for k in range(puntas * 2):
+        a = math.pi * k / puntas + rng.uniform(-0.06, 0.06)
+        f = rng.uniform(0.96, 1.1) if k % 2 == 0 else rng.uniform(0.66, 0.74)
+        estallido.append((c + rx * f * math.cos(a), c + ry * f * math.sin(a)))
+    d.polygon(estallido, fill=(255, 255, 255, 255))
+    d.line(estallido + [estallido[0]], fill=(0, 0, 0, 255), width=7, joint="curve")
+    tx, ty = c - tw / 2 - x0, c - th / 2 - y0
+    d.text((tx + 7, ty + 7), texto, font=font, fill=COLOR_CAJA_KARAOKE, stroke_width=9, stroke_fill=COLOR_CAJA_KARAOKE)
+    d.text((tx, ty), texto, font=font, fill=AMARILLO, stroke_width=9, stroke_fill="black")
+    img.rotate(rng.uniform(-12, 12), resample=Image.Resampling.BICUBIC, expand=True).save(ruta)
+    return ruta
+
+
+@lru_cache(maxsize=1)
+def lineas_velocidad():
+    """Líneas de velocidad radiales de cómic con el centro despejado (se dibujan una vez por vídeo)."""
+    img = Image.new("RGBA", (ANCHO, ALTO), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy = ANCHO / 2, ALTO * 0.45
+    for k in range(64):
+        a = 2 * math.pi * k / 64 + rng.uniform(-0.03, 0.03)
+        r0, abertura = rng.uniform(330, 430), rng.uniform(0.008, 0.02)
+        d.polygon([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
+                   (cx + 1500 * math.cos(a - abertura), cy + 1500 * math.sin(a - abertura)),
+                   (cx + 1500 * math.cos(a + abertura), cy + 1500 * math.sin(a + abertura))], fill=(255, 255, 255, 150))
+    return np.array(img.convert("RGB")), np.asarray(img.getchannel("A"), dtype=np.float32) / 255.0
+
+
+def crear_clip_lineas(duracion):
+    rgb, alfa = lineas_velocidad()
+    clip = VideoClip(frame_function=lambda t: rgb, duration=duracion)
+    mascara = VideoClip(frame_function=lambda t: alfa * max(0.0, 1.0 - t / duracion) ** 1.5,
+                        is_mask=True, duration=duracion)
+    return clip.with_mask(mascara)
+
+
+def crear_clip_pop(ruta, duracion, dur_pop=0.16, dur_salida=0.16):
+    """Imagen que aparece creciendo con rebote, se queda y se desvanece al final. Fotogramas precalculados."""
+    img = Image.open(ruta).convert("RGBA")
+    w, h = img.size
+    cache = {}
+
+    def fotograma(t):
+        x = min(1.0, t / dur_pop)
+        e = 1.0 if x >= 1.0 else round(0.35 + 0.65 * x + 0.35 * math.sin(math.pi * x), 2)  # 0,35 → ~1,09 → 1
+        if e not in cache:
+            esc = img.resize((max(1, int(w * e)), max(1, int(h * e))), Image.Resampling.BILINEAR)
+            if e >= 1.0:
+                ox, oy = (esc.width - w) // 2, (esc.height - h) // 2
+                lienzo = esc.crop((ox, oy, ox + w, oy + h))
+            else:
+                lienzo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                lienzo.alpha_composite(esc, ((w - esc.width) // 2, (h - esc.height) // 2))
+            cache[e] = (np.array(lienzo.convert("RGB")), np.asarray(lienzo.getchannel("A"), dtype=np.float32) / 255.0)
+        return cache[e]
+
+    def opacidad(t):
+        return min(1.0, max(0.0, (duracion - t) / dur_salida))
+
+    clip = VideoClip(frame_function=lambda t: fotograma(t)[0], duration=duracion)
+    mascara = VideoClip(frame_function=lambda t: fotograma(t)[1] * opacidad(t), is_mask=True, duration=duracion)
+    return clip.with_mask(mascara)
+
+
+@lru_cache(maxsize=1)
+def sprites_mascota():
+    """Capas de mascota/ (ojos x boca) ya combinadas a su tamaño final, más la burbuja. None si faltan los PNG."""
+    carpeta = os.path.join(BASE_DIR, "mascota")
+
+    def cargar(nombre):
+        return Image.open(os.path.join(carpeta, nombre)).convert("RGBA")
+
+    try:
+        base, fondo, aro = cargar("base.png"), cargar("burbuja_fondo.png"), cargar("burbuja_aro.png")
+        capas_ojos = {e: cargar(f"ojos_{e}.png") for e in ESTADOS_OJOS_MASCOTA}
+        capas_boca = [cargar(f"boca_{n}.png") for n in range(4)]
+    except Exception as e:
+        print(f"   [!] Mascota desactivada: faltan sus imágenes ({e}). Créalas con: python crear_mascota.py")
+        return None
+    lado = int(MASCOTA_DIAMETRO * ESCALA_ROBOT)
+    robots = {}
+    for e, ojos in capas_ojos.items():
+        for n, boca in enumerate(capas_boca):
+            img = base.copy()
+            img.alpha_composite(ojos)
+            img.alpha_composite(boca)
+            robots[(e, n)] = img.resize((lado, lado), Image.Resampling.LANCZOS)
+    d = (MASCOTA_DIAMETRO, MASCOTA_DIAMETRO)
+    return robots, fondo.resize(d, Image.Resampling.LANCZOS), aro.resize(d, Image.Resampling.LANCZOS)
+
+
+_cache_mascota = {}
+
+
+def fotograma_mascota(sprites, ojos, boca, dy, escala):
+    """Robot dentro de la burbuja, desplazado dy píxeles (botecitos) y escalado (entrada). Se cachea: se repiten mucho."""
+    clave = (ojos, boca, dy, escala)
+    if clave not in _cache_mascota:
+        robots, fondo, aro = sprites
+        d = fondo.width
+        robot = robots[(ojos, boca)]
+        x, y = (d - robot.width) // 2, int(d * Y_ROBOT) + dy
+        lienzo = fondo.copy()
+        caja = (max(0, -x), max(0, -y), min(robot.width, d - x), min(robot.height, d - y))
+        if caja[2] > caja[0] and caja[3] > caja[1]:
+            lienzo.alpha_composite(robot.crop(caja), (max(0, x), max(0, y)))
+        lienzo.putalpha(fondo.getchannel("A"))  # lo que asoma fuera de la burbuja no se ve
+        lienzo.alpha_composite(aro)
+        if escala != 1.0:
+            nd = max(1, int(d * escala))
+            esc = lienzo.resize((nd, nd), Image.Resampling.BILINEAR)
+            if nd >= d:
+                o = (nd - d) // 2
+                lienzo = esc.crop((o, o, o + d, o + d))
+            else:
+                lienzo = Image.new("RGBA", (d, d), (0, 0, 0, 0))
+                lienzo.alpha_composite(esc, ((d - nd) // 2, (d - nd) // 2))
+        _cache_mascota[clave] = (np.array(lienzo.convert("RGB")), np.asarray(lienzo.getchannel("A"), dtype=np.uint8))
+    return _cache_mascota[clave]
+
+
+def crear_clip_mascota(duracion, envolvente, golpes, t_global, parpadeos, entrada=False, final=False):
+    """Clip de la mascota para una escena: boca según el volumen de la voz (cambia cada 2 fotogramas, como en los
+    dibujos animados), parpadeos, ojos de sorpresa y saltito en los golpes, ojos felices en la pregunta final."""
+    sprites = sprites_mascota()
+    if sprites is None:
+        return None
+    niveles = np.digitize(envolvente, [0.12, 0.38, 0.68])
+    niveles = niveles[(np.arange(len(niveles)) // 2) * 2]
+
+    def estado(t):
+        k = min(len(niveles) - 1, max(0, int(t * FPS)))
+        tg = t_global + t
+        if any(0 <= t - g < 0.45 for g in golpes):
+            ojos = "sorpresa"
+        elif final and t > duracion - 1.3:
+            ojos = "felices"
+        elif any(0 <= tg - p < 0.13 for p in parpadeos):
+            ojos = "cerrados"
+        else:
+            ojos = "normal"
+        salto = max((math.sin(math.pi * (t - g) / 0.32) for g in golpes if 0 <= t - g < 0.32), default=0.0)
+        dy = 3.0 * math.sin(2 * math.pi * 0.7 * tg) - 5.0 * float(envolvente[k]) - 12.0 * salto
+        escala = 1.0
+        if entrada and t < 0.3:
+            x = t / 0.3
+            escala = round(0.2 + 0.8 * x + 0.3 * math.sin(math.pi * x), 2)  # aparece con rebote
+        return ojos, int(niveles[k]), int(round(dy / 2.0) * 2), escala
+
+    clip = VideoClip(frame_function=lambda t: fotograma_mascota(sprites, *estado(t))[0], duration=duracion)
+    mascara = VideoClip(frame_function=lambda t: fotograma_mascota(sprites, *estado(t))[1].astype(np.float32) / 255.0,
+                        is_mask=True, duration=duracion)
+    return clip.with_mask(mascara).with_position(MASCOTA_POS)
 
 
 # ============================================================
@@ -3021,11 +3391,17 @@ async def montar_video(datos):
     rotulo = crear_rotulo(datos.get("titulo_pantalla"), personaje) if MOSTRAR_ROTULO else None
     impactos, whooshes = clasificar_sfx()
     clips, hashes_usados, urls_usadas, imagenes_buenas = [], set(), set(), []
+    parpadeos, t_parpadeo = [], rng.uniform(1.5, 3.0)   # la mascota parpadea cada 2,4-5 s (tiempo de todo el vídeo)
+    while t_parpadeo < 300:
+        parpadeos.append(t_parpadeo)
+        t_parpadeo += rng.uniform(2.4, 5.0)
+    t_global = 0.0
 
     for i, escena in enumerate(escenas):
         es_apertura = i == 0
+        es_ultima = i == len(escenas) - 1
         print(f"\n--- ESCENA {i + 1}/{len(escenas)} ---")
-        voz, duracion = cargar_voz(rutas_audio[i], marcas_todas[i])
+        voz, duracion, inicio_voz = cargar_voz(rutas_audio[i], marcas_todas[i], ultima=es_ultima)
 
         chunks = dividir_en_chunks_dinamicos(escena["texto"])
         tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
@@ -3055,7 +3431,7 @@ async def montar_video(datos):
         tramos = repartir_cortes(duracion, len(rutas_imgs), [t for t, _ in tiempos])
         print(f"   🎞️ {len(tramos)} imágenes: cortes en {', '.join(f'{a:.1f}s' for a, _ in tramos[1:]) or '-'}")
         fondo = CompositeVideoClip([
-            crear_clip_visual(ruta, b - a, aplicar_trans=(k == 0 and i > 0),
+            crear_clip_visual(ruta, b - a, aplicar_trans=(k == 0),
                               movimiento="zoom_in" if (es_apertura and k == 0) else None).with_start(a)
             for k, (ruta, (a, b)) in enumerate(zip(rutas_imgs, tramos))
         ], size=(ANCHO, ALTO), bg_color=(0, 0, 0)).with_duration(duracion)
@@ -3084,6 +3460,26 @@ async def montar_video(datos):
             elementos.append(ImageClip(rotulo).with_duration(dur_rotulo).with_position((0, Y_ROTULO))
                              .with_effects([vfx.CrossFadeOut(min(FUNDIDO_ROTULO, dur_rotulo / 2))]))
 
+        if ONOMATOPEYAS and golpes and not (es_apertura or es_ultima) and rng.random() < PROB_ONOMATOPEYA:
+            g = golpes[0]
+            dur_ono = min(DUR_ONOMATOPEYA, duracion - g)
+            if dur_ono > 0.3:
+                palabras_ono = PALABRAS_ONOMATOPEYA_JUEGOS if tematica == "videojuegos" else PALABRAS_ONOMATOPEYA
+                texto_ono = rng.choice(palabras_ono)
+                clip_ono = crear_clip_pop(crear_onomatopeya(texto_ono, f"cache/onomatopeya_{i}.png"), dur_ono)
+                cx = rng.uniform(ZONA_ONOMATOPEYA[0], ZONA_ONOMATOPEYA[1])
+                cy = rng.uniform(ZONA_ONOMATOPEYA[2], ZONA_ONOMATOPEYA[3])
+                elementos.append(crear_clip_lineas(min(DUR_LINEAS, dur_ono)).with_start(g))
+                elementos.append(clip_ono.with_start(g).with_position((int(cx - clip_ono.w / 2), int(cy - clip_ono.h / 2))))
+                print(f"   💬 {texto_ono} en {g:.1f}s")
+
+        if MASCOTA and not es_apertura:  # entra al acabar el gancho
+            envolvente = envolvente_voz(rutas_audio[i], inicio_voz, duracion)
+            mascota = crear_clip_mascota(duracion, envolvente, golpes, t_global, parpadeos,
+                                         entrada=(i == 1), final=es_ultima)
+            if mascota is not None:
+                elementos.append(mascota)
+
         elementos += subtitulos
 
         audios = [voz]
@@ -3102,6 +3498,7 @@ async def montar_video(datos):
         clips.append(CompositeVideoClip(elementos, size=(ANCHO, ALTO), bg_color=(0, 0, 0))
                      .with_duration(duracion)
                      .with_audio(CompositeAudioClip(audios).with_duration(duracion)))
+        t_global += duracion
 
     print("\n🎬 ENSAMBLANDO VÍDEO...")
     video = concatenate_videoclips(clips, method="chain")

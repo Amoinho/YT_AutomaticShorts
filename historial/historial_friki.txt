@@ -280,3 +280,20 @@ ESCENA: En Skyward Sword (2011) se reveló que el Demonio Rey Demise maldijo al 
 ESCENA: La cronología oficial muestra que la saga abarca miles de años en la historia de Hyrule.
 ESCENA: ¿El nombre Link es solo un nombre o una verdadera conexión? ¿Sí o no? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-07 12:26:03
+ID_GUION: 48d9bcddf97c11e76c4d8569bfcad03d3e9b89288e7e6052c255fbe481efd2fa
+VIDEO_ID: RRdh0I72v64
+PERSONAJE: Half-Life 2
+FORMATO: vj_record
+TEMATICA: videojuegos
+TITULO: Cifras imposibles de Half-Life 2
+FUENTE: Half-Life 2 (2004)
+WIKI: Half-Life 2 — Reception / Awards
+MONTAJE: v3
+RESUMEN: Half-Life 2 ganó 39 GOTY, se lanzó en Steam 2004, recibió 2 BAFTAs, 3 premios Edge y mejor tecnología frente a Doom 3.
+ESCENA: Half-Life 2 se llevó 39 premios Juego del Año, una cifra que deja a cualquiera sin palabras.
+ESCENA: Pero lo más loco es que salió en Steam el 16 de noviembre de 2004, marcando el inicio de los lanzamientos digitales masivos.
+ESCENA: Edge le otorgó 3 galardones: Mejor Juego, Innovación y Diseño visual, reconociendo su revolución técnica.
+ESCENA: Computer Games Magazine lo nombró Mejor Tecnología, superando a Doom 3 en esa categoría.
+ESCENA: ¿Más premios o más ventas? Responde con una palabra. Porque
+----------------------------------------

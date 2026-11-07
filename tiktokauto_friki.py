@@ -64,7 +64,7 @@ from moviepy import (
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-GROQ_API_KEY = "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"
+GROQ_API_KEY = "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"
 MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
 # gpt-oss "piensa" antes de responder y esos tokens se cobran como salida.
 # "low" basta para escribir un guion de 30 s y gasta muchísimo menos que el valor por defecto ("medium").

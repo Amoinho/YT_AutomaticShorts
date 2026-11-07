@@ -70,7 +70,8 @@ MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
 # "low" basta para escribir un guion de 30 s y gasta muchísimo menos que el valor por defecto ("medium").
 ESFUERZO_RAZONAMIENTO = os.getenv("ESFUERZO_RAZONAMIENTO", "low")
 MAX_TOKENS_GUION = 3000
-INTENTOS_GUION = 3
+INTENTOS_GUION = 3   # intentos de guion por tema
+INTENTOS_TEMA = 3    # temas que se prueban antes de rendirse (cabe de sobra en los 30 min del workflow)
 # Verificación de hechos: 2.ª llamada corta (~2.000 tokens) que comprueba escena a escena que lo contado está en
 # los datos de Wikipedia. Hace falta: sin historia real en los datos, gpt-oss se la inventa aunque se le prohíba
 # (prueba del 7-nov-2026: "Iron Man se convirtió en una tostadora gigante", sin cifras ni nombres que lo delataran).
@@ -2069,13 +2070,21 @@ def escenas_inventadas(datos, contexto):
     if MODELO_GUION.startswith("openai/gpt-oss"):
         kwargs["reasoning_effort"] = "low"
         kwargs["include_reasoning"] = False
-    try:
-        respuesta = cliente_groq().chat.completions.create(**kwargs)
-        imprimir_uso(respuesta)
-        resultado = extraer_json(respuesta.choices[0].message.content) or {}
-    except Exception as e:
-        print(f"   [!] No se pudo verificar el guion (se publica con las otras comprobaciones): {str(e)[:160]}")
-        return []
+    resultado = None
+    for intento in range(3):
+        try:
+            respuesta = cliente_groq().chat.completions.create(**kwargs)
+            imprimir_uso(respuesta)
+            resultado = extraer_json(respuesta.choices[0].message.content) or {}
+            break
+        except Exception as e:
+            # 429 = límite de 8.000 tokens/minuto (la verificación llega justo tras el guion): esperar y repetir
+            if ("429" in str(e) or "rate limit" in str(e).lower()) and intento < 2:
+                print("   ⏳ Límite de tokens por minuto de Groq: espero 30 s para verificar.")
+                time.sleep(30)
+                continue
+            print(f"   [!] No se pudo verificar el guion (se publica con las otras comprobaciones): {str(e)[:160]}")
+            return []
     total = len(datos["escenas"])
     return [(int(x["n"]), recortar(limpiar_texto(x.get("motivo")), 120)) for x in resultado.get("escenas") or []
             if isinstance(x, dict) and x.get("respaldada") is False and str(x.get("n", "")).isdigit()
@@ -2247,7 +2256,10 @@ _NOMBRE_PROPIO = re.compile(r"\b([A-ZÁÉÍÓÚ][a-záéíóúñ]+)\s+([A-ZÁÉ�
 
 TITULOS_TRADUCIDOS = {"capitan", "capitana", "princesa", "principe", "doctor", "doctora", "senor", "senora", "rey",
                       "reina", "mister", "miss", "sir", "lord", "lady", "general", "coronel", "sargento", "agente",
-                      "profesor", "profesora", "hermano", "hermana", "tio", "tia", "don", "dona", "san", "santa"}
+                      "profesor", "profesora", "hermano", "hermana", "tio", "tia", "don", "dona", "san", "santa",
+                      # lugares que se traducen: "Nueva York" por "New York" no es un nombre mal copiado
+                      "nueva", "nuevo", "gran", "isla", "islas", "monte", "puerto", "cabo", "lago", "rio", "ciudad",
+                      "costa", "bahia", "norte", "sur", "oeste", "torre", "estrella", "planeta", "imperio"}
 
 
 ARTICULOS_EN = {"the", "a", "an", "in", "on", "at", "of", "and", "but", "however", "after", "when", "while",
@@ -2289,6 +2301,7 @@ async def generar_guion(plan, videos, contexto=None):
         {"role": "user", "content": construir_prompt_usuario(plan, videos, contexto)},
     ]
     mensajes = base
+    candidato = None  # (datos, escenas a quitar): mejor guion con 2 escenas intermedias sin respaldo
     for intento in range(1, INTENTOS_GUION + 1):
         print(f"\n🧠 GENERANDO GUION [{etiqueta_plan(plan)}] — intento {intento}/{INTENTOS_GUION}")
         try:
@@ -2313,12 +2326,13 @@ async def generar_guion(plan, videos, contexto=None):
                 if inventadas:
                     detalle = "; ".join(f"escena {n}: {m}" for n, m in inventadas)
                     print(f"   [!] Escenas que no están en Wikipedia: {detalle}.")
-                    sobrante = [n for n, _ in inventadas if 1 < n < len(datos["escenas"])]
-                    if intento == INTENTOS_GUION and len(inventadas) == 1 and sobrante:
-                        # Último intento y solo falla una escena intermedia: se quita (5 escenas verificadas)
-                        datos["escenas"].pop(sobrante[0] - 1)
-                        print(f"   ✂️ Quito la escena {sobrante[0]}: el resto está comprobado en Wikipedia.")
-                        return datos
+                    # Las escenas intermedias sin respaldo se pueden quitar; el gancho y la pregunta final, no.
+                    # Reescribir no siempre mejora (Carnage, 8-nov: 1 escena mala → la reescritura salió peor).
+                    quitables = sorted({n for n, _ in inventadas if 1 < n < len(datos["escenas"])})
+                    if len(quitables) == len(inventadas) == 1:
+                        return quitar_escenas(datos, quitables)
+                    if len(quitables) == len(inventadas) == 2 and candidato is None:
+                        candidato = (datos, quitables)
                     avisos.append(f"Estas escenas cuentan hechos que NO están en los DATOS ({detalle}). Cámbialas por "
                                   f"hechos que sí aparezcan en los DATOS, aunque sean menos impactantes (si hace falta, "
                                   f"cambia el enfoque), o por una reflexión breve sin hechos nuevos. Deja como están "
@@ -2333,8 +2347,19 @@ async def generar_guion(plan, videos, contexto=None):
         except Exception as e:
             print(f"   [!] Error en la llamada de guion: {str(e)[:300]}")
             await asyncio.sleep(3 * intento)
+    if candidato:  # ningún intento quedó limpio: el mejor, sin sus 2 escenas dudosas (4 escenas comprobadas)
+        return quitar_escenas(*candidato)
     print("   [!] Ningún guion pasó la comprobación de datos: no se publica nada inventado.")
     return None
+
+
+def quitar_escenas(datos, numeros):
+    """Quita escenas intermedias (números desde 1) que el verificador no encontró en Wikipedia."""
+    for n in sorted(numeros, reverse=True):
+        datos["escenas"].pop(n - 1)
+    print(f"   ✂️ Quito {'la escena' if len(numeros) == 1 else 'las escenas'} {', '.join(map(str, numeros))}: "
+          f"el resto está comprobado en Wikipedia.")
+    return datos
 
 
 # ============================================================
@@ -3671,14 +3696,21 @@ async def main():
             print(f"❌ El guion {ruta_guion} no es válido.")
             return 1
     else:
-        for intento_tema in range(2):  # si un tema no sale sin inventar datos, se prueba con otro
+        # Si un tema no sale sin inventar datos, se prueba con otro. Del segundo en adelante, con formato de
+        # curiosidades: la introducción y la historia del artículo siempre lo cubren. Los formatos que piden algo
+        # concreto (versión alternativa, debilidad...) fallan cuando el fragmento de Wikipedia no lo trae y la IA
+        # tira de memoria (8-nov: Superman what_if y Darkseid debilidad tumbaron dos ejecuciones seguidas).
+        for intento_tema in range(INTENTOS_TEMA):
             plan = planificar_video(videos, args.tematica)
+            if intento_tema > 0 and plan.get("formato") != "nicho":
+                plan.update(formato="vj_curiosidades" if plan.get("tematica") == "videojuegos" else "curiosidades",
+                            rival=None, secuela_de=None, parte=None)
             contexto, plan["wiki"] = obtener_contexto(plan, videos)
             datos = await generar_guion(plan, videos, contexto)
             if datos:
                 break
-            if intento_tema == 0:
-                print("\n🔁 Pruebo con otro tema.")
+            if intento_tema < INTENTOS_TEMA - 1:
+                print("\n🔁 Pruebo con otro tema, en formato de curiosidades (Wikipedia siempre lo cubre).")
                 await asyncio.sleep(30)  # que se recupere el límite de tokens por minuto de Groq
         if not datos:
             print("❌ No se pudo generar un guion válido.")

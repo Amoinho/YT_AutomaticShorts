@@ -53,6 +53,12 @@
   "ts": 1794076189.5211835,
   "views": 1091
  },
+ "5UO5gGRJids": {
+  "comentarios": 0,
+  "likes": 21,
+  "ts": 1794089050.656467,
+  "views": 458
+ },
  "AxYO7wctU_Y": {
   "comentarios": 0,
   "curva": [
@@ -78,7 +84,7 @@
   "views": 1340
  },
  "CkAzbTestCQ": {
-  "ts": 1794058501.251999
+  "ts": 1794089050.656467
  },
  "G25-ux1QCkI": {
   "comentarios": 0,
@@ -136,13 +142,31 @@
  },
  "RRdh0I72v64": {
   "comentarios": 0,
-  "likes": 1,
-  "ts": 1794056857.7522695,
-  "views": 7
+  "likes": 9,
+  "ts": 1794089050.656467,
+  "views": 350
  },
  "U3e_xVSsHQE": {
   "comentarios": 0,
+  "curva": [
+   126,
+   124,
+   80,
+   68,
+   60,
+   52,
+   49,
+   45,
+   42,
+   35,
+   27
+  ],
+  "enganche": 0.547,
   "likes": 52,
+  "pct_visto": 60.4,
+  "ret_3s": 124,
+  "ret_ts": 1794089050.8153853,
+  "seg_vistos": 24.0,
   "ts": 1794076189.5211835,
   "views": 1560
  },

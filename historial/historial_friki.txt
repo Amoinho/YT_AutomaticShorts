@@ -354,3 +354,23 @@ ESCENA: Eligieron las cadenas para resaltar su ferocidad y mantener combate flui
 ESCENA: Las cadenas también subrayan su naturaleza animalística, clave para el estilo del juego.
 ESCENA: Así nació el guerrero más brutal. ¿Cadenas o espada? Y es que
 ----------------------------------------
+FECHA: 2026-11-07 22:07:34
+ID_GUION: ff0e242198fb60a63a2e42c5ba3b054438b2683a7d23f4add1deb0a751313e98
+VIDEO_ID: p0Jd3qIucuo
+PERSONAJE: Ezio Auditore
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Ezio Auditore: secretos que nunca escuchaste | Secretos gamer #3
+FUENTE: Assassin's Creed II (2009) y sucesores
+WIKI: Ezio Auditore da Firenze — Reception and legacy
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 3
+RESUMEN: Ezio es la única cara del franchise, protagoniza varios juegos, volvió en The Ezio Collection 2016 y tiene su propio vino.
+ESCENA: Ezio Auditore nunca fue solo un asesino: ¡se convirtió en la cara del franchise!
+ESCENA: Pero lo más loco es que es el único personaje con varios juegos principales en la serie.
+ESCENA: Su debut llegó en Assassin's Creed II (2009), ambientado en el Renacimiento italiano.
+ESCENA: En 2016, Ubisoft lanzó The Ezio Collection, remasterizando sus tres juegos para PS4 y Xbox One.
+ESCENA: Incluso tiene su propio vino: el 2015 Ezio Auditore Super Tuscan Red Blend, homenaje a Florencia.
+ESCENA: ¿Preferirías seguir las sombras con Ezio o con Altair? Porque
+----------------------------------------

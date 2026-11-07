@@ -1,189 +1,239 @@
 # -*- coding: utf-8 -*-
 """
-Dibuja la mascota del canal (un robot presentador con cara de pantalla y capa de superhéroe) en capas PNG:
+Dibuja la mascota del canal: un ajolote friki (sudadera con rayo y auriculares al cuello) en capas PNG.
 
-  mascota/base.png               cuerpo, cabeza y pantalla vacía
+  mascota/base.png               cuerpo, cabeza, branquias y mofletes (sin ojos ni boca)
   mascota/ojos_<estado>.png      normal, cerrados (parpadeo), sorpresa (en los golpes), felices (pregunta final)
-  mascota/boca_<n>.png           0 = cerrada ... 3 = muy abierta (sigue el volumen de la voz)
+  mascota/boca_<n>.png           0 = sonrisa cerrada ... 3 = muy abierta (sigue el volumen de la voz)
+  mascota/burbuja_fondo.png      fondo redondo (agua) donde aparece en el vídeo
+  mascota/burbuja_aro.png        aro amarillo de la burbuja
   mascota/preview.png            todas las combinaciones, para verla de un vistazo
 
-Todas las capas tienen el mismo lienzo y la misma posición: el bot solo las superpone.
-Se ejecuta una vez (python crear_mascota.py). Para cambiar de mascota basta con sustituir estos PNG por otros
-del mismo tamaño (512x512) que respeten las mismas posiciones de ojos y boca.
+Por qué un ajolote: es un icono mexicano (México = 32 % del público del canal) y ningún canal de cómics lo usa.
+Todas las capas tienen el mismo lienzo (512x512) y la misma posición: el bot solo las superpone.
+Se ejecuta una vez (python crear_mascota.py). Para cambiar de mascota basta con sustituir estos PNG por otros del
+mismo tamaño (por ejemplo, de un ilustrador) que respeten las posiciones de ojos y boca.
 """
 
 import math
 import os
 
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageChops
 
 S = 1024        # se dibuja a 1024 px y se reduce a 512: bordes suaves sin dientes de sierra
 FINAL = 512
 CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mascota")
 
-TINTA = (21, 21, 31, 255)
-ROJO = (255, 31, 75, 255)            # el mismo rojo que la caja del karaoke
-ROJO_OSCURO = (176, 14, 50, 255)
+TINTA = (34, 16, 40, 255)
+PIEL = (255, 164, 204, 255)
+PIEL_SOMBRA = (238, 120, 174, 255)
+PECAS = (242, 118, 172, 255)
+BRANQUIA = (255, 74, 138, 255)
+BRANQUIA_CLARA = (255, 136, 182, 255)
+MOFLETE = (255, 92, 150, 150)
+SUDADERA = (92, 58, 214, 255)
+SUDADERA_SOMBRA = (64, 38, 158, 255)
 AMARILLO = (255, 234, 0, 255)        # el mismo amarillo que las palabras clave
-GRIS = (236, 239, 247, 255)
-GRIS_SOMBRA = (190, 197, 216, 255)
-CUELLO = (58, 63, 85, 255)
-PANTALLA = (12, 18, 44, 255)
-CIAN = (64, 240, 255, 255)
-CIAN_OSCURO = (18, 128, 150, 255)
-ROSA = (255, 92, 147, 215)
+ROJO = (255, 31, 75, 255)            # el mismo rojo que la caja del karaoke
+ROJO_OSCURO = (150, 12, 44, 255)
+BLANCO = (255, 255, 255, 255)
+BOCA_DENTRO = (112, 20, 58, 255)
+LENGUA = (255, 112, 156, 255)
 
-GROSOR = 20                           # contorno de cómic
-CABEZA = (170, 150, 854, 700)
-RADIO_CABEZA = 130
-CAJA_PANTALLA = (238, 214, 786, 634)
-RADIO_PANTALLA = 92
-OJO_IZQ, OJO_DER, Y_OJOS = 400, 624, 392
-Y_BOCA = 540
+GROSOR = 18                           # contorno de cómic
+CABEZA = (214, 236, 810, 696)
+RADIO_CABEZA = 220
+OJO_IZQ, OJO_DER, Y_OJOS = 404, 620, 440
+Y_BOCA = 574
+# Encuadre dentro de la burbuja: tiene que coincidir con ESCALA_MASCOTA e Y_MASCOTA de tiktokauto_friki.py
+ESCALA_EN_BURBUJA, Y_EN_BURBUJA = 1.0, 0.07
+
+# Branquias del lado izquierdo (base, punto de control, punta); el lado derecho es su reflejo
+BRANQUIAS = [
+    ((300, 340), (200, 250), (130, 172)),
+    ((262, 436), (160, 404), (84, 366)),
+    ((280, 532), (186, 566), (108, 610)),
+]
 
 
 def lienzo():
     return Image.new("RGBA", (S, S), (0, 0, 0, 0))
 
 
-def mascara_pantalla():
-    m = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(m).rounded_rectangle(CAJA_PANTALLA, radius=RADIO_PANTALLA, fill=255)
-    return m
-
-
 def reducir(img):
     return img.resize((FINAL, FINAL), Image.Resampling.LANCZOS)
+
+
+def recortar_a(capa, mascara):
+    capa.putalpha(ImageChops.multiply(capa.getchannel("A"), mascara))
+    return capa
+
+
+def curva(p0, p1, p2, n=26):
+    """Bézier cuadrática: puntos de la branquia desde la cabeza hasta la punta."""
+    pts = []
+    for k in range(n):
+        t = k / (n - 1)
+        pts.append(((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+                    (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]))
+    return pts
+
+
+def dibujar_branquias(d, color, extra):
+    """Tallo que se estrecha + flecos (bolitas) a los dos lados del tramo exterior. 'extra' engorda todo:
+    primero se dibuja en negro engordado (contorno) y encima en color, así el contorno queda unido."""
+    for espejo in (False, True):
+        for base, ctrl, punta in BRANQUIAS:
+            if espejo:
+                base, ctrl, punta = [(S - x, y) for x, y in (base, ctrl, punta)]
+            pts = curva(base, ctrl, punta)
+            for k, (x, y) in enumerate(pts):
+                r = 30 - 12 * k / (len(pts) - 1) + extra
+                d.ellipse((x - r, y - r, x + r, y + r), fill=color)
+            for k in range(7, len(pts), 3):
+                (x0, y0), (x1, y1) = pts[k - 1], pts[k]
+                largo = math.hypot(x1 - x0, y1 - y0) or 1.0
+                nx, ny = -(y1 - y0) / largo, (x1 - x0) / largo
+                t = k / (len(pts) - 1)
+                separacion, r = 36 - 10 * t, 21 - 6 * t + extra
+                for s in (1, -1):
+                    cx, cy = x1 + s * nx * separacion, y1 + s * ny * separacion
+                    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
+            r = 24 + extra
+            d.ellipse((punta[0] - r, punta[1] - r, punta[0] + r, punta[1] + r), fill=color)
 
 
 def dibujar_base():
     img = lienzo()
     d = ImageDraw.Draw(img)
 
-    # Capa de superhéroe por detrás del cuerpo
-    capa = [(300, 790), (724, 790), (900, S + 40), (124, S + 40)]
-    d.polygon(capa, fill=ROJO_OSCURO, outline=TINTA)
-    d.line(capa[:2], fill=TINTA, width=GROSOR)
-    d.line([capa[1], capa[2]], fill=TINTA, width=GROSOR)
-    d.line([capa[0], capa[3]], fill=TINTA, width=GROSOR)
+    # Branquias (detrás de la cabeza): contorno, color y un brillo en el tallo
+    dibujar_branquias(d, TINTA, 10)
+    dibujar_branquias(d, BRANQUIA, 0)
+    for espejo in (False, True):
+        for base, ctrl, punta in BRANQUIAS:
+            if espejo:
+                base, ctrl, punta = [(S - x, y) for x, y in (base, ctrl, punta)]
+            pts = curva(base, ctrl, punta)[4:-4]
+            d.line(pts, fill=BRANQUIA_CLARA, width=12, joint="curve")
 
-    # Cuello
-    d.rectangle((448, 664, 576, 770), fill=CUELLO, outline=TINTA, width=GROSOR)
-
-    # Cuerpo con sombra a la derecha
-    torso = (288, 740, 736, S + 120)
-    d.rounded_rectangle(torso, radius=120, fill=ROJO, outline=TINTA, width=GROSOR)
-    sombra = lienzo()
-    ImageDraw.Draw(sombra).polygon([(640, 740), (760, 740), (760, S), (590, S)], fill=ROJO_OSCURO)
+    # Capucha (detrás del cuello) y sudadera con sombra a la derecha
+    d.ellipse((300, 600, 724, 770), fill=SUDADERA_SOMBRA, outline=TINTA, width=GROSOR)
+    torso = (282, 676, 742, S + 160)
+    d.rounded_rectangle(torso, radius=150, fill=SUDADERA, outline=TINTA, width=GROSOR)
     mascara_torso = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mascara_torso).rounded_rectangle((torso[0] + GROSOR // 2, torso[1] + GROSOR // 2,
-                                                     torso[2] - GROSOR // 2, torso[3]), radius=110, fill=255)
-    sombra.putalpha(ImageChops.multiply(sombra.getchannel("A"), mascara_torso))
-    img.alpha_composite(sombra)
+                                                     torso[2] - GROSOR // 2, torso[3]), radius=140, fill=255)
+    sombra = lienzo()
+    ImageDraw.Draw(sombra).polygon([(650, 676), (760, 676), (760, S), (600, S)], fill=SUDADERA_SOMBRA)
+    img.alpha_composite(recortar_a(sombra, mascara_torso))
     d = ImageDraw.Draw(img)
 
-    # Rayo en el pecho
-    rayo = [(560, 780), (452, 900), (512, 900), (470, 1010), (594, 872), (532, 872), (590, 780)]
+    # Rayo amarillo en el pecho
+    rayo = [(560, 812), (470, 912), (518, 912), (482, 1010), (590, 884), (538, 884), (588, 812)]
     d.polygon(rayo, fill=AMARILLO)
-    d.line(rayo + [rayo[0]], fill=TINTA, width=14, joint="curve")
+    d.line(rayo + [rayo[0]], fill=TINTA, width=12, joint="curve")
 
-    # Orejas (tornillos laterales)
-    for cx in (148, 876):
-        d.ellipse((cx - 64, 362, cx + 64, 490), fill=ROJO, outline=TINTA, width=GROSOR)
-        d.ellipse((cx - 24, 402, cx + 24, 450), fill=ROJO_OSCURO, outline=TINTA, width=8)
+    # Cordones de la capucha
+    for x0, x1 in ((452, 440), (572, 584)):
+        d.line((x0, 730, x1, 850), fill=TINTA, width=22)
+        d.line((x0, 730, x1, 850), fill=BLANCO, width=10)
+        d.rounded_rectangle((x1 - 11, 846, x1 + 11, 882), radius=5, fill=BLANCO, outline=TINTA, width=6)
 
-    # Antena
-    d.line((512, 158, 512, 70), fill=TINTA, width=20)
-    d.ellipse((470, 14, 554, 98), fill=AMARILLO, outline=TINTA, width=16)
-    d.ellipse((492, 34, 514, 56), fill=(255, 255, 255, 230))
-
-    # Cabeza: gris con sombra abajo y contorno grueso
-    d.rounded_rectangle(CABEZA, radius=RADIO_CABEZA, fill=GRIS_SOMBRA)
+    # Cabeza: rosa con sombra abajo, brillo arriba y pecas
+    d.rounded_rectangle(CABEZA, radius=RADIO_CABEZA, fill=PIEL_SOMBRA)
     x0, y0, x1, y1 = CABEZA
-    d.rounded_rectangle((x0, y0, x1, y1 - 40), radius=RADIO_CABEZA, fill=GRIS)
-    d.rounded_rectangle(CABEZA, radius=RADIO_CABEZA, outline=TINTA, width=GROSOR)
-    # brillo en la esquina superior
-    d.rounded_rectangle((214, 176, 330, 196), radius=10, fill=(255, 255, 255, 255))
-
-    # Pantalla
-    d.rounded_rectangle(CAJA_PANTALLA, radius=RADIO_PANTALLA, fill=PANTALLA, outline=TINTA, width=14)
-    reflejo = lienzo()
-    ImageDraw.Draw(reflejo).polygon([(250, 226), (430, 226), (290, 470), (250, 470)], fill=(255, 255, 255, 26))
-    reflejo.putalpha(ImageChops.multiply(reflejo.getchannel("A"), mascara_pantalla()))
-    img.alpha_composite(reflejo)
-
-    # Mofletes (LED rosa)
+    d.rounded_rectangle((x0, y0, x1, y1 - 38), radius=RADIO_CABEZA, fill=PIEL)
+    brillo = lienzo()
+    ImageDraw.Draw(brillo).ellipse((300, 270, 470, 340), fill=(255, 255, 255, 110))
+    img.alpha_composite(brillo)
     d = ImageDraw.Draw(img)
+    for cx, cy, r in ((520, 282, 11), (566, 300, 8), (476, 304, 8), (610, 328, 6), (430, 330, 6)):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=PECAS)
+    d.rounded_rectangle(CABEZA, radius=RADIO_CABEZA, outline=TINTA, width=GROSOR)
+
+    # Mofletes
     for cx in (318, 706):
-        d.rounded_rectangle((cx - 30, 488, cx + 30, 514), radius=13, fill=ROSA)
+        d.ellipse((cx - 40, 534, cx + 40, 576), fill=MOFLETE)
+
+    # Auriculares gamer puestos: diadema por encima de la cabeza y cascos en los lados (las branquias asoman)
+    diadema = (222, 168, 802, 702)
+    d.arc(diadema, start=180, end=360, fill=TINTA, width=46)
+    d.arc(diadema, start=180, end=360, fill=ROJO, width=24)
+    for cx in (224, 800):
+        d.rounded_rectangle((cx - 50, 372, cx + 50, 512), radius=40, fill=ROJO, outline=TINTA, width=GROSOR)
+        d.rounded_rectangle((cx - 24, 400, cx + 24, 484), radius=18, fill=ROJO_OSCURO)
+        d.rounded_rectangle((cx - 32, 386, cx - 18, 430), radius=7, fill=(255, 255, 255, 150))  # brillo
     return img
 
 
-def con_brillo(dibujo):
-    """Las formas de la cara se ven como LED: copia desenfocada debajo y recorte a la pantalla."""
-    capa = lienzo()
-    dibujo(ImageDraw.Draw(capa))
-    halo = capa.filter(ImageFilter.GaussianBlur(16))
-    halo.putalpha(halo.getchannel("A").point(lambda a: min(255, int(a * 1.7))))
-    resultado = lienzo()
-    resultado.alpha_composite(halo)
-    resultado.alpha_composite(capa)
-    resultado.putalpha(ImageChops.multiply(resultado.getchannel("A"), mascara_pantalla()))
-    return resultado
-
-
 def ojos(estado):
-    def dibujo(d):
-        for cx in (OJO_IZQ, OJO_DER):
-            if estado == "normal":
-                d.rounded_rectangle((cx - 40, Y_OJOS - 64, cx + 40, Y_OJOS + 64), radius=40, fill=CIAN)
-            elif estado == "cerrados":
-                d.rounded_rectangle((cx - 50, Y_OJOS + 6, cx + 50, Y_OJOS + 30), radius=12, fill=CIAN)
-            elif estado == "sorpresa":
-                d.ellipse((cx - 58, Y_OJOS - 72, cx + 58, Y_OJOS + 72), outline=CIAN, width=22)
-                d.ellipse((cx - 18, Y_OJOS - 18, cx + 18, Y_OJOS + 18), fill=CIAN)
-            elif estado == "felices":
-                d.arc((cx - 56, Y_OJOS - 30, cx + 56, Y_OJOS + 76), start=200, end=340, fill=CIAN, width=24)
-    return con_brillo(dibujo)
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    for cx in (OJO_IZQ, OJO_DER):
+        y = Y_OJOS
+        if estado == "normal":
+            d.ellipse((cx - 36, y - 44, cx + 36, y + 44), fill=TINTA)
+            d.ellipse((cx - 22, y - 30, cx - 2, y - 10), fill=BLANCO)
+            d.ellipse((cx + 8, y + 12, cx + 18, y + 22), fill=BLANCO)
+        elif estado == "cerrados":
+            d.arc((cx - 40, y - 30, cx + 40, y + 20), start=15, end=165, fill=TINTA, width=14)
+        elif estado == "sorpresa":
+            d.ellipse((cx - 50, y - 60, cx + 50, y + 60), fill=BLANCO, outline=TINTA, width=10)
+            d.ellipse((cx - 22, y - 22, cx + 22, y + 22), fill=TINTA)
+            d.ellipse((cx - 14, y - 16, cx - 4, y - 6), fill=BLANCO)
+            d.arc((cx - 44, y - 112, cx + 44, y - 64), start=200, end=340, fill=TINTA, width=12)  # cejas arriba
+        elif estado == "felices":
+            d.arc((cx - 42, y - 22, cx + 42, y + 50), start=200, end=340, fill=TINTA, width=16)
+    return img
 
 
 def boca(nivel):
-    def dibujo(d):
-        c = 512
-        if nivel == 0:
-            d.arc((c - 78, Y_BOCA - 56, c + 78, Y_BOCA + 30), start=25, end=155, fill=CIAN, width=20)
-        elif nivel == 1:
-            d.rounded_rectangle((c - 56, Y_BOCA - 16, c + 56, Y_BOCA + 26), radius=20, fill=CIAN)
-        elif nivel == 2:
-            d.ellipse((c - 68, Y_BOCA - 34, c + 68, Y_BOCA + 46), fill=CIAN)
-            d.ellipse((c - 40, Y_BOCA + 8, c + 40, Y_BOCA + 38), fill=CIAN_OSCURO)
-        else:
-            d.ellipse((c - 80, Y_BOCA - 54, c + 80, Y_BOCA + 72), fill=CIAN)
-            d.ellipse((c - 50, Y_BOCA + 10, c + 50, Y_BOCA + 60), fill=CIAN_OSCURO)
-    return con_brillo(dibujo)
+    img = lienzo()
+    d = ImageDraw.Draw(img)
+    c, y = 512, Y_BOCA
+    if nivel == 0:  # la sonrisa ancha de ajolote con un colmillito (toque gamberro)
+        d.arc((c - 92, y - 62, c + 92, y + 20), start=20, end=160, fill=TINTA, width=14)
+        colmillo = [(c + 26, y + 12), (c + 50, y + 8), (c + 39, y + 34)]
+        d.polygon(colmillo, fill=BLANCO)
+        d.line(colmillo + [colmillo[0]], fill=TINTA, width=6, joint="curve")
+        return img
+    medidas = {1: (46, 18, 24), 2: (60, 30, 44), 3: (70, 42, 64)}  # semiancho, arriba, abajo
+    w, arriba, abajo = medidas[nivel]
+    caja = (c - w, y - arriba, c + w, y + abajo)
+    d.ellipse(caja, fill=BOCA_DENTRO)
+    if nivel >= 2:  # lengua, recortada a la forma de la boca
+        lengua = lienzo()
+        ImageDraw.Draw(lengua).ellipse((c - w * 0.62, y + abajo * 0.25, c + w * 0.62, y + abajo * 1.05), fill=LENGUA)
+        mascara = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(mascara).ellipse(caja, fill=255)
+        img.alpha_composite(recortar_a(lengua, mascara))
+        d = ImageDraw.Draw(img)
+    d.ellipse(caja, outline=TINTA, width=10)
+    return img
 
 
 def burbuja():
-    """Marco redondo tipo 'cámara del presentador': fondo con degradado y aro amarillo con contorno negro.
-    Así el busto no queda cortado en mitad del vídeo."""
+    """Marco redondo tipo 'cámara del presentador': agua con degradado, burbujitas y aro amarillo."""
     fondo = lienzo()
     centro, radio = S // 2, S // 2 - 40   # deja sitio al aro (26 px) y a su contorno sin salirse del lienzo
     pasos = 60
-    for k in range(pasos):  # degradado radial: centro morado azulado, borde casi negro
+    for k in range(pasos):  # degradado radial: centro turquesa, borde azul profundo
         r = radio * (1 - k / pasos)
         t = k / (pasos - 1)
-        color = (int(16 + 44 * t), int(18 + 34 * t), int(40 + 70 * t), 255)
+        color = (int(8 + 22 * t), int(42 + 92 * t), int(70 + 80 * t), 255)
         ImageDraw.Draw(fondo).ellipse((centro - r, centro - r, centro + r, centro + r), fill=color)
-    rayos = lienzo()
-    d = ImageDraw.Draw(rayos)
-    for k in range(12):  # rayos suaves de cómic detrás del robot
+    extras = lienzo()
+    d = ImageDraw.Draw(extras)
+    for k in range(12):  # rayos de luz suaves
         a0, a1 = (k * 30) * math.pi / 180, (k * 30 + 12) * math.pi / 180
         d.polygon([(centro, centro), (centro + 900 * math.cos(a0), centro + 900 * math.sin(a0)),
-                   (centro + 900 * math.cos(a1), centro + 900 * math.sin(a1))], fill=(255, 255, 255, 14))
+                   (centro + 900 * math.cos(a1), centro + 900 * math.sin(a1))], fill=(255, 255, 255, 12))
+    for cx, cy, r in ((150, 330, 16), (190, 250, 9), (880, 420, 14), (840, 330, 8), (120, 470, 7), (900, 520, 9)):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, 120), width=4)
     mascara = Image.new("L", (S, S), 0)
     ImageDraw.Draw(mascara).ellipse((centro - radio, centro - radio, centro + radio, centro + radio), fill=255)
-    rayos.putalpha(ImageChops.multiply(rayos.getchannel("A"), mascara))
-    fondo.alpha_composite(rayos)
+    fondo.alpha_composite(recortar_a(extras, mascara))
     fondo.putalpha(mascara)
 
     aro = lienzo()
@@ -196,6 +246,20 @@ def burbuja():
 
 ESTADOS_OJOS = ("normal", "cerrados", "sorpresa", "felices")
 NIVELES_BOCA = (0, 1, 2, 3)
+
+
+def en_burbuja(combo, fondo, aro):
+    """Igual que lo monta el bot: mascota escalada y bajada dentro de la burbuja, recortada al círculo."""
+    escena = fondo.copy()
+    lado = int(S * ESCALA_EN_BURBUJA)
+    mascota = combo.resize((lado, lado), Image.Resampling.LANCZOS)
+    capa = lienzo()
+    x, y = (S - lado) // 2, int(S * Y_EN_BURBUJA)
+    caja = (max(0, -x), max(0, -y), min(lado, S - x), min(lado, S - y))
+    capa.alpha_composite(mascota.crop(caja), (max(0, x), max(0, y)))
+    escena.alpha_composite(recortar_a(capa, fondo.getchannel("A")))
+    escena.alpha_composite(aro)
+    return escena
 
 
 def main():
@@ -220,19 +284,13 @@ def main():
             combo.alpha_composite(capas_ojos[e])
             combo.alpha_composite(capas_boca[n])
             preview.alpha_composite(combo.resize((celda, celda), Image.Resampling.LANCZOS), (col * celda, fila * celda))
-    # última fila: cómo se ve dentro de la burbuja (el bot la monta igual)
+    # última fila: cómo se ve dentro de la burbuja en el vídeo
     for col, (e, n) in enumerate([("normal", 0), ("normal", 3), ("sorpresa", 2), ("felices", 1)]):
         combo = base.copy()
         combo.alpha_composite(capas_ojos[e])
         combo.alpha_composite(capas_boca[n])
-        escena = fondo.copy()
-        robot = combo.resize((int(S * 0.86), int(S * 0.86)), Image.Resampling.LANCZOS)
-        capa = lienzo()
-        capa.alpha_composite(robot, ((S - robot.width) // 2, int(S * 0.12)))
-        capa.putalpha(ImageChops.multiply(capa.getchannel("A"), fondo.getchannel("A")))
-        escena.alpha_composite(capa)
-        escena.alpha_composite(aro)
-        preview.alpha_composite(escena.resize((celda, celda), Image.Resampling.LANCZOS), (col * celda, len(ESTADOS_OJOS) * celda))
+        preview.alpha_composite(en_burbuja(combo, fondo, aro).resize((celda, celda), Image.Resampling.LANCZOS),
+                                (col * celda, len(ESTADOS_OJOS) * celda))
     preview.convert("RGB").save(os.path.join(CARPETA, "preview.png"))
     print(f"Mascota guardada en {CARPETA}")
 

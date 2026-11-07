@@ -88,12 +88,13 @@ SCOPES_YOUTUBE = [
 NOMBRE_CANAL = "CuriosGeekeras"
 # Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
 # de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle;
-# v3 = voz mexicana + mascota + onomatopeyas + corte con zoom + ganchos concretos y escena 2 que sube la apuesta.
+# v3 = voz Giuseppe + mascota (ajolote) + onomatopeyas + corte con zoom + ganchos concretos + verificación de hechos.
 VERSION_MONTAJE = "v3"
-# El 94 % del público es de Latinoamérica (México 32 %, Argentina 11 %... España solo 6 %; YouTube Analytics,
-# nov. 2026): voz mexicana. Jorge habla un 5 % más despacio que Álvaro, por eso va a +20 % (mismo ritmo que antes).
-VOZ_TTS = "es-MX-JorgeNeural"
-VELOCIDAD_TTS = 20          # % más rápido que la voz normal (ritmo de Short)
+# Voz multilingüe (lee el español con naturalidad y da las marcas de cada palabra para el karaoke). La eligió el
+# usuario por sonar más natural. Habla más rápido que Álvaro: a +10 % lleva el mismo ritmo que los vídeos de antes.
+# (El 94 % del público es de Latinoamérica: si se cambia, mejor una voz es-MX que una es-ES.)
+VOZ_TTS = "it-IT-GiuseppeMultilingualNeural"
+VELOCIDAD_TTS = 10          # % más rápido que la voz normal (ritmo de Short)
 # Ritmo como una persona: el gancho entra con más energía y el final (pregunta) va algo más pausado
 AJUSTE_VELOCIDAD_GANCHO, AJUSTE_VELOCIDAD_FINAL = +4, -5
 # Tratamiento de la voz con FFmpeg (gratis, en local): ecualizador de locutor, menos 's' chillonas y compresión
@@ -2685,13 +2686,15 @@ PALABRAS_ONOMATOPEYA_JUEGOS = ["¡K.O.!", "¡COMBO!", "¡CRÍTICO!", "¡BOOM!", 
 DUR_ONOMATOPEYA, DUR_LINEAS = 0.65, 0.3
 ZONA_ONOMATOPEYA = (200, 470, 470, 620)   # dónde cae su centro (x mín, x máx, y mín, y máx): sobre los subtítulos
 FUENTE_COMIC = os.path.join(BASE_DIR, "fuentes", "Bangers-Regular.ttf")   # licencia OFL (fuentes/OFL_Bangers.txt)
-# Mascota del canal: robot presentador en una burbuja arriba a la derecha (lejos de los botones de YouTube).
-# Entra con un rebote justo al acabar el gancho (cuando más gente se va), mueve la boca con la voz, parpadea,
-# se sorprende y da un saltito en cada golpe y pone ojos felices en la pregunta final. Capas en mascota/*.png.
+# Mascota del canal: un ajolote friki (icono mexicano, México = 32 % del público) con auriculares gamer, en una
+# burbuja arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote justo al acabar el gancho
+# (cuando más gente se va), mueve la boca con la voz, parpadea, se sorprende y da un saltito en cada golpe y pone
+# ojos felices en la pregunta final. Capas en mascota/*.png (se dibujan con crear_mascota.py).
 MASCOTA = True
 MASCOTA_DIAMETRO = 200
 MASCOTA_POS = (ANCHO - MASCOTA_DIAMETRO - 26, 128)
-ESCALA_ROBOT, Y_ROBOT = 1.06, 0.09   # tamaño del robot dentro de la burbuja y cuánto baja (se ven cabeza y hombros)
+# Tamaño de la mascota dentro de la burbuja y cuánto baja (igual que ESCALA_EN_BURBUJA/Y_EN_BURBUJA de crear_mascota.py)
+ESCALA_MASCOTA, Y_MASCOTA = 1.0, 0.07
 ESTADOS_OJOS_MASCOTA = ("normal", "cerrados", "sorpresa", "felices")
 
 RUTAS_FUENTES = [
@@ -3156,33 +3159,33 @@ def sprites_mascota():
     except Exception as e:
         print(f"   [!] Mascota desactivada: faltan sus imágenes ({e}). Créalas con: python crear_mascota.py")
         return None
-    lado = int(MASCOTA_DIAMETRO * ESCALA_ROBOT)
-    robots = {}
+    lado = int(MASCOTA_DIAMETRO * ESCALA_MASCOTA)
+    poses = {}
     for e, ojos in capas_ojos.items():
         for n, boca in enumerate(capas_boca):
             img = base.copy()
             img.alpha_composite(ojos)
             img.alpha_composite(boca)
-            robots[(e, n)] = img.resize((lado, lado), Image.Resampling.LANCZOS)
+            poses[(e, n)] = img.resize((lado, lado), Image.Resampling.LANCZOS)
     d = (MASCOTA_DIAMETRO, MASCOTA_DIAMETRO)
-    return robots, fondo.resize(d, Image.Resampling.LANCZOS), aro.resize(d, Image.Resampling.LANCZOS)
+    return poses, fondo.resize(d, Image.Resampling.LANCZOS), aro.resize(d, Image.Resampling.LANCZOS)
 
 
 _cache_mascota = {}
 
 
 def fotograma_mascota(sprites, ojos, boca, dy, escala):
-    """Robot dentro de la burbuja, desplazado dy píxeles (botecitos) y escalado (entrada). Se cachea: se repiten mucho."""
+    """Mascota dentro de la burbuja, desplazada dy píxeles (botecitos) y escalada (entrada). Se cachea: se repite mucho."""
     clave = (ojos, boca, dy, escala)
     if clave not in _cache_mascota:
-        robots, fondo, aro = sprites
+        poses, fondo, aro = sprites
         d = fondo.width
-        robot = robots[(ojos, boca)]
-        x, y = (d - robot.width) // 2, int(d * Y_ROBOT) + dy
+        pose = poses[(ojos, boca)]
+        x, y = (d - pose.width) // 2, int(d * Y_MASCOTA) + dy
         lienzo = fondo.copy()
-        caja = (max(0, -x), max(0, -y), min(robot.width, d - x), min(robot.height, d - y))
+        caja = (max(0, -x), max(0, -y), min(pose.width, d - x), min(pose.height, d - y))
         if caja[2] > caja[0] and caja[3] > caja[1]:
-            lienzo.alpha_composite(robot.crop(caja), (max(0, x), max(0, y)))
+            lienzo.alpha_composite(pose.crop(caja), (max(0, x), max(0, y)))
         lienzo.putalpha(fondo.getchannel("A"))  # lo que asoma fuera de la burbuja no se ve
         lienzo.alpha_composite(aro)
         if escala != 1.0:

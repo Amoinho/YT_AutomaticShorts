@@ -374,3 +374,23 @@ ESCENA: En 2016, Ubisoft lanzó The Ezio Collection, remasterizando sus tres jue
 ESCENA: Incluso tiene su propio vino: el 2015 Ezio Auditore Super Tuscan Red Blend, homenaje a Florencia.
 ESCENA: ¿Preferirías seguir las sombras con Ezio o con Altair? Porque
 ----------------------------------------
+FECHA: 2026-11-08 01:35:57
+ID_GUION: 8dcee70c83d34701f07ff12e7a4dc36e4ecb42caf5d3dcde28ae70e801377604
+VIDEO_ID: qmchU98UCAU
+PERSONAJE: Batman: Arkham Asylum
+FORMATO: vj_record
+TEMATICA: videojuegos
+TITULO: Cifras imposibles de Batman: Arkham Asylum | Secretos gamer #4
+FUENTE: Batman: Arkham Asylum (2009)
+WIKI: Batman: Arkham Asylum — Reception / Awards
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 4
+RESUMEN: Premios y reconocimientos de Arkham Asylum que superaron expectativas en 2009.
+ESCENA: Batman: Arkham Asylum arrasó en 2009 con premios que nadie esperaba.
+ESCENA: Pero lo más loco es que ganó Best Atmosphere y Best Use of a Creative License.
+ESCENA: GamesRadar lo nombró Game of the Year, superando a Uncharted 2.
+ESCENA: IGN le otorgó Best PC Action Game y Best Xbox 360 Story.
+ESCENA: The Escapist lo coronó Game of the Year sin competencia alguna.
+ESCENA: ¿Cuál premio fue el más sorprendente, Best Atmosphere o Game of the Year? Y ojo, porque
+----------------------------------------

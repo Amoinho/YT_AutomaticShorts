@@ -394,3 +394,22 @@ ESCENA: IGN le otorgó Best PC Action Game y Best Xbox 360 Story.
 ESCENA: The Escapist lo coronó Game of the Year sin competencia alguna.
 ESCENA: ¿Cuál premio fue el más sorprendente, Best Atmosphere o Game of the Year? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-08 07:30:44
+ID_GUION: 89b31e43cc5d0589c63bac3cc2fb400db976fd373a427c3607bafb29e81708a7
+VIDEO_ID: GCgWaNTYwYM
+PERSONAJE: Batman
+FORMATO: oscuro
+TEMATICA: comics
+TITULO: El juramento que forjó al Batman | Cómics oscuros #1
+FUENTE: Detective Comics #27 (1939)
+WIKI: Batman — Fictional character biography
+MONTAJE: v4
+SERIE: Cómics oscuros
+EPISODIO: 1
+RESUMEN: Bruce Wayne presencia el asesinato de sus padres, jura luchar contra el crimen, entrena sin límites y se vuelve Batman.
+ESCENA: Batman vio a sus padres morir… y juró luchar contra el crimen.
+ESCENA: Pero lo peor es que el asesino, Joe Chill, nunca fue capturado.
+ESCENA: Todo empezó cuando Bruce, de ocho años, perdió a Thomas y Martha tras salir del cine.
+ESCENA: Al ver un murciélago entrar por su ventana, creó la identidad Batman para infundir terror.
+ESCENA: ¿Crees que su juramento es justicia o venganza? Y recuerda que
+----------------------------------------

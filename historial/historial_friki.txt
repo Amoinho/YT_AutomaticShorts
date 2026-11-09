@@ -453,3 +453,22 @@ ESCENA: Su primera aparición completa como Venom fue en The Amazing Spider-Man 
 ESCENA: El traje negro surgió tras el regreso de Spider-Man de Secret Wars, un accidente que introdujo la capa alienígena.
 ESCENA: El simbiote apareció primero como traje en 1984; ¿prefieres el origen 1984 o 1988? Y es que
 ----------------------------------------
+FECHA: 2026-11-09 08:08:34
+ID_GUION: fe559dc7a18433205d3fff4dcf418fad10aaf2994e518e5d62a54674d7987105
+VIDEO_ID: qrkRY9nueeQ
+PERSONAJE: The Thing
+FORMATO: poder_oculto
+TEMATICA: comics
+TITULO: La Mole puede aguantar el aire bajo el agua por horas | Datos que nadie sabe #2
+FUENTE: Fantastic Four #1 (1961) y varios números posteriores
+WIKI: Thing (Marvel Comics) — Powers and abilities
+MONTAJE: v4
+SERIE: Datos que nadie sabe
+EPISODIO: 2
+RESUMEN: La Mole tiene pulmones sobrehumanos que le permiten aguantar la respiración bajo el agua durante mucho tiempo; lo mostró en los cómics, pero es una capacidad poco utilizada.
+ESCENA: La Mole aguanta la respiración bajo el agua… por tiempo récord.
+ESCENA: Su primera aparición fue en Fantastic Four #1 (nov 1961).
+ESCENA: Sus pulmones poseen volumen y eficiencia sobrehumanos, reduciendo toxinas mientras nada.
+ESCENA: Solo lo usa cuando es indispensable, pues suele depender de su fuerza bruta en combate.
+ESCENA: ¿Crees que su capacidad de aguantar el aire es su mejor arma? Sí o no. Porque
+----------------------------------------

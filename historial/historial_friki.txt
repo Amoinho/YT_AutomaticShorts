@@ -433,3 +433,23 @@ ESCENA: En 1998 llegó a Norteamérica como Pokémon Rojo y Azul, convirtiéndos
 ESCENA: Desde entonces, Ikue Ōtani le da voz, consolidándolo como el mascotazo mundial.
 ESCENA: ¿Pikachu o Charizard, el verdadero ícono? ¿Sí o no? Porque
 ----------------------------------------
+FECHA: 2026-11-09 01:51:31
+ID_GUION: ae32c9544a9049df38b00238d0db04b8b5e57b36cceb92b4e4b48ebfd0c8f88e
+VIDEO_ID: XyMhf8s5sIE
+PERSONAJE: Venom
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: 3 datos ocultos de Venom que nunca escuchaste | Datos que nadie sabe #1
+FUENTE: The Amazing Spider-Man #252 (May 1984) and #300 (May 1988)
+WIKI: Venom (character) — Conception and creation
+MONTAJE: v4
+SERIE: Datos que nadie sabe
+EPISODIO: 1
+RESUMEN: Venom nació como traje negro, fue creado para evitar el sentido arácnido y surgió tras Secret Wars.
+ESCENA: Venom empezó como el traje negro de Spider-Man, ¡no como un villano!
+ESCENA: Los editores rechazaron la idea de un villano cibernético que borrara el sentido arácnido; Michelinie lo sustituyó por un simbiote alienígena.
+ESCENA: El simbiote absorbe el ADN de Spider-Man, permitiendo al huésped eludir permanentemente su sentido arácnido.
+ESCENA: Su primera aparición completa como Venom fue en The Amazing Spider-Man #300 (mayo 1988), cuando Eddie Brock se fusiona con él.
+ESCENA: El traje negro surgió tras el regreso de Spider-Man de Secret Wars, un accidente que introdujo la capa alienígena.
+ESCENA: El simbiote apareció primero como traje en 1984; ¿prefieres el origen 1984 o 1988? Y es que
+----------------------------------------

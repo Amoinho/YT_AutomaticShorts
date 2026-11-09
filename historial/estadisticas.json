@@ -260,6 +260,12 @@
   "ts": 1794176241.1295927,
   "views": 1023
  },
+ "Zibd-itimsc": {
+  "comentarios": 1,
+  "likes": 7,
+  "ts": 1794188878.025638,
+  "views": 87
+ },
  "dspTfDt6Zps": {
   "comentarios": 0,
   "curva": [
@@ -388,7 +394,25 @@
  },
  "nkUW4a56h5g": {
   "comentarios": 0,
+  "curva": [
+   117,
+   111,
+   85,
+   61,
+   50,
+   43,
+   41,
+   37,
+   34,
+   25,
+   21
+  ],
+  "enganche": 0.394,
   "likes": 40,
+  "pct_visto": 53.3,
+  "ret_3s": 110,
+  "ret_ts": 1794188878.1355574,
+  "seg_vistos": 14.0,
   "ts": 1794176241.1295927,
   "views": 1049
  },

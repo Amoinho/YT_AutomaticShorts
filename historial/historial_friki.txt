@@ -472,3 +472,22 @@ ESCENA: Sus pulmones poseen volumen y eficiencia sobrehumanos, reduciendo toxina
 ESCENA: Solo lo usa cuando es indispensable, pues suele depender de su fuerza bruta en combate.
 ESCENA: ¿Crees que su capacidad de aguantar el aire es su mejor arma? Sí o no. Porque
 ----------------------------------------
+FECHA: 2026-11-09 22:02:36
+ID_GUION: e2be7f9e7b2eb24ad475d3e38601447c2e3b986f5d5e1978386767df330c61ca
+VIDEO_ID: 3Xn70e8my28
+PERSONAJE: Fortnite
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Fortnite: datos que nunca escuchaste | Secretos gamer #6
+FUENTE: Fortnite Battle Royale (2017)
+WIKI: Fortnite Battle Royale — Development / Post-release
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 6
+RESUMEN: Fortnite empezó con 100 jugadores, su historia fue inesperada, narrada por NPCs, y migró a Unreal Engine 5 en 2021.
+ESCENA: Fortnite Battle Royale empezó con 100 jugadores lanzándose a una isla.
+ESCENA: Desde el inicio, el director Mustard quiso una trama larga y adaptable.
+ESCENA: Los jugadores son solo observadores; la historia se cuenta vía NPCs y eventos globales.
+ESCENA: Con el lanzamiento del Capítulo 3, el juego pasó a Unreal Engine 5 en diciembre 2021.
+ESCENA: ¿Te sorprendió más la historia o la tecnología? ¿Historia o tecnología? Y es que
+----------------------------------------

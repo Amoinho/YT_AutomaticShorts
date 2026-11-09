@@ -413,3 +413,23 @@ ESCENA: Todo empezó cuando Bruce, de ocho años, perdió a Thomas y Martha tras
 ESCENA: Al ver un murciélago entrar por su ventana, creó la identidad Batman para infundir terror.
 ESCENA: ¿Crees que su juramento es justicia o venganza? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-09 00:19:07
+ID_GUION: 0e3335f98b5f38704900fe5b228404747c01cd312be7b03d37e956d38015102e
+VIDEO_ID: Zibd-itimsc
+PERSONAJE: Pikachu
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Pikachu: datos que nunca escuchaste | Secretos gamer #5
+FUENTE: Pokémon Red and Green (1996)
+WIKI: Pikachu — Conception and development
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 5
+RESUMEN: Atsuko Nishida diseñó a Pikachu, Sugimori finalizó el arte, debutó en 1996, llegó a EE.UU. en 1998, voz de Ikue Ōtani.
+ESCENA: Pikachu nació de la mano de Atsuko Nishida, no de Ken Sugimori.
+ESCENA: Pero lo más loco es que su diseño quedó definitivo gracias a Sugimori.
+ESCENA: Su primera aparición fue en Pokémon Rojo y Verde, lanzados en 1996 en Japón.
+ESCENA: En 1998 llegó a Norteamérica como Pokémon Rojo y Azul, convirtiéndose en la cara oficial.
+ESCENA: Desde entonces, Ikue Ōtani le da voz, consolidándolo como el mascotazo mundial.
+ESCENA: ¿Pikachu o Charizard, el verdadero ícono? ¿Sí o no? Porque
+----------------------------------------

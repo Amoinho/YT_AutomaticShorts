@@ -491,3 +491,23 @@ ESCENA: Los jugadores son solo observadores; la historia se cuenta vía NPCs y e
 ESCENA: Con el lanzamiento del Capítulo 3, el juego pasó a Unreal Engine 5 en diciembre 2021.
 ESCENA: ¿Te sorprendió más la historia o la tecnología? ¿Historia o tecnología? Y es que
 ----------------------------------------
+FECHA: 2026-11-10 01:42:12
+ID_GUION: aa186d06e03fc1f15eb9173c38f65bcc42f61bd2734b48ddcb9ebd45f383099e
+VIDEO_ID: U3za5F_bLHY
+PERSONAJE: Street Fighter II
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: El combo de Street Fighter II nació por accidente | Secretos gamer #7
+FUENTE: Street Fighter II: The World Warrior (1991)
+WIKI: Street Fighter II — Development
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 7
+RESUMEN: Un bug creó el combo, memoria de personajes, falta de balance y ideas descartadas.
+ESCENA: Street Fighter II creó el combo por accidente.
+ESCENA: Pero lo más loco es que un bug permitió hasta ocho golpes seguidos.
+ESCENA: Ryu ocupa 8 megabits en la CPS-1, mientras Zangief usa 12 megabits.
+ESCENA: Los diseñadores no enfocaron el balance; se centraron en la fluidez de la animación.
+ESCENA: Propusieron una cabina de doble monitor y una batalla de 10 jugadores, pero nunca se hicieron.
+ESCENA: ¿Sabías que el combo nació de un error? Sí o no? Y ojo, porque
+----------------------------------------

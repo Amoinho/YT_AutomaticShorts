@@ -511,3 +511,22 @@ ESCENA: Los diseñadores no enfocaron el balance; se centraron en la fluidez de 
 ESCENA: Propusieron una cabina de doble monitor y una batalla de 10 jugadores, pero nunca se hicieron.
 ESCENA: ¿Sabías que el combo nació de un error? Sí o no? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-10 08:31:23
+ID_GUION: 3879940846f3fbaefeb3aa1bae7d106cd3e0d71fb21f3b929a88776d181bb61b
+VIDEO_ID: gzI3r36iheU
+PERSONAJE: Pac-Man
+FORMATO: vj_desarrollo
+TEMATICA: videojuegos
+TITULO: Cómo Pac-Man casi fue Puck Man y casi cambió | Secretos gamer #8
+FUENTE: Pac-Man (1980)
+WIKI: Pac-Man — Development
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 8
+RESUMEN: Pac-Man casi se llamó Puck Man, nació como juego sin violencia para atraer a mujeres, cambió de nombre por vandalismo y los Power Pellets definieron su éxito.
+ESCENA: Pac-Man casi se llamaba Puck Man en su lanzamiento original.
+ESCENA: Iwatani buscaba un juego no violento que atrajera a mujeres y parejas a los arcade.
+ESCENA: Toru Iwatani lo diseñó y lo lanzó en los arcades en 1980.
+ESCENA: Los Power Pellets que vuelven azules a los fantasmas fueron la decisión que definió la jugabilidad.
+ESCENA: Así nació el ícono de los arcade. ¿Pac-Man o Ms. Pac-Man? Y recuerda que
+----------------------------------------

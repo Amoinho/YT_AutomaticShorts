@@ -530,3 +530,23 @@ ESCENA: Toru Iwatani lo diseñó y lo lanzó en los arcades en 1980.
 ESCENA: Los Power Pellets que vuelven azules a los fantasmas fueron la decisión que definió la jugabilidad.
 ESCENA: Así nació el ícono de los arcade. ¿Pac-Man o Ms. Pac-Man? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-10 19:59:19
+ID_GUION: cde8c27987b6eca9e99d6069122aa83ac9a0a874d1154f7191f56501ac56fd6e
+VIDEO_ID: zlHwpNADK6c
+PERSONAJE: Link
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Por qué Link abandonó su traje verde en BotW | Secretos gamer #9
+FUENTE: The Legend of Zelda (1986) – Nintendo
+WIKI: Link (The Legend of Zelda) — Concept and creation / Character design
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 9
+RESUMEN: Link dejó el traje verde en BotW, casi se diseñó adulto, se transformó en lobo y tuvo 100 propuestas de outfit.
+ESCENA: Link dejó su icónico verde en Breath of the Wild.
+ESCENA: Pero lo más loco es que casi lo dibujaron como adulto.
+ESCENA: El equipo planeó un Link de veinte y tantos años, pero los fans prefirieron al de Ocarina.
+ESCENA: En Twilight Princess se transformó en lobo, representando al héroe salvaje.
+ESCENA: Para BotW se evaluaron casi 100 diseños antes de decidir su nuevo look neutro.
+ESCENA: ¿Prefieres el Link clásico o el de BotW? Porque
+----------------------------------------

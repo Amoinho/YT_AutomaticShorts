@@ -550,3 +550,22 @@ ESCENA: En Twilight Princess se transformó en lobo, representando al héroe sal
 ESCENA: Para BotW se evaluaron casi 100 diseños antes de decidir su nuevo look neutro.
 ESCENA: ¿Prefieres el Link clásico o el de BotW? Porque
 ----------------------------------------
+FECHA: 2026-11-10 23:36:47
+ID_GUION: 2ee3aefffe7faf8ffff260a01d5b41e963b09999349c81339d24f143fe7a0458
+VIDEO_ID: m361YrcDYHE
+PERSONAJE: Drax
+FORMATO: oscuro
+TEMATICA: comics
+TITULO: El oscuro caso de Drax: acusación y revelación | Cómics oscuros #2
+FUENTE: Infinity Watch (1992) – Marvel Comics
+WIKI: Drax the Destroyer — Fictional character biography / Infinity Watch
+MONTAJE: v4
+SERIE: Cómics oscuros
+EPISODIO: 2
+RESUMEN: Drax es acusado de matar, Syphon lo controla, su mente dañada por Moondragon, y es exonerado al descubrir la manipulación.
+ESCENA: Drax fue acusado de asesinar a Elysius y a varios seres en el cosmos.
+ESCENA: Lo peor: la criatura Syphon estaba controlando sus acciones desde la sombra.
+ESCENA: Para detener a Thanos y Nebula, Drax luchó brutalmente por la Infinity Gauntlet.
+ESCENA: Al descubrir a Syphon, se probó su manipulación y Drax quedó exonerado de los crímenes.
+ESCENA: ¿Crees que Drax mereció una segunda oportunidad? sí o no. Y es que
+----------------------------------------

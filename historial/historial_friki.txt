@@ -588,3 +588,22 @@ ESCENA: Al morir Morgott, el Erdtree se cerró con una pared de espinas imposibl
 ESCENA: Solo quemando el árbol con la Llama de Ruina se libera el mundo.
 ESCENA: ¿Preferirías salvar el Erdtree o quemarlo? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-11 21:02:44
+ID_GUION: 61acfc8f59b320c72b778c916e01f3101a26adfbcbeedbdb24974ffbec94dee4
+VIDEO_ID: Tt1ge4Jr61o
+PERSONAJE: Nightwing
+FORMATO: poder_oculto
+TEMATICA: comics
+TITULO: El traje blindado de Nightwing que pocos recuerdan | Datos que nadie sabe #3
+FUENTE: New 52 – Nightwing (2011) – traje blindado
+WIKI: Dick Grayson — Skill and abilities / Costumes
+MONTAJE: v4
+SERIE: Datos que nadie sabe
+EPISODIO: 3
+RESUMEN: Nightwing tiene un traje ligero a prueba de balas; lo probó en el New 52; debutó como Robin en 1940; está hecho de material flexible y resistente; prefiere su traje clásico por mayor movilidad.
+ESCENA: Nightwing lleva una armadura ligera que detiene balas de metralleta.
+ESCENA: En el New 52 el traje resistió varios disparos de ametralladora sin romperse.
+ESCENA: Dick Grayson debutó como Robin en Detective Comics #38, abril 1940.
+ESCENA: El traje combina material flexible y ultra-resistente que absorbe el impacto.
+ESCENA: ¿Qué valoras más en Nightwing: velocidad o resistencia? Porque
+----------------------------------------

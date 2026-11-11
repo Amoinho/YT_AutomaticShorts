@@ -569,3 +569,22 @@ ESCENA: Para detener a Thanos y Nebula, Drax luchó brutalmente por la Infinity 
 ESCENA: Al descubrir a Syphon, se probó su manipulación y Drax quedó exonerado de los crímenes.
 ESCENA: ¿Crees que Drax mereció una segunda oportunidad? sí o no. Y es que
 ----------------------------------------
+FECHA: 2026-11-11 07:49:29
+ID_GUION: 885cb4c86f0c364ce76f7b480097764952234cadd94abb8811ec55a983775d01
+VIDEO_ID: B4BO7oXSAFs
+PERSONAJE: Elden Ring
+FORMATO: vj_lore
+TEMATICA: videojuegos
+TITULO: El final más oscuro del Erdtree en Elden Ring | Secretos gamer #10
+FUENTE: Elden Ring (2022)
+WIKI: Elden Ring — Synopsis / Plot
+MONTAJE: v4
+SERIE: Secretos gamer
+EPISODIO: 10
+RESUMEN: El Erdtree se cierra con espinas, Melina se sacrifica y solo la Llama de Ruina lo quema.
+ESCENA: El fin del Erdtree: la llama lo consume todo.
+ESCENA: Pero lo peor es que la propia Melina se vuelve sacrificio para encenderla.
+ESCENA: Al morir Morgott, el Erdtree se cerró con una pared de espinas imposibles.
+ESCENA: Solo quemando el árbol con la Llama de Ruina se libera el mundo.
+ESCENA: ¿Preferirías salvar el Erdtree o quemarlo? Y recuerda que
+----------------------------------------

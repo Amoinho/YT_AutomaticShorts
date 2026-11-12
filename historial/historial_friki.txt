@@ -645,3 +645,22 @@ ESCENA: Esa obsesión nació en Catwoman: Year One, donde Selina empezó a usar 
 ESCENA: Su corazón vulnerable funciona como un gatillo: cualquier rechazo la deja sin defensa.
 ESCENA: ¿Su debilidad es el amor o el miedo? Elige: Amor o Miedo. Porque
 ----------------------------------------
+FECHA: 2026-11-12 23:46:43
+ID_GUION: 4cb3300937cabd8d6d3791b320906f17e41707f3be5f04833cf0a68ab5039857
+VIDEO_ID: u73Q2aEtRkU
+PERSONAJE: Black Manta
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Black Manta: el villano que quemó su propia casa | Personajes olvidados #2
+FUENTE: Aquaman #35 (1967)
+WIKI: Black Manta — Fictional character biography / Criminal career
+MONTAJE: v4
+SERIE: Personajes olvidados
+EPISODIO: 2
+RESUMEN: Black Manta debutó en 1967, usa traje tecnológico, trabajó con Libra, y tras la resurrección de Aquaman quemó su casa.
+ESCENA: Este es Black Manta, villano de DC que quemó su propia casa.
+ESCENA: Apareció en Aquaman #35 (septiembre 1967), creado por Bob Haney y Nick Cardy.
+ESCENA: Tras el regreso de Aquaman, asesinó a los clientes de su mercado de pescado y quemó su casa.
+ESCENA: Antes de eso trabajó para Libra en la Sociedad Secreta de Supervillanos, pero la abandonó tras la traición.
+ESCENA: ¿Merece Black Manta su propia película de acción, sí o no? Y ojo, porque
+----------------------------------------

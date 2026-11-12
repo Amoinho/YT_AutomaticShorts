@@ -627,3 +627,21 @@ ESCENA: Derrotó a la Liga y deformó Gotham, hasta que Vibe extinguió la llama
 ESCENA: Su debilidad: el collar que permite intercambiar su mente con L-Ron, dejándolo vulnerable.
 ESCENA: Este villano cósmico necesita pantalla grande, ¿sí o no? Y es que
 ----------------------------------------
+FECHA: 2026-11-12 08:28:03
+ID_GUION: 9f2d45455c0a9c44a67005b88d432877e02cb435d9dbf4928fa1e027c90d988a
+VIDEO_ID: PRXOOLLWxqY
+PERSONAJE: Catwoman
+FORMATO: debilidad
+TEMATICA: comics
+TITULO: La extraña debilidad que casi mata a Catwoman | Datos que nadie sabe #4
+FUENTE: Batman: Dark Victory (1999) – Catwoman: Year One (2001)
+WIKI: Catwoman — Fictional character biography / Tangled origins
+MONTAJE: v4
+SERIE: Datos que nadie sabe
+EPISODIO: 4
+RESUMEN: Catwoman sufre por su amor a Batman; casi muere tras su rechazo, origen en su pasado, explotada por Bane.
+ESCENA: Catwoman tiene una debilidad mortal: su amor imposible por Batman.
+ESCENA: Esa obsesión nació en Catwoman: Year One, donde Selina empezó a usar el robo como escape emocional.
+ESCENA: Su corazón vulnerable funciona como un gatillo: cualquier rechazo la deja sin defensa.
+ESCENA: ¿Su debilidad es el amor o el miedo? Elige: Amor o Miedo. Porque
+----------------------------------------

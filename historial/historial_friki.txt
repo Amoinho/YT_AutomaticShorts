@@ -607,3 +607,23 @@ ESCENA: Dick Grayson debutó como Robin en Detective Comics #38, abril 1940.
 ESCENA: El traje combina material flexible y ultra-resistente que absorbe el impacto.
 ESCENA: ¿Qué valoras más en Nightwing: velocidad o resistencia? Porque
 ----------------------------------------
+FECHA: 2026-11-12 00:55:10
+ID_GUION: 4922c82e7cf89a81627cb492bb7a21eb6a1304ce462e864bb9818aa855f065cc
+VIDEO_ID: PQE0xIllO00
+PERSONAJE: Despero
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Despero: el villano de tres ojos con poder psíquico | Personajes olvidados #1
+FUENTE: Justice League of America #1 (1960)
+WIKI: Despero — Fictional character biography
+MONTAJE: v4
+SERIE: Personajes olvidados
+EPISODIO: 1
+RESUMEN: Despero, alienígena rosa de tres ojos, debutó en JLA #1 (1960), usa poderes psíquicos y es vulnerable por su collar.
+ESCENA: Este es Despero, villano de DC con poderes psíquicos devastadores.
+ESCENA: Apareció en Justice League of America #1 en 1960, creado por Gardner Fox y Mike Sekowsky.
+ESCENA: Es un humanoide rosa de tres ojos, potenciado por la llama de Py'tar, energía nuclear alienígena.
+ESCENA: Derrotó a la Liga y deformó Gotham, hasta que Vibe extinguió la llama.
+ESCENA: Su debilidad: el collar que permite intercambiar su mente con L-Ron, dejándolo vulnerable.
+ESCENA: Este villano cósmico necesita pantalla grande, ¿sí o no? Y es que
+----------------------------------------

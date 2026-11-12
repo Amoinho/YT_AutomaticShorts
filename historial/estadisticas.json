@@ -49,7 +49,25 @@
  },
  "3Xn70e8my28": {
   "comentarios": 0,
+  "curva": [
+   121,
+   112,
+   107,
+   84,
+   70,
+   61,
+   52,
+   50,
+   44,
+   33,
+   25
+  ],
+  "enganche": 0.395,
   "likes": 13,
+  "pct_visto": 65.7,
+  "ret_3s": 111,
+  "ret_ts": 1794444776.3140347,
+  "seg_vistos": 15.0,
   "ts": 1794430789.993615,
   "views": 949
  },
@@ -254,6 +272,12 @@
   "seg_vistos": 15.0,
   "ts": 1794430789.993615,
   "views": 903
+ },
+ "Tt1ge4Jr61o": {
+  "comentarios": 0,
+  "likes": 0,
+  "ts": 1794444776.2070303,
+  "views": 0
  },
  "U3e_xVSsHQE": {
   "comentarios": 0,

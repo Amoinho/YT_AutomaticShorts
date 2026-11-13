@@ -683,3 +683,24 @@ ESCENA: El nombre surgió cuando el editor Mike Carlin anotó "doomsday for Supe
 ESCENA: Doomsday apareció primero como cameo en Superman: The Man of Steel #17 (noviembre 1992).
 ESCENA: IGN lo ubicó #46 entre los villanos y ahora pregunta: ¿Doomsday o Brainiac? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-13 16:39:36
+ID_GUION: 7d117a653a4bc67b99ce12c61154cdb0268e1bcb42ce61fee08e7c2e9d8ad9d1
+VIDEO_ID: bfN9T8QTRG0
+PERSONAJE: Harley Quinn
+FORMATO: tragedia
+TEMATICA: comics
+TITULO: Harley Quinn: La traición que la dejó sin Joker
+FUENTE: Harley Quinn (DC Comics) – Wikipedia
+WIKI: Harley Quinn — Fictional character biography / DC Animated Universe || Harley Quinn — Fictional character biography / Gotham City Sirens || Harley Quinn — Fictional character biography / Final Crisis
+MONTAJE: v5
+VARIANTES: largo=medio; cta=nada; bucle=si
+SERIE: Cómics oscuros
+EPISODIO: 3
+RESUMEN: Harley libera al Joker, Ivy intenta matarla, Joker la lanza por la ventana y pierde sus poderes.
+ESCENA: Harley decide no matar al Joker y lo libera, provocando una masacre en Arkham. liberación
+ESCENA: Ivy irrumpe en su celda, apunta al arma y quiere acabar con Harley. venganza
+ESCENA: Al salir, su impulsividad la lleva a secuestrar a un desconocido y vuelve a Arkham. secuestro
+ESCENA: En Themyscira, Thalia le otorga poderes divinos que desaparecen al regresar a Gotham. poderes
+ESCENA: Harley traiciona a Ivy y Catwoman, irrumpe en Arkham con la intención de asesinar al Joker. traición
+ESCENA: ¿Redención o venganza para Harley Quinn? elección Porque
+----------------------------------------

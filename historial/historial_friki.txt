@@ -664,3 +664,22 @@ ESCENA: Tras el regreso de Aquaman, asesinó a los clientes de su mercado de pes
 ESCENA: Antes de eso trabajó para Libra en la Sociedad Secreta de Supervillanos, pero la abandonó tras la traición.
 ESCENA: ¿Merece Black Manta su propia película de acción, sí o no? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-13 08:10:04
+ID_GUION: 17e89fafc6ccb6474a681fc0ba71a96930cfcd60bc43d501e5fb56db7c682e82
+VIDEO_ID: gSpNrFLGxz8
+PERSONAJE: Doomsday
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: Doomsday: el monstruo que mató a Superman | Datos que nadie sabe #5
+FUENTE: Superman: The Man of Steel #18 (1992)
+WIKI: Doomsday (DC Comics) — Publication history
+MONTAJE: v4
+SERIE: Datos que nadie sabe
+EPISODIO: 5
+RESUMEN: Doomsday mató a Superman, nació por necesidad de un rival físico, su nombre surgió en una nota del editor.
+ESCENA: Doomsday mató a Superman y lo dejó sin vida en 1992.
+ESCENA: Los escritores querían un enemigo que no usara tecnología ni inteligencia, solo fuerza bruta.
+ESCENA: El nombre surgió cuando el editor Mike Carlin anotó "doomsday for Superman" en la pared del estudio.
+ESCENA: Doomsday apareció primero como cameo en Superman: The Man of Steel #17 (noviembre 1992).
+ESCENA: IGN lo ubicó #46 entre los villanos y ahora pregunta: ¿Doomsday o Brainiac? Y ojo, porque
+----------------------------------------

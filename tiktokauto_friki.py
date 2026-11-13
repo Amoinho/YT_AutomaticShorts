@@ -1,19 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-CURIOSGEEKERAS · Bot de YouTube Shorts automáticos sobre cómics (Marvel y DC) y videojuegos
+BRUCEPINGÜIN · Bot de YouTube Shorts automáticos sobre cómics (Marvel, DC y más) y videojuegos
 
-Flujo: elegir tema (aprendiendo de las visitas reales del canal) -> guion con Groq (1 llamada barata)
-       -> voz (Edge-TTS) -> imágenes (Bing vía DDGS, IA de respaldo) -> montaje (MoviePy) -> YouTube
-Montaje: karaoke, golpes en las palabras clave, onomatopeyas de cómic y la mascota del canal (mascota/*.png,
-se dibuja con crear_mascota.py), que habla con la voz desde una burbuja arriba a la derecha.
+Flujo: demanda y tendencias (visitas de Wikipedia) + visitas reales del canal -> tema, formato y variantes
+       -> datos reales (Wikipedia) -> guion con Groq (cada escena lleva la cita literal que la demuestra)
+       -> verificación + elección del mejor gancho (2.ª llamada) -> voz (Edge-TTS) -> imágenes (Bing vía DDGS,
+       IA de respaldo) -> montaje (MoviePy) -> YouTube, programado a la hora de más público en Latinoamérica.
+Montaje: karaoke, golpes en las palabras clave, onomatopeyas de cómic, tarjeta «VS» en los duelos, encuesta final
+para que la gente comente y la mascota del canal (mascota/*.png, se dibuja con crear_mascota.py).
 
 Uso:
-  python tiktokauto_friki.py                 Genera y publica un Short
+  python tiktokauto_friki.py                 Genera un Short y lo programa en la siguiente hora buena
+  python tiktokauto_friki.py --ya            Lo publica al momento (sin programar)
   python tiktokauto_friki.py --no-subir      Genera el vídeo sin publicarlo (no toca el historial)
   python tiktokauto_friki.py --solo-guion    Solo genera el guion (cache/ultimo_guion.json)
   python tiktokauto_friki.py --guion F.json  Monta un guion ya generado (0 tokens)
-  python tiktokauto_friki.py --stats         Actualiza y muestra qué personajes y formatos funcionan
+  python tiktokauto_friki.py --stats         Actualiza y muestra qué temas, formatos y variantes funcionan
   python tiktokauto_friki.py --tematica videojuegos   Fuerza la temática (comics o videojuegos) de este vídeo
+  python tiktokauto_friki.py --tema "Batman" --formato versus   Fuerza el tema y/o el formato (para pruebas)
 
 Claves: van escritas en este archivo (GROQ_API_KEY, YOUTUBE_API_KEY) y el token de YouTube en token_youtube.pickle.
 El repositorio es privado: no se usan los secrets de GitHub.
@@ -32,14 +36,14 @@ import hashlib
 import argparse
 import statistics
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from collections import defaultdict
 
 import numpy as np
 import requests
 import edge_tts
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 try:
     from ddgs import DDGS
@@ -66,17 +70,21 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 GROQ_API_KEY = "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"
 MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
-# gpt-oss "piensa" antes de responder y esos tokens se cobran como salida.
-# "low" basta para escribir un guion de 30 s y gasta muchísimo menos que el valor por defecto ("medium").
+# En Groq cada modelo tiene su propio límite (8.000 tokens/minuto). Si el principal está saturado, la verificación
+# se hace con este: es más pequeño pero compara bien una frase con su cita (comprobado el 13-nov-2026).
+# (qwen/qwen3.8-27b se descartó: inventa más y solo deja 1.000 tokens de salida por minuto.)
+MODELO_RESERVA = "openai/gpt-oss-20b"
+# gpt-oss "piensa" antes de responder y esos tokens se cobran como salida. "low" basta: con "medium" gasta 3.000
+# tokens más por guion y, obligándole a copiar la cita de cada escena, no escribe mejor (pruebas del 13-nov-2026).
 ESFUERZO_RAZONAMIENTO = os.getenv("ESFUERZO_RAZONAMIENTO", "low")
-MAX_TOKENS_GUION = 3000
+MAX_TOKENS_GUION = 2800
 INTENTOS_GUION = 3   # intentos de guion por tema
 INTENTOS_TEMA = 3    # temas que se prueban antes de rendirse (cabe de sobra en los 30 min del workflow)
-# Verificación de hechos: 2.ª llamada corta (~2.000 tokens) que comprueba escena a escena que lo contado está en
-# los datos de Wikipedia. Hace falta: sin historia real en los datos, gpt-oss se la inventa aunque se le prohíba
-# (prueba del 7-nov-2026: "Iron Man se convirtió en una tostadora gigante", sin cifras ni nombres que lo delataran).
+# Verificación de hechos: 2.ª llamada que comprueba escena a escena que lo contado está en los datos de Wikipedia
+# y, de paso, puntúa los ganchos candidatos. Hace falta: sin ella gpt-oss se inventa historias enteras aunque se
+# le prohíba (7-nov-2026: "Iron Man se convirtió en una tostadora gigante", sin cifras ni nombres que lo delataran).
 VERIFICAR_HECHOS = True
-MAX_TOKENS_VERIFICACION = 1200
+MAX_TOKENS_VERIFICACION = 1100
 
 # Opcional: clave de la YouTube Data API para leer visitas aunque el token falle. Pégala aquí si la tienes.
 YOUTUBE_API_KEY = ""
@@ -86,12 +94,15 @@ SCOPES_YOUTUBE = [
     "https://www.googleapis.com/auth/yt-analytics.readonly",  # retención: qué % del vídeo ve la gente
 ]
 
-NOMBRE_CANAL = "CuriosGeekeras"
+# Nombre del canal para la descripción. Al publicar se lee el nombre real de YouTube; esto es solo por si falla.
+NOMBRE_CANAL = "BrucePingüin"
 # Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
 # de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle;
 # v3 = voz mexicana + mascota robot + onomatopeyas + corte con zoom + ganchos concretos + verificación de hechos;
-# v4 = voz Giuseppe + mascota pingüino + series con número + horario de tarde-noche en Latinoamérica.
-VERSION_MONTAJE = "v4"
+# v4 = voz Giuseppe + mascota pingüino + series con número + horario de tarde-noche en Latinoamérica;
+# v5 = temas por demanda y tendencias reales + guion con citas y varios ganchos + tarjeta VS + encuesta final
+#      + imágenes filtradas y con el mismo tratamiento de color + publicación programada + variantes que se prueban solas.
+VERSION_MONTAJE = "v5"
 # Voz multilingüe (lee el español con naturalidad y da las marcas de cada palabra para el karaoke). La eligió el
 # usuario por sonar más natural. Habla más rápido que Álvaro: a +10 % lleva el mismo ritmo que los vídeos de antes.
 # (El 94 % del público es de Latinoamérica: si se cambia, mejor una voz es-MX que una es-ES.)
@@ -116,7 +127,8 @@ CADENA_VOZ = ",".join([
 
 ANCHO, ALTO, FPS = 720, 1280, 30
 FUENTE_W, FUENTE_H = 900, 1600      # imágenes guardadas algo más grandes: el zoom no pierde nitidez
-TOTAL_ESCENAS = 6
+TOTAL_ESCENAS = 7                    # escenas que se piden por defecto (la variante "largo" lo cambia)
+MIN_ESCENAS = 5                      # con menos escenas comprobadas no se publica
 MOSTRAR_ROTULO = True                # titular arriba solo al principio del vídeo (luego deja ver las imágenes)
 DURACION_ROTULO, FUNDIDO_ROTULO = 3.5, 0.4   # segundos en pantalla y fundido de salida
 # Final en bucle: tras la pregunta final se añade una coletilla que, al repetirse el Short, enlaza con el gancho
@@ -145,10 +157,48 @@ MIN_VIDEOS_STATS = 8       # mínimo de vídeos con datos antes de empezar a ses
 # cada +0,10 de enganche trae x1,28 visitas. Por eso al aprender cuenta como log-visitas con esta pendiente.
 PESO_ENGANCHE = 2.5
 
+# ---- Variantes que el bot prueba solo (como un test A/B continuo) ----
+# Cada vídeo sortea una opción de cada grupo, la apunta en el historial (VARIANTES) y, con las visitas y el enganche
+# reales, las que rinden más salen más a menudo. Los números son el peso de partida.
+ESCENAS_POR_LARGO = {"corto": 6, "medio": 7, "largo": 8}
+VARIANTES = {
+    # Los 115 primeros vídeos: a más palabras, más visitas (correlación 0,38). Los de 55-75 palabras son los peores.
+    "largo": {"corto": 0.8, "medio": 2.0, "largo": 1.6},
+    # Final del vídeo: encuesta con las dos opciones en pantalla, encuesta + aviso de suscribirse, o nada.
+    "cta": {"encuesta": 1.5, "encuesta_sub": 1.5, "nada": 0.6},
+    # Coletilla que enlaza el final con el principio cuando el Short se repite ("…¿Tú qué harías? Y es que" → gancho).
+    "bucle": {"si": 1.5, "no": 1.0},
+}
+
+# ---- Demanda y tendencias (visitas reales de Wikipedia: gratis y sin clave) ----
+# Popularidad = visitas/día del artículo en es.wikipedia + una parte de las de en.wikipedia.
+# Tendencia = visitas de los últimos 4 días frente a la mediana de las 7 semanas anteriores: cuando sale un tráiler,
+# un juego o una película, el tema se dispara y el bot se sube a la ola el mismo día (antes había que actualizar a
+# mano la lista TENDENCIA cada mes). El 13-nov-2026: GTA VI x4,4 (sale el día 19), Doctor Doom x1,7 (Avengers).
+DEMANDA = True
+HORAS_DEMANDA = 20            # se refresca como mucho una vez al día (unas 50 peticiones a Wikipedia)
+PESO_EN_DEMANDA = 0.15        # cuánto cuenta una visita de en.wikipedia frente a una de es.wikipedia
+UMBRAL_TENDENCIA = 1.6        # a partir de x1,6 un tema "está de moda"
+MIN_VISITAS_TENDENCIA = 250   # visitas/día mínimas para fiarse del pico (los artículos pequeños bailan mucho)
+PROB_TENDENCIA = 0.4          # % de vídeos que se dedican a lo que está de moda, cuando hay algo
+COOLDOWN_TENDENCIA = 3        # vídeos que deben pasar antes de repetir un tema de moda (el resto: COOLDOWN_PERSONAJE)
+DESCUBRIR_JUEGOS = True       # añade solo al catálogo los videojuegos que entran en lo más visto de es.wikipedia
+DIAS_JUEGO_DESCUBIERTO = 10   # días que sigue en el catálogo un juego descubierto desde la última vez que se vio
+
+# ---- Publicación programada ----
+# GitHub arranca los cron con 1-7 h de retraso (el de la 01:23 UTC salía a las 08:00 = 2 de la madrugada en México).
+# El vídeo se sube en privado con hora de publicación y YouTube lo hace público a la hora exacta: mediodía, tarde y
+# noche de México (UTC-6, sin cambio de hora), que es la tarde-noche de Argentina y Chile. Nunca dos a la vez.
+PROGRAMAR_PUBLICACION = True
+HORAS_PUBLICACION_UTC = ("18:30", "23:00", "02:30")   # 12:30, 17:00 y 20:30 en Ciudad de México
+MARGEN_PUBLICACION_MIN = 20                            # minutos mínimos entre la subida y la publicación
+
 RUTA_LOG = "historial/historial_friki.txt"     # historial legible: fuente de verdad (se sube a git)
 RUTA_ARCHIVO = "historial/historial_antiguo.txt"  # opcional: vídeos antiguos (solo lectura, para aprender)
 RUTA_STATS = "historial/estadisticas.json"     # visitas por vídeo (si se borra, se vuelve a descargar)
 RUTA_ULTIMO_GUION = "cache/ultimo_guion.json"
+RUTA_DEMANDA = "historial/demanda.json"        # visitas de Wikipedia por tema (se sube a git: se calcula 1 vez al día)
+RUTA_DEMANDA_LOCAL = "cache/demanda.json"      # la misma, en las pruebas en local (no ensucia el repositorio)
 
 rng = random.SystemRandom()
 
@@ -161,7 +211,8 @@ PESO_TIER = {"S": 6.0, "A": 2.5, "B": 1.0}
 BOOST_TENDENCIA = 1.6
 
 # nombre en inglés (es el que mejor encuentra imágenes) -> (universo, tier, nombre en español si cambia)
-# Tier S = lo que más se busca · A = muy conocidos · B = conocidos. Las visitas reales ajustan esto solas.
+# Tier S = lo que más se busca · A = muy conocidos · B = conocidos. El tier solo se usa mientras no haya visitas
+# de Wikipedia de ese tema (ver DEMANDA); después manda la demanda real, y las visitas del canal lo ajustan.
 PERSONAJES = {
     # ---------------- MARVEL ----------------
     "Spider-Man": ("Marvel", "S", None),
@@ -235,6 +286,30 @@ PERSONAJES = {
     "Shang-Chi": ("Marvel", "B", None),
     "Hela": ("Marvel", "B", None),
     "She-Hulk": ("Marvel", "B", None),
+    "Invisible Woman": ("Marvel", "B", "Mujer Invisible"),
+    "Gwen Stacy": ("Marvel", "B", None),
+    "Black Cat": ("Marvel", "B", "Gata Negra"),
+    "Kitty Pryde": ("Marvel", "B", None),
+    "Beast": ("Marvel", "B", "Bestia"),
+    "Iceman": ("Marvel", "B", None),
+    "Psylocke": ("Marvel", "B", None),
+    "Wonder Man": ("Marvel", "B", "Hombre Maravilla"),
+    "Luke Cage": ("Marvel", "B", None),
+    "Jessica Jones": ("Marvel", "B", None),
+    "Elektra": ("Marvel", "B", None),
+    "Iron Fist": ("Marvel", "B", "Puño de Hierro"),
+    "Spider-Man 2099": ("Marvel", "B", None),
+    "Spider-Man Noir": ("Marvel", "B", None),
+    "Red Hulk": ("Marvel", "B", "Hulk Rojo"),
+    "Abomination": ("Marvel", "B", "Abominación"),
+    "Old Man Logan": ("Marvel", "B", "Viejo Logan"),
+    "Maestro": ("Marvel", "B", None),
+    "Electro": ("Marvel", "B", None),
+    "Vulture": ("Marvel", "B", "Buitre"),
+    "Lizard": ("Marvel", "B", "Lagarto"),
+    "Nick Fury": ("Marvel", "B", None),
+    "War Machine": ("Marvel", "B", "Máquina de Guerra"),
+    "Beta Ray Bill": ("Marvel", "B", None),
     # ---------------- DC ----------------
     "Batman": ("DC", "S", None),
     "Joker": ("DC", "S", None),
@@ -282,15 +357,77 @@ PERSONAJES = {
     "Mr. Freeze": ("DC", "B", None),
     "Clayface": ("DC", "B", None),
     "Swamp Thing": ("DC", "B", "La Cosa del Pantano"),
+    "General Zod": ("DC", "B", None),
+    "Deadshot": ("DC", "B", None),
+    "King Shark": ("DC", "B", "Rey Tiburón"),
+    "Wally West": ("DC", "B", None),
+    "Superboy-Prime": ("DC", "B", None),
+    "Hawkgirl": ("DC", "B", "Chica Halcón"),
+    "Black Canary": ("DC", "B", "Canario Negro"),
+    "Damian Wayne": ("DC", "B", None),
+    "Tim Drake": ("DC", "B", None),
+    "Batgirl": ("DC", "B", None),
+    "John Stewart": ("DC", "B", None),
+    "Guy Gardner": ("DC", "B", None),
+    "Rorschach": ("DC", "B", None),
+    # ---------------- OTROS UNIVERSOS (superhéroes de moda fuera de Marvel y DC) ----------------
+    "Homelander": ("The Boys", "A", None),
+    "Billy Butcher": ("The Boys", "B", None),
+    "Soldier Boy": ("The Boys", "B", None),
+    "Omni-Man": ("Invincible", "A", None),
+    "Invincible": ("Invincible", "A", None),
+    "Spawn": ("Image", "A", None),
+    "Hellboy": ("Dark Horse", "B", None),
 }
 
-# Personajes con estreno o tráiler reciente: reciben un empujón extra.
-# ACTUALIZA esta lista cada mes con lo que esté de moda (tráileres, estrenos, series).
-TENDENCIA = {
-    "Doctor Doom", "Thor", "Loki", "Captain America", "Magneto", "Professor X", "Cyclops",
-    "Gambit", "Mystique", "Nightcrawler", "The Thing", "Human Torch", "Mister Fantastic",
-    "Spider-Man", "Punisher", "Hulk", "Supergirl", "Lobo", "Clayface", "Green Lantern",
+# Duelos que la gente discute de verdad (los "¿quién gana?" que más comentarios traen). Con estos se forman antes
+# los vídeos de duelo; si ya se usaron todos los de un personaje, el rival se elige por universo y popularidad.
+RIVALES_FAMOSOS = {
+    "Batman": ["Iron Man", "Captain America", "Black Panther", "Moon Knight", "Wolverine", "Deathstroke", "Spider-Man"],
+    "Superman": ["Thor", "Hulk", "Sentry", "Homelander", "Omni-Man", "Thanos", "Doomsday", "Black Adam"],
+    "The Flash": ["Quicksilver", "Reverse-Flash", "Superman"],
+    "Deadpool": ["Deathstroke", "Wolverine", "Lobo"],
+    "Thanos": ["Darkseid", "Superman", "Galactus"],
+    "Hulk": ["Doomsday", "Thor", "Juggernaut", "The Thing", "Superman", "Red Hulk"],
+    "Wolverine": ["Sabretooth", "Deadpool", "Batman", "Hulk", "Lobo"],
+    "Spider-Man": ["Batman", "Venom", "Green Goblin", "Miles Morales", "Captain America"],
+    "Joker": ["Green Goblin", "Carnage", "Homelander"],
+    "Wonder Woman": ["Thor", "Captain Marvel", "Superman"],
+    "Green Lantern": ["Iron Man", "Silver Surfer", "Sinestro"],
+    "Aquaman": ["Namor"], "Namor": ["Aquaman"],
+    "Green Arrow": ["Hawkeye"], "Hawkeye": ["Green Arrow"],
+    "Catwoman": ["Black Cat"], "Black Cat": ["Catwoman"],
+    "Doctor Strange": ["Doctor Fate", "Scarlet Witch", "Doctor Doom"],
+    "Darkseid": ["Thanos", "Galactus", "Superman"],
+    "Homelander": ["Omni-Man", "Superman", "Soldier Boy", "Invincible"],
+    "Omni-Man": ["Homelander", "Superman", "Invincible", "Thor"],
+    "Invincible": ["Homelander", "Omni-Man", "Superman"],
+    "Black Adam": ["Shazam", "Superman", "Thor"],
+    "Venom": ["Carnage", "Spider-Man"], "Carnage": ["Venom", "Joker"],
+    "Captain America": ["Batman", "Winter Soldier", "Iron Man"],
+    "Iron Man": ["Batman", "Captain America", "Doctor Doom", "Green Lantern"],
+    "Thor": ["Hulk", "Superman", "Wonder Woman", "Loki", "Shazam"],
+    "Moon Knight": ["Batman", "Daredevil"],
+    "Deathstroke": ["Deadpool", "Batman", "Winter Soldier"],
+    "Lobo": ["Wolverine", "Deadpool", "Superman"],
+    "Doomsday": ["Hulk", "Superman", "Juggernaut"],
+    "Sentry": ["Superman", "Hulk", "Thor"],
+    "Juggernaut": ["Hulk", "Doomsday"],
+    "Scarlet Witch": ["Doctor Strange", "Raven", "Jean Grey"],
+    "Magneto": ["Doctor Doom", "Professor X"],
+    "Doctor Doom": ["Iron Man", "Doctor Strange", "Lex Luthor", "Darkseid"],
+    "Spawn": ["Ghost Rider", "Batman", "Venom"],
+    "Ghost Rider": ["Spawn", "Lobo"],
+    "Daredevil": ["Batman", "Punisher", "Moon Knight"],
+    "Punisher": ["Red Hood", "Daredevil", "Deathstroke"],
+    "Red Hood": ["Punisher", "Winter Soldier"],
+    "Quicksilver": ["The Flash"],
+    "Shazam": ["Black Adam", "Thor", "Superman"],
 }
+
+# Empujón manual (opcional). Ya NO hace falta actualizarlo: las tendencias se detectan solas con las visitas de
+# Wikipedia (ver DEMANDA). Úsalo solo si quieres forzar un personaje que el detector todavía no ve.
+TENDENCIA = set()
 
 # Personajes "de culto" para el formato de nicho: poco conocidos pero con poderes o historias alucinantes,
 # y con artículo en Wikipedia (así el guion se basa en hechos reales). Se usan una sola vez cada uno.
@@ -385,51 +522,215 @@ JUEGOS = {
     "Mortal Kombat": ("Mortal Kombat", "B", None, "Mortal Kombat (1992 video game)", True),
     "League of Legends": ("League of Legends", "B", None, "League of Legends", False),
     "Clash Royale": ("Clash Royale", "B", None, "Clash Royale", False),
+    # ---- ampliación del 2026-11-13: artículos comprobados en Wikipedia ese día (existen y son de videojuegos) ----
+    # sagas y juegos con mucho público en Latinoamérica
+    "GTA Vice City": ("Grand Theft Auto", "A", None, "Grand Theft Auto: Vice City", True),
+    "GTA IV": ("Grand Theft Auto", "B", "GTA 4", "Grand Theft Auto IV", True),
+    "GTA III": ("Grand Theft Auto", "B", "GTA 3", "Grand Theft Auto III", True),
+    "Carl Johnson": ("Grand Theft Auto", "B", None, "Carl Johnson (Grand Theft Auto)", True),
+    "Trevor Philips": ("Grand Theft Auto", "B", None, "Trevor Philips", True),
+    "Niko Bellic": ("Grand Theft Auto", "B", None, "Niko Bellic", True),
+    "Bully": ("Bully", "B", None, "Bully (video game)", True),
+    "Red Dead Redemption": ("Red Dead Redemption", "B", None, "Red Dead Redemption", True),
+    "Free Fire": ("Free Fire", "A", None, "Free Fire (video game)", False),
+    "Brawl Stars": ("Brawl Stars", "B", None, "Brawl Stars", False),
+    "Clash of Clans": ("Clash of Clans", "B", None, "Clash of Clans", False),
+    "Plants vs. Zombies": ("Plants vs. Zombies", "A", "Plantas contra Zombis", "Plants vs. Zombies (video game)", False),
+    "Geometry Dash": ("Geometry Dash", "A", None, "Geometry Dash", False),
+    "Subway Surfers": ("Subway Surfers", "B", None, "Subway Surfers", False),
+    "Angry Birds": ("Angry Birds", "B", None, "Angry Birds (video game)", False),
+    "Flappy Bird": ("Flappy Bird", "B", None, "Flappy Bird", False),
+    "Pokémon Go": ("Pokémon", "B", None, "Pokémon Go", False),
+    "The King of Fighters": ("The King of Fighters", "B", None, "The King of Fighters", False),
+    "Metal Slug": ("Metal Slug", "B", None, "Metal Slug", False),
+    "Tekken 3": ("Tekken", "B", None, "Tekken 3", False),
+    "Tekken 8": ("Tekken", "B", None, "Tekken 8", False),
+    "Street Fighter 6": ("Street Fighter", "B", None, "Street Fighter 6", False),
+    "Mortal Kombat 11": ("Mortal Kombat", "B", None, "Mortal Kombat 11", True),
+    "Scorpion": ("Mortal Kombat", "A", None, "Scorpion (Mortal Kombat)", True),
+    "Sub-Zero": ("Mortal Kombat", "A", None, "Sub-Zero (Mortal Kombat)", True),
+    "Ryu": ("Street Fighter", "B", None, "Ryu (Street Fighter)", False),
+    "Dragon Ball Z: Budokai Tenkaichi": ("Dragon Ball", "A", None, "Dragon Ball Z: Budokai Tenkaichi", False),
+    "Dragon Ball: Sparking! Zero": ("Dragon Ball", "B", None, "Dragon Ball: Sparking! Zero", False),
+    "Age of Empires II": ("Age of Empires", "B", None, "Age of Empires II", False),
+    "Need for Speed: Most Wanted": ("Need for Speed", "B", None, "Need for Speed: Most Wanted (2005 video game)", False),
+    "Guitar Hero": ("Guitar Hero", "B", None, "Guitar Hero", False),
+    "The Sims": ("The Sims", "B", "Los Sims", "The Sims", False),
+    # Nintendo
+    "The Legend of Zelda: Ocarina of Time": ("The Legend of Zelda", "A", "Zelda: Ocarina of Time", "The Legend of Zelda: Ocarina of Time", False),
+    "The Legend of Zelda: Breath of the Wild": ("The Legend of Zelda", "A", "Zelda: Breath of the Wild", "The Legend of Zelda: Breath of the Wild", False),
+    "The Legend of Zelda: Tears of the Kingdom": ("The Legend of Zelda", "B", "Zelda: Tears of the Kingdom", "The Legend of Zelda: Tears of the Kingdom", False),
+    "Princess Zelda": ("The Legend of Zelda", "B", "Princesa Zelda", "Princess Zelda", False),
+    "Super Mario Bros.": ("Super Mario", "A", None, "Super Mario Bros.", False),
+    "Super Mario 64": ("Super Mario", "A", None, "Super Mario 64", False),
+    "Super Mario World": ("Super Mario", "B", None, "Super Mario World", False),
+    "Super Mario Galaxy": ("Super Mario", "B", None, "Super Mario Galaxy", False),
+    "Super Mario Odyssey": ("Super Mario", "B", None, "Super Mario Odyssey", False),
+    "Mario Kart 8": ("Mario Kart", "B", None, "Mario Kart 8", False),
+    "Mario Kart World": ("Mario Kart", "B", None, "Mario Kart World", False),
+    "Princess Peach": ("Super Mario", "B", "Princesa Peach", "Princess Peach", False),
+    "Yoshi": ("Super Mario", "B", None, "Yoshi", False),
+    "Wario": ("Super Mario", "B", None, "Wario", False),
+    "Donkey Kong Country": ("Donkey Kong", "B", None, "Donkey Kong Country", False),
+    "Donkey Kong Bananza": ("Donkey Kong", "B", None, "Donkey Kong Bananza", False),
+    "Super Smash Bros. Ultimate": ("Super Smash Bros.", "A", None, "Super Smash Bros. Ultimate", False),
+    "Animal Crossing: New Horizons": ("Animal Crossing", "B", None, "Animal Crossing: New Horizons", False),
+    "Wii Sports": ("Wii", "B", None, "Wii Sports", False),
+    "Pokémon Red and Blue": ("Pokémon", "A", "Pokémon Rojo y Azul", "Pokémon Red, Blue, and Yellow", False),
+    "Pokémon Gold and Silver": ("Pokémon", "B", "Pokémon Oro y Plata", "Pokémon Gold and Silver", False),
+    "Charizard": ("Pokémon", "A", None, "Charizard", False),
+    "Eevee": ("Pokémon", "B", None, "Eevee", False),
+    "Gengar": ("Pokémon", "B", None, "Gengar", False),
+    "Mew": ("Pokémon", "B", None, "Mew (Pokémon)", False),
+    # Sonic y clásicos
+    "Shadow the Hedgehog": ("Sonic the Hedgehog", "A", None, "Shadow the Hedgehog", False),
+    "Tails": ("Sonic the Hedgehog", "B", None, "Tails (Sonic the Hedgehog)", False),
+    "Knuckles": ("Sonic the Hedgehog", "B", None, "Knuckles the Echidna", False),
+    "Doctor Eggman": ("Sonic the Hedgehog", "B", None, "Doctor Eggman", False),
+    "Spyro the Dragon": ("Spyro", "B", None, "Spyro the Dragon", False),
+    "Final Fantasy VII": ("Final Fantasy", "B", None, "Final Fantasy VII", True),
+    "Chrono Trigger": ("Chrono Trigger", "B", None, "Chrono Trigger", False),
+    "Kingdom Hearts": ("Kingdom Hearts", "B", None, "Kingdom Hearts (video game)", False),
+    "Max Payne": ("Max Payne", "B", None, "Max Payne (video game)", True),
+    # consolas e historia del videojuego (dan muy buenas historias de desarrollo y polémicas)
+    "PlayStation 2": ("PlayStation", "A", None, "PlayStation 2", False),
+    "PlayStation 1": ("PlayStation", "B", None, "PlayStation (console)", False),
+    "Nintendo 64": ("Nintendo", "B", None, "Nintendo 64", False),
+    "Nintendo Switch": ("Nintendo", "B", None, "Nintendo Switch", False),
+    "Nintendo NES": ("Nintendo", "B", None, "Nintendo Entertainment System", False),
+    "Game Boy": ("Nintendo", "B", None, "Game Boy", False),
+    "Nintendo Wii": ("Nintendo", "B", None, "Wii", False),
+    "Xbox 360": ("Xbox", "B", None, "Xbox 360", False),
+    "Sega Dreamcast": ("Sega", "B", None, "Dreamcast", False),
+    "Atari 2600": ("Atari", "B", None, "Atari 2600", False),
+    "E.T. Atari": ("Atari", "B", "E.T. de Atari", "E.T. the Extra-Terrestrial (video game)", False),
+    "Polybius": ("Polybius", "B", None, "Polybius (urban legend)", True),
+    # terror
+    "Poppy Playtime": ("Poppy Playtime", "A", None, "Poppy Playtime", True),
+    "Herobrine": ("Minecraft", "A", None, "Herobrine", True),
+    "Steve": ("Minecraft", "B", None, "Steve (Minecraft)", False),
+    "Creeper": ("Minecraft", "B", None, "Creeper (Minecraft)", False),
+    "Silent Hill": ("Silent Hill", "B", None, "Silent Hill (video game)", True),
+    "P.T.": ("Silent Hill", "B", None, "P.T. (video game)", True),
+    "Resident Evil 4": ("Resident Evil", "A", None, "Resident Evil 4", True),
+    "Resident Evil 2": ("Resident Evil", "B", None, "Resident Evil 2 (2019 video game)", True),
+    "Resident Evil Village": ("Resident Evil", "B", None, "Resident Evil Village", True),
+    "Albert Wesker": ("Resident Evil", "B", None, "Albert Wesker", True),
+    "Jill Valentine": ("Resident Evil", "B", None, "Jill Valentine", True),
+    "Lady Dimitrescu": ("Resident Evil", "B", None, "Lady Dimitrescu", True),
+    "Dead Space": ("Dead Space", "B", None, "Dead Space (2008 video game)", True),
+    "Outlast": ("Outlast", "B", None, "Outlast", True),
+    "Little Nightmares": ("Little Nightmares", "B", None, "Little Nightmares", True),
+    "Sans": ("Undertale", "B", None, "Sans (Undertale)", False),
+    # aventuras y mundo abierto
+    "God of War Ragnarök": ("God of War", "A", None, "God of War Ragnarök", True),
+    "God of War 2018": ("God of War", "B", None, "God of War (2018 video game)", True),
+    "The Witcher 3": ("The Witcher", "B", None, "The Witcher 3: Wild Hunt", True),
+    "Skyrim": ("The Elder Scrolls", "A", None, "The Elder Scrolls V: Skyrim", True),
+    "Fallout: New Vegas": ("Fallout", "B", None, "Fallout: New Vegas", True),
+    "Mass Effect 2": ("Mass Effect", "B", None, "Mass Effect 2", True),
+    "Baldur's Gate 3": ("Baldur's Gate", "B", None, "Baldur's Gate 3", True),
+    "Clair Obscur: Expedition 33": ("Clair Obscur", "A", None, "Clair Obscur: Expedition 33", True),
+    "Hollow Knight: Silksong": ("Hollow Knight", "A", None, "Hollow Knight: Silksong", True),
+    "Hades": ("Hades", "B", None, "Hades (video game)", True),
+    "Black Myth: Wukong": ("Black Myth", "B", None, "Black Myth: Wukong", True),
+    "Bloodborne": ("Bloodborne", "B", None, "Bloodborne", True),
+    "Sekiro": ("Sekiro", "B", None, "Sekiro: Shadows Die Twice", True),
+    "Dark Souls III": ("Dark Souls", "B", None, "Dark Souls III", True),
+    "Ghost of Tsushima": ("Ghost of Tsushima", "B", None, "Ghost of Tsushima", True),
+    "Ghost of Yōtei": ("Ghost of Tsushima", "B", None, "Ghost of Yōtei", True),
+    "Shadow of the Colossus": ("Shadow of the Colossus", "B", None, "Shadow of the Colossus", True),
+    "Death Stranding": ("Death Stranding", "B", None, "Death Stranding", True),
+    "Persona 5": ("Persona", "B", None, "Persona 5", True),
+    "The Last of Us Part II": ("The Last of Us", "B", "The Last of Us Parte 2", "The Last of Us Part II", True),
+    "Joel Miller": ("The Last of Us", "B", None, "Joel (The Last of Us)", True),
+    "Uncharted 4": ("Uncharted", "B", None, "Uncharted 4: A Thief's End", True),
+    "Nathan Drake": ("Uncharted", "B", None, "Nathan Drake", False),
+    "Horizon Zero Dawn": ("Horizon", "B", None, "Horizon Zero Dawn", True),
+    "Assassin's Creed II": ("Assassin's Creed", "B", None, "Assassin's Creed II", True),
+    "Far Cry 3": ("Far Cry", "B", None, "Far Cry 3", True),
+    "Dante": ("Devil May Cry", "B", None, "Dante (Devil May Cry)", True),
+    "Agent 47": ("Hitman", "B", "Agente 47", "Agent 47", True),
+    "Gordon Freeman": ("Half-Life", "B", None, "Gordon Freeman", True),
+    "Portal 2": ("Portal", "B", None, "Portal 2", True),
+    "Subnautica": ("Subnautica", "B", None, "Subnautica", True),
+    "Stray": ("Stray", "B", None, "Stray (video game)", False),
+    "Astro Bot": ("Astro Bot", "B", None, "Astro Bot", False),
+    "Celeste": ("Celeste", "B", None, "Celeste (video game)", False),
+    "It Takes Two": ("It Takes Two", "B", None, "It Takes Two (video game)", False),
+    "Stardew Valley": ("Stardew Valley", "B", None, "Stardew Valley", False),
+    "Terraria": ("Terraria", "B", None, "Terraria", False),
+    "Balatro": ("Balatro", "B", None, "Balatro", False),
+    "Garry's Mod": ("Garry's Mod", "B", None, "Garry's Mod", False),
+    # superhéroes en videojuegos (une las dos temáticas del canal)
+    "Marvel's Spider-Man": ("Marvel's Spider-Man", "A", None, "Marvel's Spider-Man (video game)", True),
+    "Marvel's Spider-Man 2": ("Marvel's Spider-Man", "B", None, "Marvel's Spider-Man 2", True),
+    "Batman: Arkham City": ("Batman: Arkham", "B", None, "Batman: Arkham City", True),
+    "Batman: Arkham Knight": ("Batman: Arkham", "B", None, "Batman: Arkham Knight", True),
+    "Injustice: Gods Among Us": ("Injustice", "B", None, "Injustice: Gods Among Us", True),
+    "Marvel Rivals": ("Marvel Rivals", "B", None, "Marvel Rivals", False),
+    "Marvel vs. Capcom 2": ("Marvel vs. Capcom", "B", None, "Marvel vs. Capcom 2: New Age of Heroes", False),
+    # disparos y multijugador
+    "Halo: Combat Evolved": ("Halo", "B", None, "Halo: Combat Evolved", True),
+    "Halo 3": ("Halo", "B", None, "Halo 3", True),
+    "Call of Duty: Black Ops": ("Call of Duty", "B", None, "Call of Duty: Black Ops", True),
+    "Call of Duty: Modern Warfare 2": ("Call of Duty", "B", None, "Call of Duty: Modern Warfare 2", True),
+    "Gears of War": ("Gears of War", "B", None, "Gears of War (video game)", True),
+    "Doom Eternal": ("Doom", "B", None, "Doom Eternal", True),
+    "Battlefield 6": ("Battlefield", "B", None, "Battlefield 6", False),
+    "Left 4 Dead 2": ("Left 4 Dead", "B", None, "Left 4 Dead 2", False),
+    "Team Fortress 2": ("Team Fortress", "B", None, "Team Fortress 2", False),
+    "Counter-Strike 2": ("Counter-Strike", "B", None, "Counter-Strike 2", False),
+    "Valorant": ("Valorant", "A", None, "Valorant", False),
+    "Overwatch": ("Overwatch", "B", None, "Overwatch (2016 video game)", False),
+    "Apex Legends": ("Apex Legends", "B", None, "Apex Legends", False),
+    "PUBG": ("PUBG", "B", None, "PUBG: Battlegrounds", False),
+    "Dota 2": ("Dota", "B", None, "Dota 2", False),
+    "World of Warcraft": ("Warcraft", "B", None, "World of Warcraft", True),
+    "Genshin Impact": ("Genshin Impact", "B", None, "Genshin Impact", False),
+    "Rocket League": ("Rocket League", "B", None, "Rocket League", False),
+    "Fall Guys": ("Fall Guys", "B", None, "Fall Guys", False),
+    "Lethal Company": ("Lethal Company", "B", None, "Lethal Company", False),
+    "Palworld": ("Palworld", "B", None, "Palworld", False),
+    "Helldivers 2": ("Helldivers", "B", None, "Helldivers 2", False),
+    "Monster Hunter Wilds": ("Monster Hunter", "B", None, "Monster Hunter Wilds", False),
 }
 
-# Juegos con estreno o noticia reciente: empujón extra. ACTUALIZA esta lista cada mes.
-TENDENCIA_JUEGOS = {"GTA VI"}
+# Empujón manual (opcional): las tendencias se detectan solas (ver DEMANDA). Solo para forzar algo a mano.
+TENDENCIA_JUEGOS = set()
 
+# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso: antes se pedía "escena 3: quién
+# lo creó; escena 4: qué cambió…" y, cuando Wikipedia no traía ese paso, la IA se lo inventaba para rellenar.
+# vj_record (cifras y premios) se quitó el 13-nov-2026: era lo que más se deslizaba (27-28 % de enganche).
 FORMATOS_JUEGOS = {
     "vj_curiosidades": {
         "peso": 3.0,
         "nombre": "Datos que no sabías",
-        "guia": "Curiosidades REALES y concretas de {p}. 1: la más impactante. 2-5: un dato nuevo por escena, "
-                "de lo raro a lo más loco. 6: remate + pregunta.",
+        "guia": "Los datos REALES más sorprendentes de {p}: cosas de su creación, de su historia o de su mundo que "
+                "ni un fan se espera. Del más curioso al más loco.",
     },
     "vj_secretos": {
         "peso": 3.0,
         "nombre": "Secretos que casi nadie encontró",
-        "guia": "Detalles, secretos o mecánicas REALES de {p} que la mayoría de jugadores no conoce. "
-                "1: el secreto más loco. 2: dónde está o cómo se descubrió. 3-4: otros detalles concretos. "
-                "5: el más sorprendente. 6: remate + pregunta.",
+        "guia": "Secretos, trucos, glitches, mecánicas o detalles ocultos REALES de {p} que la mayoría de jugadores "
+                "no conoce, y cómo se descubrieron o por qué existen.",
     },
     "vj_desarrollo": {
         "peso": 2.5,
         "nombre": "Cómo se creó (y lo que casi sale distinto)",
-        "guia": "La historia REAL de cómo se creó {p}. 1: el dato de desarrollo más sorprendente. 2: lo más raro "
-                "de cómo iba a ser al principio. 3: quién lo creó y cuándo. 4: qué cambió y por qué. 5: el problema "
-                "o la decisión que lo cambió todo. 6: resultado + pregunta.",
+        "guia": "La historia REAL de cómo se creó {p}: cómo iba a ser al principio, qué se descartó, qué problema casi "
+                "lo cancela y qué decisión lo cambió todo.",
     },
     "vj_lore": {
         "peso": 2.5,
         "solo_con_historia": True,
         "nombre": "Su historia más oscura",
-        "guia": "El momento o la historia más oscura o trágica del lore OFICIAL de {p}. 1: gancho con lo más duro. "
-                "2: un detalle todavía peor. 3: contexto. 4: qué pasó. 5: la consecuencia. 6: remate + pregunta.",
-    },
-    "vj_record": {
-        "peso": 1.5,
-        "nombre": "Cifras y récords que parecen imposibles",
-        "guia": "Números REALES de {p} (ventas, récords, premios, presupuesto, jugadores) que suenan imposibles. "
-                "Usa solo cifras que aparezcan en los DATOS. 1: la cifra más bestia. 2-5: una cifra o récord nuevo "
-                "por escena, con su contexto. 6: remate + pregunta.",
+        "guia": "La parte más oscura o trágica de la historia OFICIAL de {p}: qué pasó, por qué y qué consecuencias tuvo.",
     },
     "vj_polemica": {
         "peso": 1.5,
         "nombre": "La polémica que casi lo hunde",
-        "guia": "Una polémica, demanda, censura o problema legal REAL de {p}. 1: la polémica concreta en una frase. "
-                "2: lo más grave. 3: qué pasó. 4: cómo reaccionó la gente. 5: cómo acabó. 6: opinión + pregunta.",
+        "guia": "Una polémica, demanda, censura o escándalo REAL de {p}: qué pasó, por qué fue tan grave y cómo acabó.",
     },
 }
 
@@ -454,32 +755,6 @@ SECCIONES_IGNORADAS_JUEGOS = ("see also", "references", "external links", "notes
                               "crossover")
 PALABRAS_CIFRAS = ("million", "billion", "copies", "record", "best-selling", "highest", "fastest", "sold")
 
-PROMPT_SISTEMA_JUEGOS = """Eres guionista de YouTube Shorts virales en español sobre videojuegos (personajes, sagas, secretos y desarrollo). Tus guiones duran 25-35 segundos, se entienden a la primera y la gente los ve hasta el final.
-
-ESTRUCTURA: 6 escenas que cuentan UNA sola historia continua; cada escena sigue a la anterior (causa → consecuencia).
-- Escena 1 (gancho, 7-12 palabras): nombra el juego o personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?" y entenderse al instante. Ej.: "Mario no se llamaba Mario: al principio era Jumpman." Prohibido empezar con "¿Sabías que", "Descubre", "Conoce", "Imagina", "Hoy", "En este video", "Hola" o "Te cuento", y prohibidas las promesas vagas ("el secreto que oculta", "lo que nadie sabe", "deja a todos sin aliento", "nadie lo vio venir").
-- Escena 2 (12-18 palabras): no frenes con contexto: sigue con el siguiente hecho más fuerte de los DATOS o abre una duda ("Pero lo más loco es que…"). El contexto (quién, cuándo) va en las escenas 3-4.
-- Escenas 3-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué juego, cuándo, qué pasó, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
-- Escena 6 (9-14 palabras): remate breve + una pregunta que se conteste con una palabra, eligiendo entre dos opciones concretas. Ej.: "¿Mario o Sonic?", "¿Lo sabías: sí o no?".
-
-ESTILO:
-- Español latino neutro (casi todo el público es de México y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo gamer. Nada de "vosotros" ni de palabras de España ("vale", "tío", "mola", "flipar", "guay", "pillar") y nunca "coger".
-- Conectores naturales: "pero", "el problema es que", "y lo peor", "así que", "por eso".
-- Prohibido: "cabe mencionar", "fascinante", "icónico", "épico", "sin lugar a dudas", "demostrando así", "en resumen", emojis y numeraciones.
-- Todos los datos tienen que ser VERDADEROS y comprobables en los juegos oficiales o en su desarrollo documentado: no inventes secretos, trucos, cifras, fechas ni escenas. Si dudas de un dato, no lo uses. Cita juegos, años, ventas o nombres de creadores solo si aparecen en los DATOS que te paso, y copia los nombres de personas tal cual vienen. Escribe las cifras siempre con dígitos, no con letras.
-- Ortografía perfecta en español. Los nombres de juegos y personajes van en su forma oficial.
-- En cada escena marca 1-2 palabras clave con asteriscos: *PALABRA* (una sola palabra por par de asteriscos).
-
-IMÁGENES: por escena, 3 búsquedas DISTINTAS para Bing Images en inglés (3-6 palabras) que muestren exactamente lo narrado, en el orden en que se cuenta, con el nombre oficial del juego o personaje. Ej.: "Kratos Blades of Chaos God of War".
-
-METADATOS:
-- fuente: el juego REAL (título y año) en el que se basa todo. Es lo primero que decides; cuenta solo lo que pasa ahí o en su desarrollo.
-- titulo_youtube: máx. 60 caracteres, concreto e intrigante, con el nombre del juego o personaje; sin asteriscos y sin copiar el nombre del formato. Ej.: "Por qué Mario se llamaba Jumpman".
-- titulo_pantalla: rótulo fijo del vídeo, 3-6 palabras en MAYÚSCULAS que resuman el gancho. Ej.: "MARIO NO SE LLAMABA MARIO".
-- descripcion_youtube: 1-2 frases con palabras clave que la gente busca.
-- resumen: máx. 20 palabras con los hechos concretos que cuentas.
-- personaje: nombre oficial del personaje o juego. universo: "Videojuegos"."""
-
 EXTRA_ALIAS = {
     "flash": "The Flash", "kraven": "Kraven the Hunter", "kang": "Kang the Conqueror",
     "rocket": "Rocket Raccoon", "hombre arana": "Spider-Man", "the punisher": "Punisher",
@@ -489,97 +764,85 @@ EXTRA_ALIAS = {
     "the sentry": "Sentry", "capitan america": "Captain America", "x 23": "X-23", "la cosa": "The Thing",
 }
 
-# Pesos revisados con los 115 vídeos del canal (nov. 2026): "¿qué pasaría si...?" es lo que más gente retiene en el
-# primer segundo (51 %) y más visitas saca; los duelos y los personajes de nicho también enganchan (50 %);
-# curiosidades y tragedias son lo que más se desliza (43 %). Las visitas reales siguen ajustándolos solas.
-# En todas las guías la escena 2 sube la apuesta: el contexto ("qué lo provocó") va después, no justo tras el gancho.
+# Pesos revisados con los 157 vídeos del canal (nov. 2026): los duelos y "¿qué pasaría si...?" son lo que más gente
+# retiene en el primer segundo (54-65 %) y los personajes de nicho también enganchan ("Este es X, capaz de…": 54-56 %);
+# las "historias oscuras" contadas de forma vaga son lo que más se desliza (30-32 %). Las visitas reales siguen
+# ajustándolos solas. "guia" = el enfoque (qué buscar en los DATOS), no un guion paso a paso.
 FORMATOS = {
     "what_if": {
         "peso": 3.5,
         "nombre": "¿Qué pasaría si...? (universo alternativo)",
-        "guia": "Un universo alternativo REAL (What If, Elseworlds, Marvel Zombies, DCeased, Injustice, "
-                "Old Man Logan, Kingdom Come...) donde {p} cambia, se corrompe o pierde el control. "
-                "1: la premisa más impactante. 2: lo primero (y más bestia) que hizo. 3: qué lo provocó. "
-                "4: quién intentó pararlo y por qué falló. 5: el momento más brutal. 6: cómo acabó + pregunta.",
+        "guia": "Universos alternativos REALES (What If, Elseworlds, Marvel Zombies, DCeased, Injustice, Old Man "
+                "Logan, Kingdom Come...) donde {p} cambia, se corrompe, pierde el control o muere. Si una sola "
+                "versión no da para todas las escenas, cuenta las 2 o 3 más bestias.",
     },
     "pelea_real": {
         "peso": 3.0,
         "nombre": "Su pelea real más brutal",
-        "guia": "El combate más brutal que {p} tuvo DE VERDAD en un cómic oficial contra un rival conocido; si te paso "
-                "DATOS, elige un combate que aparezca en ellos. 1: quién contra quién y lo más bestia que pasó. "
-                "2: un momento del combate aún más salvaje. 3: por qué se pelearon. 4: el giro del combate. "
-                "5: quién ganó y cómo. 6: consecuencia + \"¿Quién gana la revancha?\".",
+        "guia": "El combate más brutal que {p} tuvo DE VERDAD en un cómic oficial contra un rival conocido que "
+                "aparezca en los DATOS: cómo empezó, el momento más salvaje, el giro y quién ganó. "
+                "Pregunta final: quién gana la revancha, con los dos nombres.",
     },
     "versus": {
-        "peso": 2.5,
+        "peso": 3.5,
         "nombre": "Duelo a muerte",
-        "guia": "Análisis de un duelo hipotético {p} contra {rival}: escríbelo en condicional (ganaría, podría) y "
-                "apoya cada argumento en una habilidad o hazaña REAL de los DATOS; no narres una pelea inventada "
-                "como si hubiera pasado. 1: el choque y por qué está tan igualado. 2: quién tendría ventaja al "
-                "principio y por qué. 3: cómo chocarían sus poderes concretos. 4: la carta oculta (real) que lo "
-                "cambiaría todo. 5: quién ganaría y por qué. 6: veredicto + \"¿{p} o {rival}?\".",
+        "guia": "Análisis de un duelo hipotético: {p} contra {rival}. Escríbelo en condicional (ganaría, podría) y "
+                "apoya cada argumento en un poder, una hazaña o una debilidad REAL de los DATOS; no narres una pelea "
+                "inventada como si hubiera pasado. Gancho: «¿Quién gana: {p} o {rival}?» o la hazaña real que lo "
+                "decide. Reparte las escenas entre los dos, guarda la carta decisiva para el final y da tu "
+                "veredicto. Pregunta final: «¿{p} o {rival}?».",
     },
     "oscuro": {
-        "peso": 2.5,
+        "peso": 2.0,
         "nombre": "Su historia más oscura",
-        "guia": "UNA historia real y perturbadora de {p} en un cómic oficial. 1: lo más impactante. "
-                "2: un detalle todavía más perturbador. 3: cómo empezó y quién lo causó. "
-                "4: lo más extremo que tuvo que hacer. 5: cómo terminó. 6: la consecuencia final + pregunta.",
+        "guia": "Lo más oscuro y perturbador que {p} ha hecho o ha sufrido en un cómic oficial: qué pasó exactamente, "
+                "quién lo causó y cómo terminó. Hechos concretos, no adjetivos.",
     },
     "version_rota": {
         "peso": 2.0,
         "nombre": "Su versión más rota",
-        "guia": "La versión alternativa más poderosa o retorcida de {p}, con su nombre real. "
-                "1: por qué es la más temida. 2: su peor hazaña o atrocidad. 3: qué la creó. "
-                "4: sus nuevos poderes. 5: cómo la pararon (o si nadie pudo). 6: remate + pregunta.",
+        "guia": "Las versiones alternativas más poderosas o retorcidas de {p}, con su nombre real: qué las creó, "
+                "qué hicieron y si alguien pudo pararlas.",
     },
     "curiosidades": {
         "peso": 2.0,
         "nombre": "Datos que casi nadie sabe",
-        "guia": "3 datos reales y poco conocidos de {p} (cómics, películas, su creación o easter eggs). "
-                "1: el dato más loco, contado ya en una frase concreta (no lo prometas: cuéntalo). "
-                "2-3: otro dato sorprendente bien explicado. 4-5: el dato con más historia detrás. "
-                "6: un último dato rápido + pregunta.",
+        "guia": "Los datos reales más sorprendentes y menos conocidos de {p}: de su historia en los cómics, de sus "
+                "poderes o de cómo se creó. Del más curioso al más loco.",
     },
     "tragedia": {
         "peso": 1.5,
         "nombre": "Su peor día",
-        "guia": "La peor traición o tragedia real que sufrió {p} en los cómics. 1: la traición o tragedia concreta "
-                "en una frase (quién le hizo qué). 2: el detalle más cruel. 3: contexto (quién y por qué confiaba). "
-                "4: su reacción. 5: cómo se vengó o cómo le cambió. 6: reflexión + pregunta.",
+        "guia": "La peor traición o tragedia real que sufrió {p} en los cómics: quién le hizo qué, el detalle más "
+                "cruel y cómo le cambió.",
     },
     "debilidad": {
         "peso": 2.0,
         "nombre": "Su debilidad más absurda o peligrosa",
-        "guia": "La debilidad, límite o derrota más sorprendente de {p} que sea canon. 1: la debilidad concreta, "
-                "dicha sin rodeos. 2: la vez que casi acaba con su vida. 3: de dónde viene. 4: cómo funciona. "
-                "5: quién la explotó mejor. 6: remate + pregunta.",
+        "guia": "Las debilidades, límites o derrotas más sorprendentes de {p} que sean canon: de dónde vienen, cómo "
+                "funcionan y quién las aprovechó.",
     },
     "poder_oculto": {
         "peso": 2.0,
         "nombre": "El poder que nadie recuerda",
-        "guia": "Un poder, habilidad o hazaña real de {p} que casi nadie conoce y que lo hace mucho más "
-                "peligroso. 1: el poder concreto, dicho sin rodeos. 2: la vez que lo usó al máximo. "
-                "3: cuándo apareció. 4: cómo funciona. 5: por qué no lo usa siempre. 6: remate + pregunta.",
+        "guia": "Poderes, habilidades o hazañas reales de {p} que casi nadie recuerda y que lo hacen mucho más "
+                "peligroso: cuándo los usó y qué consiguió con ellos.",
     },
     "absurdo": {
         "peso": 1.0,  # sin historia absurda en los DATOS, la IA se la inventa (Iron Man "tostadora"): poco peso
         "nombre": "Momento absurdo pero canon",
-        "guia": "Una historia ridícula o surrealista que le pasó de verdad a {p} en un cómic oficial y que aparezca en "
-                "los DATOS; si no traen ninguna, cuenta el hecho más raro que sí aparezca. 1: lo más absurdo. "
-                "2: otro detalle ridículo de esa historia. 3: cómo llegó a esa situación. 4: qué pasó exactamente. "
-                "5: cómo terminó. 6: remate + pregunta.",
+        "guia": "Lo más ridículo o surrealista que le ha pasado de verdad a {p} en un cómic oficial y que aparezca "
+                "en los DATOS; si no traen nada así, cuenta los hechos más raros que sí aparezcan.",
     },
 }
 
 FORMATO_NICHO = {
     "nombre": "Personaje de culto con poderes alucinantes",
-    # El orden original (origen en la escena 2) funciona: estos ganchos retienen al 50-56 %, y pedir aquí "su hazaña
-    # más bestia" hacía que la IA se inventara peleas que no salen en los datos (pruebas del 7-nov-2026)
-    "guia": "Preséntalo desde cero a alguien que no lo conoce. 1: \"Este es {p}, el [héroe/villano] de [Marvel/DC] "
-            "capaz de [su poder o hazaña más loca]\". 2: origen y primera aparición. 3: cómo funcionan sus poderes. "
-            "4: su hazaña más bestia que aparezca en los DATOS. 5: dato curioso o debilidad. "
-            "6: \"¿Merece su propia película: sí o no?\".",
+    # Estos ganchos retienen al 54-56 %: se mantiene la fórmula "Este es X, el … capaz de …"
+    "guia": "Preséntalo desde cero a alguien que no lo conoce. Gancho: «Este es {p}, el [héroe o villano] de "
+            "[su editorial] capaz de [su poder o hazaña más loca]». Después: de dónde salió, cómo funcionan sus "
+            "poderes y lo más bestia que ha hecho según los DATOS. Pregunta final: «¿Merece su propia película: "
+            "sí o no?».",
 }
 
 # Series con número ("¿Quién gana? #12"): crean hábito y la gente se suscribe para no perderse el siguiente.
@@ -612,39 +875,67 @@ SECCIONES_FORMATO = {
     "nicho": ("powers and abilities", "fictional character biography", "publication history", "biography"),
 }
 
-# Instrucciones fijas (van en el mensaje de sistema). Cortas a propósito: cada palabra se paga en cada vídeo.
-PROMPT_SISTEMA = """Eres guionista de YouTube Shorts virales en español sobre cómics de Marvel y DC. Tus guiones duran 25-35 segundos, se entienden a la primera y la gente los ve hasta el final.
+# Instrucciones fijas (van en el mensaje de sistema). Un solo prompt para cómics y videojuegos.
+# Lo que más cambió el resultado en las pruebas del 13-nov-2026:
+#  · "cita": la IA copia primero la frase exacta de Wikipedia y luego escribe la escena. Sin eso rellenaba con inventos
+#    ("descubrió que su sangre era venenosa"); con eso, las 6 escenas salieron con su frase comprobable.
+#  · el gancho es el clímax contado por adelantado, no el principio de la historia, y se escriben 3 para elegir.
+#  · nada de ficha técnica (números de cómic, fechas, premios): eran los vídeos que más se deslizaban.
+PROMPT_SISTEMA = """Eres el guionista de {canal}, un canal de YouTube Shorts en español sobre cómics y videojuegos. Tu público es latinoamericano, de 16 a 35 años, ve el vídeo en el móvil y desliza en un segundo si no le interesa. Tu trabajo: que no deslice y que llegue al final.
 
-ESTRUCTURA: 6 escenas que cuentan UNA sola historia continua; cada escena sigue a la anterior (causa → consecuencia).
-- Escena 1 (gancho, 7-12 palabras): nombra al personaje y suelta el hecho más impactante y concreto de toda la historia. Tiene que provocar un "¿qué?" y entenderse al instante; funciona mejor un choque entre dos nombres conocidos o una imagen imposible. Ej.: "Hulk se comió a Wolverine… y Logan salió cortándole el estómago." Prohibido empezar con "¿Sabías que", "Descubre", "Conoce", "Imagina", "Hoy", "En este video", "Hola" o "Te cuento", y prohibidas las promesas vagas ("el secreto que oculta", "lo que nadie sabe", "deja a todos sin aliento", "nadie lo vio venir").
-- Escena 2 (12-18 palabras): no frenes con contexto: sigue con el siguiente hecho más fuerte de los DATOS o abre una duda ("Pero lo peor es que…"). El contexto (quién, cuándo, por qué) va en las escenas 3-4.
-- Escenas 3-5 (12-18 palabras): cada una aporta un dato nuevo y concreto (quién, en qué cómic, qué hizo, por qué). Cero relleno. Guarda lo más fuerte para la escena 5.
-- Escena 6 (9-14 palabras): remate breve + una pregunta que se conteste con una palabra, eligiendo entre dos opciones concretas. Ej.: "¿Hulk o Wolverine?", "¿Lo perdonarías: sí o no?".
+ESCRIBES un guion de {n} escenas (frases para leer en voz alta) y de {pmin} a {pmax} palabras en total, hecho SOLO con hechos de los DATOS.
 
-ESTILO:
-- Español latino neutro (casi todo el público es de México y Latinoamérica), coloquial, frases cortas, como si se lo contaras a un amigo. Nada de "vosotros" ni de palabras de España ("vale", "tío", "mola", "flipar", "guay", "pillar") y nunca "coger".
-- Conectores naturales: "pero", "el problema es que", "y lo peor", "así que", "por eso".
-- Prohibido: "cabe mencionar", "fascinante", "icónico", "épico", "vasto universo", "sin lugar a dudas", "demostrando así", "en resumen", emojis y numeraciones.
-- Todos los datos tienen que ser VERDADEROS y comprobables en cómics o películas oficiales: no inventes poderes, armas, escenas ni resultados. Si dudas de un dato, no lo uses. Cita números de cómic, sagas o años solo si aparecen en los DATOS que te paso. Escribe las cifras siempre con dígitos, no con letras.
-- Ortografía perfecta en español.
-- En cada escena marca 1-2 palabras clave con asteriscos: *PALABRA* (una sola palabra por par de asteriscos).
+MÉTODO (en este orden):
+1. Lee los DATOS y quédate con lo más extremo: muertes, traiciones, transformaciones, poderes absurdos, secretos, decisiones que lo cambiaron todo. No con lo primero que aparece.
+2. Si UNA historia tiene al menos {min_hechos} hechos distintos, cuéntala entera. Si los DATOS son varias historias o datos cortos, haz un TOP con los 2 o 3 más fuertes, de menos a más ("y hay una versión todavía peor"). Nunca estires una historia corta con relleno ni con detalles que no estén en los DATOS.
+3. Para cada escena copia primero en "cita" la frase EXACTA de los DATOS (en inglés, de 4 a 15 palabras seguidas, tal cual aparecen) que la demuestra, y después escribe "texto" contando solo lo que dice esa cita. Cada escena usa una cita distinta. Solo la última escena (la pregunta) puede llevar la cita vacía.
 
-IMÁGENES: por escena, 3 búsquedas DISTINTAS para Bing Images en inglés (3-6 palabras) que muestren exactamente lo narrado, en el orden en que se cuenta, con el nombre en inglés de quien aparece. Ej.: "Venom eating Spider-Man comic".
+GANCHO (escena 1, de 7 a 13 palabras):
+- NO es el principio de la historia: es su momento más fuerte (el clímax, el resultado o lo más raro), contado por adelantado. Después la escena 2 puede retroceder ("Todo empezó cuando…").
+- Nombra al personaje o juego por su nombre famoso y suelta ya ese hecho, concreto: algo que haga pensar "¿¡qué!?" incluso a quien lo conoce bien.
+- Funciona: un hecho que parece imposible o contradictorio ("Luigi saltaba más alto que Mario"), un choque entre dos nombres famosos ("Hulk se comió a Wolverine"), un duelo ("¿Quién gana: Batman o Wolverine?") o "Este es X, el villano capaz de [hazaña loca]".
+- No funciona: lo que todo el mundo sabe ("Batman vio morir a sus padres"), premios, ventas o rankings ("ganó 39 premios"), promesas vagas ("el secreto que oculta", "lo que nadie sabe", "datos que no conocías"), fechas o números de cómic, ni empezar por "¿Sabías que", "Descubre", "Conoce", "Hoy" o "Imagina".
+- En "ganchos_alternativos" escribe otras 2 formulaciones del MISMO hecho, con las mismas reglas.
+{ejemplos}
+DESARROLLO (escenas 2 a {pen}; cada una de 11 a 17 palabras, nunca menos de 10):
+- Escena 2: sube la apuesta o abre una intriga ("Pero lo peor vino después"). Nada de contexto aburrido aquí.
+- Cada escena cuenta un hecho NUEVO y concreto: qué pasó, quién lo hizo, cómo, qué consecuencia tuvo. Encadénalas con "pero", "así que", "hasta que", "el problema:", "y entonces", "y hay algo peor".
+- Cuenta lo que PASA (trama, poderes, decisiones, secretos del juego o de su creación). Evita la ficha técnica: nada de números de cómic, fechas de publicación, guionistas, dibujantes, premios, notas ni ventas, salvo que eso sea justo lo sorprendente.
+- El hecho más fuerte después del gancho va en la escena {pen}: es el premio por quedarse.
+
+FINAL (escena {n}, de 8 a 14 palabras): un remate corto y una pregunta que se responda con UNA palabra eligiendo entre dos opciones concretas ("¿Batman o Wolverine?", "¿Héroe o villano?", "¿Lo perdonarías: sí o no?"). Escribe esas dos opciones, de 1 a 3 palabras cada una, en "opciones".
+
+ESTILO: español latino neutro, como se lo contarías a un amigo: frases cortas, verbos de acción, cero relleno. Nada de "vosotros" ni palabras de España ("vale", "tío", "mola", "flipar", "guay") y nunca "coger". Prohibido: "icónico", "épico", "fascinante", "cabe mencionar", "sin lugar a dudas", "en resumen", emojis, numeraciones y paréntesis. Cifras siempre con dígitos. Los nombres de juegos y personajes, en su forma oficial. En cada escena marca 1 o 2 palabras clave así: *PALABRA* (una sola palabra entre asteriscos).
+
+VERDAD (lo más importante): no inventes escenas, poderes, cifras, nombres ni resultados, no mezcles historias distintas como si fueran una, no exageres lo que dicen los DATOS ("se inspiró en" no es "robó") y copia los nombres propios tal cual. Un guion menos espectacular pero verdadero vale más que uno inventado: cada escena se comprueba contra su cita.
+
+IMÁGENES: por escena, 3 búsquedas distintas para Bing Images en inglés (3 a 6 palabras) que muestren lo que se narra, con el nombre oficial en inglés de quien aparece. Ej.: "Venom eating Spider-Man comic", "Kratos Blades of Chaos God of War".
 
 METADATOS:
-- fuente: el cómic, saga o película REAL en la que se basa todo (título y año). Es lo primero que decides; cuenta solo lo que pasa ahí.
-- titulo_youtube: máx. 60 caracteres, concreto e intrigante, con el nombre del personaje; sin asteriscos y sin copiar el nombre del formato. Ej.: "El día que Wolverine mató a todos los X-Men".
-- titulo_pantalla: rótulo fijo del vídeo, 3-6 palabras en MAYÚSCULAS que resuman el gancho. Ej.: "WOLVERINE MATÓ A LOS X-MEN".
-- descripcion_youtube: 1-2 frases con palabras clave que la gente busca.
-- resumen: máx. 20 palabras con los hechos concretos que cuentas.
-- personaje: nombre oficial en inglés. universo: "Marvel" o "DC"."""
+- fuente: el cómic, saga, película o juego REAL en que se basa (con el año solo si sale en los DATOS). Decídelo antes de escribir.
+- titulo_youtube: máximo 60 caracteres, concreto e intrigante, con el nombre del personaje o juego. Ej.: "El día que Wolverine mató a todos los X-Men", "Por qué Mario se llamaba Jumpman".
+- titulo_pantalla: de 3 a 6 palabras en MAYÚSCULAS que resuman el gancho. Ej.: "WOLVERINE MATÓ A LOS X-MEN".
+- descripcion_youtube: 1 o 2 frases con las palabras que la gente busca.
+- resumen: máximo 20 palabras con los hechos concretos que cuentas."""
 
-# Orden pensado: primero la fuente real (ancla los hechos), luego la historia y al final el título.
+# Ganchos reales del canal con su enganche (% que no deslizó). Se usan mientras el historial tenga pocos datos;
+# después ejemplos_ganchos() pone los mejores y los peores del propio historial, así el guion aprende solo.
+GANCHOS_REFERENCIA = [
+    (65, "¿Qué pasaría si Drax luchara contra Lobo, el cazarrecompensas más temible?"),
+    (58, "Luigi fue el primer personaje que saltó más alto que Mario."),
+    (56, "Este es Maggott, el mutante de Marvel capaz de devorar materia con sus babosas."),
+    (55, "Pikachu nació de la mano de Atsuko Nishida, no de Ken Sugimori."),
+    (32, "Batman vio a sus padres morir… y juró luchar contra el crimen."),
+    (28, "Batman: Arkham Asylum arrasó en 2009 con premios que nadie esperaba."),
+    (27, "Half-Life 2 se llevó 39 premios Juego del Año."),
+    (17, "Link dejó su icónico verde en Breath of the Wild."),
+]
+
+# Orden pensado: primero la fuente real (ancla los hechos), luego cada escena con su cita ANTES del texto,
+# y al final los ganchos alternativos y el título, cuando ya sabe qué historia cuenta.
 ESQUEMA_GUION = {
     "type": "object",
     "properties": {
-        "personaje": {"type": "string"},
-        "universo": {"type": "string", "enum": ["Marvel", "DC", "Videojuegos"]},
         "fuente": {"type": "string"},
         # Sin minItems/maxItems: Groq no los impone al generar, solo valida después y devuelve error 400
         # (= otra llamada pagada). El número de escenas e imágenes se ajusta en local en normalizar_guion().
@@ -653,19 +944,22 @@ ESQUEMA_GUION = {
             "items": {
                 "type": "object",
                 "properties": {
+                    "cita": {"type": "string"},
                     "texto": {"type": "string"},
                     "imagenes": {"type": "array", "items": {"type": "string"}},
                 },
-                "required": ["texto", "imagenes"],
+                "required": ["cita", "texto", "imagenes"],
                 "additionalProperties": False,
             },
         },
+        "ganchos_alternativos": {"type": "array", "items": {"type": "string"}},
+        "opciones": {"type": "array", "items": {"type": "string"}},
         "titulo_youtube": {"type": "string"},
         "titulo_pantalla": {"type": "string"},
         "descripcion_youtube": {"type": "string"},
         "resumen": {"type": "string"},
     },
-    "required": ["personaje", "universo", "fuente", "escenas", "titulo_youtube", "titulo_pantalla",
+    "required": ["fuente", "escenas", "ganchos_alternativos", "opciones", "titulo_youtube", "titulo_pantalla",
                  "descripcion_youtube", "resumen"],
     "additionalProperties": False,
 }
@@ -771,6 +1065,7 @@ def es_personaje_ambiguo(personaje):
         "beast", "rogue", "gambit", "nightcrawler", "colossus", "kitty pryde",
         "shazam", "catwoman", "two face", "poison ivy", "mr freeze", "lobo",
         "blade", "sentry", "robin", "raven", "knull", "gor", "hela", "drax", "clayface",
+        "maestro", "spawn", "invincible", "iceman", "black cat", "abomination", "elektra", "electro",
     }
     return normalizar_texto(personaje) in ambiguos
 
@@ -1045,6 +1340,7 @@ CLAVES_TXT = {
     "RESUMEN": "resumen", "SECUELA_DE": "secuela_de", "FRANQUICIA": "universo", "FUENTE": "fuente",
     "WIKI": "wiki", "MONTAJE": "montaje", "TEMATICA": "tematica", "TEMÁTICA": "tematica",
     "SERIE": "serie", "EPISODIO": "episodio",
+    "VARIANTES": "variantes", "PUBLICA": "publica", "TENDENCIA": "tendencia",
 }
 
 REGLAS_FORMATO = [
@@ -1138,11 +1434,15 @@ def leer_historial():
         vistos.add(clave)
         v["formato"] = inferir_formato(v)
         v["tematica"] = v.get("tematica") or ("videojuegos" if v["formato"] in FORMATOS_JUEGOS else "comics")
+        for trozo in (v.get("variantes") or "").split(";"):  # "largo=medio; cta=encuesta" -> var_largo, var_cta
+            if "=" in trozo:
+                grupo, opcion = trozo.split("=", 1)
+                v[f"var_{grupo.strip()}"] = opcion.strip()
         resultado.append(v)
     return resultado
 
 
-def guardar_en_historial(datos, plan, video_id):
+def guardar_en_historial(datos, plan, video_id, publica=None):
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     id_guion = hashlib.sha256(f"{datos['personaje']}_{datos['titulo_youtube']}_{fecha}".encode("utf-8")).hexdigest()
     lineas = [
@@ -1163,6 +1463,12 @@ def guardar_en_historial(datos, plan, video_id):
     if plan.get("wiki"):
         lineas.append(f"WIKI: {plan['wiki']}")
     lineas.append(f"MONTAJE: {VERSION_MONTAJE}")
+    if plan.get("variantes"):
+        lineas.append("VARIANTES: " + "; ".join(f"{k}={v}" for k, v in plan["variantes"].items()))
+    if plan.get("tendencia"):
+        lineas.append(f"TENDENCIA: {plan['tendencia']}")
+    if publica:  # hora (UTC) a la que YouTube lo hace público: la edad del vídeo se cuenta desde aquí
+        lineas.append(f"PUBLICA: {publica:%Y-%m-%d %H:%M} UTC")
     if datos.get("serie"):
         lineas += [f"SERIE: {datos['serie']}", f"EPISODIO: {datos['episodio']}"]
     if datos.get("resumen"):
@@ -1181,19 +1487,16 @@ def guardar_en_historial(datos, plan, video_id):
 
 
 def asignar_serie(datos, plan, videos):
-    """Serie y número del vídeo según su formato: título "... | ¿Quién gana? #12" (máx. 100 caracteres).
-    El número es el mayor EPISODIO de esa serie en el historial + 1."""
+    """Serie y número del vídeo según su formato ("¿Quién gana? #12"). El número es el mayor EPISODIO de esa serie
+    en el historial + 1. Va en la insignia en pantalla y en la descripción; en el título ya no (v5): le quitaba
+    sitio a lo que hace que alguien lo abra y los vídeos con serie en el título no sacaron más visitas."""
     serie = SERIE_DE_FORMATO.get(plan.get("formato")) if SERIES else None
+    datos["titulo_youtube"] = re.sub(r"\s*\|[^|]*#\d+\s*$", "", datos["titulo_youtube"])  # por si el guion traía una
     if not serie:
         return datos
     previos = [int(v["episodio"]) for v in videos
                if v.get("serie") == serie and str(v.get("episodio", "")).strip().isdigit()]
-    episodio = max(previos, default=0) + 1
-    sufijo = f" | {serie} #{episodio}"
-    titulo = re.sub(r"\s*\|[^|]*#\d+\s*$", "", datos["titulo_youtube"])  # por si el guion ya traía una serie
-    if len(titulo) + len(sufijo) > 100:
-        titulo = titulo[:100 - len(sufijo)].rstrip(" |-:,")
-    datos.update(serie=serie, episodio=episodio, titulo_youtube=titulo + sufijo)
+    datos.update(serie=serie, episodio=max(previos, default=0) + 1)
     return datos
 
 
@@ -1227,10 +1530,18 @@ def aplicar_stats(videos, stats):
             v["curva"] = s.get("curva")
         if s and isinstance(s.get("enganche"), (int, float)):
             v["enganche"] = s["enganche"]
+        if s and isinstance(s.get("subs"), (int, float)):
+            v["subs"] = s["subs"]
+            v["compartidos"] = s.get("compartidos", 0)
 
 
 def edad_horas(v):
+    """Horas desde que el vídeo es público. Los programados cuentan desde su hora de publicación (PUBLICA, en UTC);
+    si todavía no ha salido, la edad es negativa y no entra en las estadísticas."""
     try:
+        if v.get("publica"):
+            publica = datetime.strptime(v["publica"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - publica).total_seconds() / 3600
         return (datetime.now() - datetime.strptime(v.get("fecha", ""), "%Y-%m-%d %H:%M:%S")).total_seconds() / 3600
     except Exception:
         return 9999.0
@@ -1372,8 +1683,9 @@ def actualizar_retencion(videos, stats):
         filas = []
         for i in range(0, len(ids), 50):
             lote = ids[i:i + 50]
-            resp = _consulta_analytics(servicio, metrics="views,engagedViews,averageViewDuration,averageViewPercentage",
-                                       dimensions="video", filters="video==" + ",".join(lote),
+            resp = _consulta_analytics(servicio, dimensions="video", filters="video==" + ",".join(lote),
+                                       metrics="views,engagedViews,averageViewDuration,averageViewPercentage,"
+                                               "subscribersGained,shares",
                                        sort="-views", maxResults=len(lote))
             filas += resp.get("rows") or []
     except Exception as e:
@@ -1388,11 +1700,12 @@ def actualizar_retencion(videos, stats):
         return False
 
     cambiado = 0
-    for vid, vistas, enganchadas, seg, pct in filas:
+    for vid, vistas, enganchadas, seg, pct, subs, compartidos in filas:
         if not pct:
             continue
         info = stats.setdefault(vid, {})
-        info.update({"pct_visto": round(float(pct), 1), "seg_vistos": round(float(seg), 1), "ret_ts": ahora})
+        info.update({"pct_visto": round(float(pct), 1), "seg_vistos": round(float(seg), 1), "ret_ts": ahora,
+                     "subs": int(subs or 0), "compartidos": int(compartidos or 0)})
         if vistas and enganchadas is not None and float(vistas) >= 50:
             info["enganche"] = round(float(enganchadas) / float(vistas), 3)
         duracion = float(seg) / (float(pct) / 100.0)
@@ -1420,24 +1733,27 @@ def videos_con_stats(videos):
     return [v for v in videos if isinstance(v.get("views"), int) and edad_horas(v) >= HORAS_MIN_STATS]
 
 
-def puntuacion_video(v, media_enganche):
+def puntuacion_video(v, media_enganche, suelo=0):
     """Log-visitas + el enganche respecto a la media del canal (convertido a log-visitas con PESO_ENGANCHE).
-    El enganche depende del gancho y del tema, no de la suerte del día, así que separa antes lo bueno de lo malo."""
-    p = math.log1p(v["views"])
+    El enganche depende del gancho y del tema, no de la suerte del día, así que separa antes lo bueno de lo malo.
+    'suelo': un vídeo que YouTube no llegó a repartir (16 visitas el 11-nov) no es culpa del tema; sin suelo
+    hundía él solo a su personaje y a su formato."""
+    p = math.log1p(max(v["views"], suelo))
     if media_enganche is not None and isinstance(v.get("enganche"), (int, float)):
         p += PESO_ENGANCHE * (v["enganche"] - media_enganche)
     return p
 
 
 def multiplicadores(videos, campo):
-    """Cuánto rinde cada personaje/formato respecto a la media del canal (media suavizada de puntuacion_video).
-    x1.0 = normal, x2.0 = suele sacar ~el doble. Con pocos datos se queda cerca de 1."""
+    """Cuánto rinde cada personaje/formato/variante respecto a la media del canal (media suavizada de
+    puntuacion_video). x1.0 = normal, x2.0 = suele sacar ~el doble. Con pocos datos se queda cerca de 1."""
     datos = videos_con_stats(videos)
     if len(datos) < MIN_VIDEOS_STATS:
         return {}
     enganches = [v["enganche"] for v in datos if isinstance(v.get("enganche"), (int, float))]
     media_eng = statistics.mean(enganches) if len(enganches) >= 5 else None
-    puntos = [(v, puntuacion_video(v, media_eng)) for v in datos]
+    suelo = 0.25 * statistics.median(v["views"] for v in datos)
+    puntos = [(v, puntuacion_video(v, media_eng, suelo)) for v in datos]
     media = sum(p for _, p in puntos) / len(puntos)
     grupos = defaultdict(list)
     for v, p in puntos:
@@ -1506,6 +1822,25 @@ def imprimir_resumen(videos, detallado=False):
     if mult:
         mejores = sorted(mult.items(), key=lambda kv: -kv[1])[:8]
         print("   Personajes que el bot priorizará: " + ", ".join(f"{k} x{m:.1f}" for k, m in mejores))
+    for grupo in VARIANTES:  # el test A/B continuo: qué opción de cada variante rinde más
+        por_opcion = defaultdict(list)
+        for v in datos:
+            if v.get(f"var_{grupo}"):
+                por_opcion[v[f"var_{grupo}"]].append(v)
+        if len(por_opcion) > 1:
+            print(f"   Variante «{grupo}»: " + " · ".join(
+                f"{o} {fmt(statistics.median(x['views'] for x in l))} visitas, {enganche_txt(l)} ({len(l)})"
+                for o, l in sorted(por_opcion.items(), key=lambda kv: -statistics.median(x["views"] for x in kv[1]))))
+    de_moda = [v for v in datos if v.get("tendencia")]
+    if de_moda and len(de_moda) < len(datos):
+        resto = [v for v in datos if not v.get("tendencia")]
+        print(f"   Temas de moda: {fmt(statistics.median(v['views'] for v in de_moda))} visitas de mediana "
+              f"({len(de_moda)} vídeos) frente a {fmt(statistics.median(v['views'] for v in resto))} del resto.")
+    con_subs = [v for v in datos if isinstance(v.get("subs"), (int, float))]
+    if con_subs:
+        print("   Vídeos que más suscriptores trajeron: " + " · ".join(
+            f"{recortar(v.get('titulo') or v.get('personaje'), 34)} (+{v['subs']})"
+            for v in sorted(con_subs, key=lambda x: -x["subs"])[:4]))
 
 
 # ============================================================
@@ -1526,13 +1861,20 @@ def eleccion_ponderada(pesos):
 
 
 def elegir_rival(personaje, videos):
-    universo = PERSONAJES.get(personaje, ("Marvel",))[0]
-    mismo_universo = rng.random() < 0.8  # del mismo universo suelen haberse enfrentado de verdad: menos inventos
     usados = {clave_personaje(v.get("rival")) for v in videos
               if v.get("rival") and clave_personaje(v.get("personaje")) == personaje}
-    pesos = {n: PESO_TIER[t] for n, (u, t, _) in PERSONAJES.items()
-             if n != personaje and t in ("S", "A") and (u == universo) == mismo_universo and n not in usados}
-    return eleccion_ponderada(pesos) or rng.choice([n for n in PERSONAJES if n != personaje])
+    famosos = [r for r in RIVALES_FAMOSOS.get(personaje, []) if r in PERSONAJES and r not in usados]
+    if famosos and rng.random() < 0.75:  # los duelos que la gente discute de verdad, primero
+        return rng.choice(famosos)
+    universo = PERSONAJES.get(personaje, ("Marvel",))[0]
+    mismo_universo = rng.random() < 0.8  # del mismo universo suelen haberse enfrentado de verdad: menos inventos
+    for mismo in (mismo_universo, not mismo_universo):  # si en su universo no hay nadie (The Boys), del otro lado
+        pesos = {n: PESO_TIER[t] for n, (u, t, _) in PERSONAJES.items()
+                 if n != personaje and t in ("S", "A") and (u == universo) == mismo and n not in usados}
+        rival = eleccion_ponderada(pesos)
+        if rival:
+            return rival
+    return rng.choice([n for n in PERSONAJES if n != personaje])
 
 
 def candidato_secuela(videos):
@@ -1560,14 +1902,57 @@ def prob_videojuegos(videos, explorar):
     return max(0.2, min(0.65, a / (a + b)))
 
 
-def planificar_juego(videos, plan, mult_p, mult_f):
-    plan["tematica"] = "videojuegos"
-    recientes = {clave_personaje(v.get("personaje")) for v in videos[-COOLDOWN_PERSONAJE:]}
-    pesos = {tema: PESO_TIER[tier] * (BOOST_TENDENCIA if tema in TENDENCIA_JUEGOS else 1.0) * mult_p.get(tema, 1.0)
-             for tema, (_, tier, _, _, _) in JUEGOS.items() if tema not in recientes}
-    plan["personaje"] = eleccion_ponderada(pesos) or rng.choice(list(JUEGOS))
-    con_historia = JUEGOS[plan["personaje"]][4]
+def factor_tendencia(ratio):
+    """Empujón (o freno) por tendencia: x1,7 de visitas -> x2,2 de peso; x3 o más -> x5,2; a la baja, hasta x0,65."""
+    return min(3.0, max(0.75, ratio or 1.0)) ** 1.5
 
+
+def peso_tema(tema, tier, demanda, empujon_manual=()):
+    """Peso de un tema al sortear: su demanda real (visitas de Wikipedia) por su tendencia. Sin datos, su tier."""
+    d = ((demanda or {}).get("temas") or {}).get(tema)
+    if d and isinstance(d.get("base"), (int, float)):
+        mediana = (demanda.get("mediana") or 300.0) + 80.0
+        peso = max(0.35, min(9.0, 2.0 * ((d["base"] + 80.0) / mediana) ** 0.5)) * factor_tendencia(d.get("ratio"))
+    else:
+        peso = PESO_TIER[tier]
+    return peso * (BOOST_TENDENCIA if tema in empujon_manual else 1.0)
+
+
+def temas_de_moda(demanda):
+    """Temas del catálogo cuyas visitas se han disparado estos días: {tema: ratio}."""
+    return {t: d["ratio"] for t, d in ((demanda or {}).get("temas") or {}).items()
+            if (t in PERSONAJES or t in JUEGOS) and (d.get("ratio") or 0) >= UMBRAL_TENDENCIA
+            and (d.get("reciente") or 0) >= MIN_VISITAS_TENDENCIA}
+
+
+def tema_de_moda(videos, demanda, tematica=None):
+    """Sortea un tema de moda (más peso cuanto mayor es el pico y más gente lo busca). No repite el de los últimos
+    COOLDOWN_TENDENCIA vídeos ni uno que ya lleve 4 de los últimos 12: subirse a la ola, no quemarla."""
+    recientes = {clave_personaje(v.get("personaje")) for v in videos[-COOLDOWN_TENDENCIA:]}
+    ultimos = [clave_personaje(v.get("personaje")) for v in videos[-12:]]
+    temas = (demanda or {}).get("temas") or {}
+    pesos = {t: (ratio - 1.0) * math.sqrt(temas[t]["reciente"]) for t, ratio in temas_de_moda(demanda).items()
+             if t not in recientes and ultimos.count(t) < 4
+             and (tematica is None or tematica_de(t) == tematica)}
+    return eleccion_ponderada(pesos)
+
+
+def elegir_variantes(videos, explorar=False):
+    """Sortea una opción de cada grupo de VARIANTES; con datos, las que rinden más pesan más."""
+    elegidas = {}
+    for grupo, opciones in VARIANTES.items():
+        mult = {} if explorar else multiplicadores(videos, f"var_{grupo}")
+        elegidas[grupo] = (eleccion_ponderada({o: w * mult.get(o, 1.0) for o, w in opciones.items()})
+                           or next(iter(opciones)))
+    return elegidas
+
+
+def formato_juego(plan, videos, mult_f, forzar=None):
+    plan["tematica"] = "videojuegos"
+    con_historia = JUEGOS[plan["personaje"]][4]
+    if forzar in FORMATOS_JUEGOS:
+        plan["formato"] = forzar
+        return plan
     ultimos = [v.get("formato") for v in videos[-2:]]
     hechos = {(clave_personaje(v.get("personaje")), v.get("formato")) for v in videos}
     pesos_f = {}
@@ -1584,15 +1969,58 @@ def planificar_juego(videos, plan, mult_p, mult_f):
     return plan
 
 
-def planificar_video(videos, forzar_tematica=None):
+def formato_comic(plan, videos, mult_f, forzar=None):
+    plan["tematica"] = "comics"
+    if forzar in FORMATOS or forzar == "nicho":
+        plan["formato"] = forzar
+    else:
+        ultimos = [v.get("formato") for v in videos[-2:]]
+        hechos = {(clave_personaje(v.get("personaje")), v.get("formato")) for v in videos}
+        usados = {clave_personaje(v.get("rival")) for v in videos
+                  if v.get("rival") and clave_personaje(v.get("personaje")) == plan["personaje"]}
+        pesos_f = {}
+        for clave, f in FORMATOS.items():
+            w = f["peso"] * mult_f.get(clave, 1.0)
+            if clave in ultimos:
+                w *= 0.35
+            if (plan["personaje"], clave) in hechos and clave != "versus":
+                w *= 0.3
+            if clave == "versus" and any(r not in usados for r in RIVALES_FAMOSOS.get(plan["personaje"], [])):
+                w *= 1.4  # le queda un duelo de los que la gente discute de verdad
+            pesos_f[clave] = w
+        plan["formato"] = eleccion_ponderada(pesos_f) or "curiosidades"
+    if plan["formato"] == "versus":
+        plan["rival"] = elegir_rival(plan["personaje"], videos)
+    return plan
+
+
+def planificar_juego(videos, plan, mult_p, mult_f, demanda=None):
+    recientes = {clave_personaje(v.get("personaje")) for v in videos[-COOLDOWN_PERSONAJE:]}
+    pesos = {tema: peso_tema(tema, tier, demanda, TENDENCIA_JUEGOS) * mult_p.get(tema, 1.0)
+             for tema, (_, tier, _, _, _) in JUEGOS.items() if tema not in recientes}
+    plan["personaje"] = eleccion_ponderada(pesos) or rng.choice(list(JUEGOS))
+    return formato_juego(plan, videos, mult_f)
+
+
+def planificar_video(videos, forzar_tematica=None, demanda=None, forzar_tema=None, forzar_formato=None):
     explorar = rng.random() < PROB_EXPLORACION
     mult_p = {} if explorar else multiplicadores(videos, "personaje")
     mult_f = {} if explorar else multiplicadores(videos, "formato")
+    variantes = elegir_variantes(videos, explorar)
     plan = {"personaje": None, "formato": None, "rival": None, "secuela_de": None, "parte": None,
-            "exploracion": explorar, "tematica": "comics"}
+            "exploracion": explorar, "tematica": "comics", "tendencia": None, "variantes": variantes,
+            "n_escenas": ESCENAS_POR_LARGO.get(variantes.get("largo"), TOTAL_ESCENAS)}
 
-    if forzar_tematica == "videojuegos":
-        return planificar_juego(videos, plan, mult_p, mult_f)
+    if forzar_tema:  # --tema: para pruebas
+        plan["personaje"] = clave_personaje(forzar_tema)
+        if plan["personaje"] in JUEGOS:
+            return formato_juego(plan, videos, mult_f, forzar_formato)
+        if plan["personaje"] not in PERSONAJES and forzar_formato not in FORMATOS:
+            forzar_formato = "nicho"
+        return formato_comic(plan, videos, mult_f, forzar_formato)
+    if forzar_tematica == "videojuegos" and forzar_formato is None and (explorar or rng.random() >= PROB_TENDENCIA):
+        return planificar_juego(videos, plan, mult_p, mult_f, demanda)
+
     secuela = None if explorar else candidato_secuela(videos)
     if secuela and forzar_tematica is None and rng.random() < PROB_SECUELA:
         m = re.search(r"\(Parte (\d+)\)", secuela.get("titulo", ""), re.IGNORECASE)
@@ -1606,35 +2034,264 @@ def planificar_video(videos, forzar_tematica=None):
             plan["rival"] = elegir_rival(plan["personaje"], videos)
         return plan
 
-    if forzar_tematica is None and rng.random() < prob_videojuegos(videos, explorar):
-        return planificar_juego(videos, plan, mult_p, mult_f)
+    # Lo que está de moda ahora mismo (tráiler, estreno, lanzamiento): la gente ya lo está buscando
+    if DEMANDA and not explorar and rng.random() < PROB_TENDENCIA:
+        tema = tema_de_moda(videos, demanda, forzar_tematica)
+        if tema:
+            plan.update(personaje=tema, tendencia=round(temas_de_moda(demanda)[tema], 2))
+            return (formato_juego if tema in JUEGOS else formato_comic)(plan, videos, mult_f, forzar_formato)
 
-    if rng.random() < max(0.04, min(0.25, PROB_NICHO * mult_f.get("nicho", 1.0))):
+    if forzar_tematica == "videojuegos" or (forzar_tematica is None
+                                            and rng.random() < prob_videojuegos(videos, explorar)):
+        return planificar_juego(videos, plan, mult_p, mult_f, demanda)
+
+    if forzar_formato is None and rng.random() < max(0.04, min(0.25, PROB_NICHO * mult_f.get("nicho", 1.0))):
         usados = {normalizar_texto(v.get("personaje")) for v in videos}
         libres = [n for n in NICHO if normalizar_texto(n) not in usados]
-        plan["formato"] = "nicho"
-        plan["personaje"] = rng.choice(libres) if libres else None  # sin libres, que elija la IA
-        return plan
+        if libres:  # agotados los de culto, sigue con los personajes de siempre
+            plan.update(formato="nicho", personaje=rng.choice(libres))
+            return plan
 
     recientes = {clave_personaje(v.get("personaje")) for v in videos[-COOLDOWN_PERSONAJE:]}
-    pesos = {nombre: PESO_TIER[tier] * (BOOST_TENDENCIA if nombre in TENDENCIA else 1.0) * mult_p.get(nombre, 1.0)
+    pesos = {nombre: peso_tema(nombre, tier, demanda, TENDENCIA) * mult_p.get(nombre, 1.0)
              for nombre, (_, tier, _) in PERSONAJES.items() if nombre not in recientes}
     plan["personaje"] = eleccion_ponderada(pesos) or rng.choice(list(PERSONAJES))
+    return formato_comic(plan, videos, mult_f, forzar_formato)
 
-    ultimos = [v.get("formato") for v in videos[-2:]]
-    hechos = {(clave_personaje(v.get("personaje")), v.get("formato")) for v in videos}
-    pesos_f = {}
-    for clave, f in FORMATOS.items():
-        w = f["peso"] * mult_f.get(clave, 1.0)
-        if clave in ultimos:
-            w *= 0.35
-        if (plan["personaje"], clave) in hechos:
-            w *= 0.3
-        pesos_f[clave] = w
-    plan["formato"] = eleccion_ponderada(pesos_f)
-    if plan["formato"] == "versus":
-        plan["rival"] = elegir_rival(plan["personaje"], videos)
-    return plan
+
+# ============================================================
+# DEMANDA Y TENDENCIAS (visitas de Wikipedia: qué busca la gente hoy)
+# ============================================================
+# Todo con la API pública de Wikipedia (gratis, sin clave). Se calcula una vez al día y se guarda en
+# historial/demanda.json, que el workflow sube a git con el resto del historial.
+
+NS_WIKI = ("Wikipedia:", "Especial:", "Archivo:", "Anexo:", "Categoría:", "Portal:", "Ayuda:", "Plantilla:",
+           "Usuario:", "Wikiproyecto:", "Special:", "File:")
+
+
+def _cargar_json(ruta):
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            datos = json.load(f)
+        return datos if isinstance(datos, dict) else {}
+    except Exception:
+        return {}
+
+
+def _guardar_json(ruta, datos):
+    tmp = ruta + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(datos, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, ruta)
+
+
+def _wiki_paginas(titulos, props, api=None, hasta=None, **extra):
+    """Varias páginas por petición (lotes de 50 títulos, siguiendo los 'continue' de la API).
+    Devuelve {título pedido: página}; el título final tras las redirecciones queda en página["title"].
+    'hasta' = time.time() límite: si se pasa, lanza TimeoutError (que no se coma los minutos del workflow)."""
+    resultado = {}
+    titulos = list(dict.fromkeys(t for t in titulos if t))
+    for i in range(0, len(titulos), 50):
+        lote = titulos[i:i + 50]
+        params = {"action": "query", "titles": "|".join(lote), "redirects": 1, "prop": props, **extra}
+        paginas, saltos = {}, {}
+        for _ in range(20):
+            if hasta and time.time() > hasta:
+                raise TimeoutError("Wikipedia tarda demasiado")
+            consulta = _wiki(params, api=api or WIKI_API)
+            q = consulta.get("query", {})
+            for x in q.get("normalized", []) + q.get("redirects", []):
+                saltos[x["from"]] = x["to"]
+            for p in q.get("pages", []):
+                actual = paginas.setdefault(p["title"], {})
+                for k, v in p.items():
+                    if k == "pageviews" and isinstance(v, dict):
+                        actual.setdefault("pageviews", {}).update(v)
+                    elif k == "langlinks" and isinstance(v, list):
+                        actual["langlinks"] = actual.get("langlinks", []) + v
+                    else:
+                        actual[k] = v
+            if "continue" not in consulta:
+                break
+            params = {**params, **consulta["continue"]}
+            time.sleep(0.35)
+        for t in lote:
+            final = t
+            for _ in range(4):
+                final = saltos.get(final, final)
+            if final in paginas:
+                resultado[t] = paginas[final]
+        time.sleep(0.4)
+    return resultado
+
+
+def _visitas(pagina, minimo=20):
+    """(mediana diaria de las semanas anteriores, media de los últimos 4 días) de una página, o None."""
+    pv = (pagina or {}).get("pageviews") or {}
+    valores = [pv[d] for d in sorted(pv)]
+    while valores and valores[-1] is None:  # los días aún sin calcular llegan vacíos
+        valores.pop()
+    valores = [x or 0 for x in valores]
+    if len(valores) < minimo:
+        return None
+    return float(statistics.median(valores[:-7])), float(statistics.mean(valores[-4:]))
+
+
+def _candidatos_wiki(personaje):
+    universo = universo_de(personaje)
+    return [c for c in (WIKI_TITULOS.get(personaje), f"{personaje} (character)",
+                        f"{personaje} ({universo} Comics)" if universo else None, f"{personaje} (comics)", personaje) if c]
+
+
+def _aplicar_descubiertos(demanda):
+    """Mete en el catálogo (solo en memoria) los videojuegos descubiertos en lo más visto de Wikipedia."""
+    cambio = False
+    for nombre, d in ((demanda or {}).get("descubiertos") or {}).items():
+        if nombre not in JUEGOS and nombre not in PERSONAJES and d.get("en"):
+            # sin historia "oscura" comprobada: solo formatos de datos, secretos, desarrollo y polémicas
+            JUEGOS[nombre] = (nombre, "A", None, d["en"], False)
+            cambio = True
+    if cambio:
+        _mapa_alias.cache_clear()
+
+
+def _descubrir_juegos(demanda, hasta):
+    """Videojuegos entre los artículos más vistos de es.wikipedia (ayer y anteayer) que no están en el catálogo:
+    lanzamientos y juegos de los que todo el mundo habla. Se quedan DIAS_JUEGO_DESCUBIERTO días."""
+    vistas, dias = defaultdict(int), 0
+    for atras in range(1, 6):
+        dia = datetime.now(timezone.utc) - timedelta(days=atras)
+        r = requests.get("https://wikimedia.org/api/rest_v1/metrics/pageviews/top/es.wikipedia/all-access/"
+                         f"{dia:%Y/%m/%d}", headers=WIKI_HEADERS, timeout=15)
+        if r.status_code != 200:
+            continue
+        dias += 1
+        for a in r.json()["items"][0]["articles"]:
+            if not a["article"].startswith(NS_WIKI):
+                vistas[a["article"].replace("_", " ")] += a["views"]
+        if dias == 2:
+            break
+    if not dias:
+        return
+    top = sorted(vistas, key=lambda t: -vistas[t])[:300]
+    paginas = _wiki_paginas(top, "description|langlinks", api=WIKI_API_ES, hasta=hasta, lllang="en", lllimit="max")
+    en_catalogo = {normalizar_texto(info[3]) for info in JUEGOS.values()} | {normalizar_texto(k) for k in JUEGOS}
+    descubiertos = demanda.setdefault("descubiertos", {})
+    ahora = time.time()
+    for titulo_es, p in paginas.items():
+        descripcion = (p.get("description") or "").lower()
+        enlaces = p.get("langlinks") or []
+        if not descripcion.startswith("videojuego") or not enlaces:
+            continue  # "videojuego de 2026": fuera consolas, empresas, películas y series
+        en = enlaces[0]["title"]
+        nombre = re.sub(r"\s*\([^)]*\)\s*$", "", en).strip()
+        if normalizar_texto(en) in en_catalogo or normalizar_texto(nombre) in en_catalogo or nombre in PERSONAJES:
+            continue
+        descubiertos[nombre] = {"en": en, "es": p.get("title") or titulo_es, "visto": ahora,
+                                "vistas": round(vistas.get(titulo_es, 0) / dias)}
+    for nombre in [n for n, d in descubiertos.items() if ahora - d.get("visto", 0) > DIAS_JUEGO_DESCUBIERTO * 86400]:
+        del descubiertos[nombre]
+    for nombre in sorted(descubiertos, key=lambda n: -descubiertos[n].get("vistas", 0))[12:]:
+        del descubiertos[nombre]  # como mucho 12 a la vez
+    if descubiertos:
+        print("   🆕 Juegos descubiertos en lo más visto: " + ", ".join(sorted(descubiertos)))
+    _aplicar_descubiertos(demanda)
+
+
+def actualizar_demanda(en_repo=False, forzar=False):
+    """Visitas de Wikipedia de cada tema del catálogo -> demanda y tendencia. Una vez al día (HORAS_DEMANDA).
+    · A diario: visitas de en.wikipedia de todo el catálogo (8 peticiones) -> tendencia de cada tema.
+    · Por tandas (1/5 del catálogo cada día): visitas de es.wikipedia, que es el público del canal pero cuesta 8
+      peticiones por cada 50 artículos. La popularidad cambia despacio; la tendencia sale del inglés, que es diaria.
+    en_repo: se guarda en historial/ (lo sube el workflow); en las pruebas, en cache/ para no tocar el repositorio.
+    Si Wikipedia falla, se sigue con lo último guardado (o con los tiers S/A/B si no hay nada)."""
+    if not DEMANDA:
+        return {}
+    demanda = max((_cargar_json(r) for r in (RUTA_DEMANDA, RUTA_DEMANDA_LOCAL)), key=lambda d: d.get("ts", 0))
+    _aplicar_descubiertos(demanda)
+    if not forzar and time.time() - demanda.get("ts", 0) < HORAS_DEMANDA * 3600:
+        return demanda
+    print("\n📈 Midiendo demanda y tendencias (visitas de Wikipedia)...")
+    t0 = time.time()
+    hasta = t0 + 170
+    try:
+        if DESCUBRIR_JUEGOS:
+            try:
+                _descubrir_juegos(demanda, hasta)
+            except Exception as e:
+                print(f"   [!] No se pudieron buscar juegos nuevos: {str(e)[:100]}")
+        # 1) artículo en inglés de cada personaje de cómic (se resuelve una vez y se guarda; 40 por pasada)
+        articulos = demanda.setdefault("articulos", {})
+        pendientes = [p for p in PERSONAJES if not articulos.get(p)][:40]
+        if pendientes:
+            paginas = _wiki_paginas([c for p in pendientes for c in _candidatos_wiki(p)], "description|pageprops",
+                                    hasta=hasta)
+            for p in pendientes:
+                for c in _candidatos_wiki(p):
+                    pagina = paginas.get(c)
+                    a_mano = c == WIKI_TITULOS.get(p) and pagina and not pagina.get("missing")
+                    if a_mano or _es_pagina_de_comic(pagina):
+                        articulos[p] = pagina["title"]
+                        break
+        en_de = {tema: info[3] for tema, info in JUEGOS.items()}
+        en_de.update({p: articulos[p] for p in PERSONAJES if articulos.get(p)})
+        # 2) visitas en en.wikipedia (tendencia) + título del artículo en español
+        en = _wiki_paginas(list(en_de.values()), "pageviews|langlinks", hasta=hasta,
+                           pvipdays=60, lllang="es", lllimit="max")
+        titulos_es = demanda.setdefault("titulos_es", {})
+        for tema, titulo_en in en_de.items():
+            enlace = (en.get(titulo_en, {}).get("langlinks") or [{}])[0].get("title")
+            if enlace:
+                titulos_es[tema] = enlace
+        # 3) visitas en es.wikipedia, por tandas: los temas que aún no la tienen y la quinta parte que toca hoy
+        visitas_es = demanda.setdefault("visitas_es", {})
+        hoy = int(time.time() // 86400)
+        toca = [t for i, t in enumerate(sorted(titulos_es)) if t in en_de and (t not in visitas_es or i % 5 == hoy % 5)]
+        toca = sorted(toca, key=lambda t: t in visitas_es)[:90]  # primero los que faltan; como mucho 90 por pasada
+        try:
+            es = _wiki_paginas([titulos_es[t] for t in toca], "pageviews", api=WIKI_API_ES, hasta=hasta, pvipdays=30)
+            for t in toca:
+                v = _visitas(es.get(titulos_es[t]), minimo=10)
+                if v:
+                    visitas_es[t] = round(v[0], 1)
+        except Exception as e:
+            print(f"   [!] Sin visitas nuevas de es.wikipedia ({str(e)[:80]}): se usan las guardadas.")
+        temas = {}
+        for tema, titulo_en in en_de.items():
+            v_en = _visitas(en.get(titulo_en))
+            if not v_en:
+                continue
+            base_en, reciente_en = v_en
+            ratio = (reciente_en + 150.0) / (base_en + 150.0)  # +150: que un artículo pequeño no "se dispare" por ruido
+            # sin visitas en español todavía: se estiman con lo que suele ser (≈ una octava parte de las de inglés)
+            base_es = visitas_es.get(tema, 0.12 * base_en)
+            base = base_es + PESO_EN_DEMANDA * base_en
+            temas[tema] = {"base": round(base, 1), "reciente": round(base * ratio, 1), "ratio": round(ratio, 2)}
+        if len(temas) < 30:
+            raise RuntimeError(f"solo hay visitas de {len(temas)} temas")
+        demanda.update(temas=temas, ts=time.time(),
+                       mediana=round(statistics.median(d["base"] for d in temas.values()), 1))
+        print(f"   ✅ {len(temas)} temas medidos en {time.time() - t0:.0f} s "
+              f"({len(visitas_es)} con visitas en español).")
+    except Exception as e:
+        print(f"   [!] No se pudo actualizar la demanda ({str(e)[:120]}): se usa la última guardada.")
+        if not demanda.get("temas"):
+            return demanda
+        demanda["ts"] = time.time() - (HORAS_DEMANDA - 3) * 3600  # se vuelve a intentar dentro de 3 h
+    try:
+        os.makedirs(os.path.dirname(RUTA_DEMANDA_LOCAL), exist_ok=True)
+        _guardar_json(RUTA_DEMANDA if en_repo else RUTA_DEMANDA_LOCAL, demanda)
+    except Exception as e:
+        print(f"   [!] No se pudo guardar la demanda: {e}")
+    return demanda
+
+
+def imprimir_tendencias(demanda, maximo=8):
+    moda = sorted(temas_de_moda(demanda).items(), key=lambda kv: -kv[1])[:maximo]
+    if moda:
+        print("   🔥 De moda ahora: " + ", ".join(f"{t} x{r:.1f}" for t, r in moda))
+    elif (demanda or {}).get("temas"):
+        print("   ℹ️ Hoy no hay ningún tema disparado: se elige por demanda habitual.")
 
 
 # ============================================================
@@ -1644,10 +2301,14 @@ def planificar_video(videos, forzar_tematica=None):
 # Con un fragmento real del artículo (~650 tokens) el guion cuenta cosas que pasaron de verdad.
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
+WIKI_API_ES = "https://es.wikipedia.org/w/api.php"
 # Wikipedia pide que los bots se identifiquen. Opcional: pon en WIKI_CONTACTO la URL de tu canal (menos bloqueos 429).
 WIKI_CONTACTO = ""
-WIKI_HEADERS = {"User-Agent": f"CuriosGeekerasBot/1.0 ({WIKI_CONTACTO or 'YouTube Shorts sobre comics'}) python-requests"}
-MAX_CONTEXTO = 2600  # caracteres de Wikipedia por guion
+WIKI_HEADERS = {"User-Agent": f"ShortsDivulgacionBot/1.0 ({WIKI_CONTACTO or 'Shorts sobre comics y videojuegos'}) python-requests"}
+# Caracteres de Wikipedia por guion (~1.750 tokens). Antes 2.600 y un solo fragmento elegido al azar: la IA no podía
+# escoger lo más impactante y, si ese trozo era flojo, rellenaba. Con 7.000 cabe en el límite de Groq
+# (prompt ~3.800 + respuesta 2.800 < 8.000 tokens/minuto).
+MAX_CONTEXTO = 7000
 
 
 SECCIONES_IGNORADAS = ("see also", "references", "external links", "notes", "further reading", "bibliography",
@@ -1664,20 +2325,36 @@ WIKI_TITULOS = {
     "Spider-Gwen": "Spider-Woman (Gwen Stacy)", "Blue Beetle": "Blue Beetle (Jaime Reyes)",
     "Shazam": "Shazam (DC Comics)",
     "The Thing": "Thing (Marvel Comics)",  # "The Thing (character)" es el alien de la película de Carpenter
+    # ampliación del 2026-11-13 (comprobados ese día)
+    "Invincible": "Invincible (character)", "Spawn": "Spawn (character)", "Rorschach": "Rorschach (character)",
+    "John Stewart": "John Stewart (character)", "Guy Gardner": "Guy Gardner (character)",
+    "Black Cat": "Black Cat (Marvel Comics)", "Beast": "Beast (Marvel Comics)", "Iceman": "Iceman (Marvel Comics)",
+    "Elektra": "Elektra (character)", "Iron Fist": "Iron Fist (character)", "Abomination": "Abomination (character)",
+    "Maestro": "Maestro (character)", "Electro": "Electro (Marvel Comics)", "Vulture": "Vulture (Marvel Comics)",
+    "Lizard": "Lizard (character)", "Batgirl": "Barbara Gordon", "Homelander": "Homelander",
+    "Omni-Man": "Omni-Man", "Hellboy": "Hellboy", "Soldier Boy": "Soldier Boy", "Billy Butcher": "Billy Butcher",
+    "Wonder Man": "Wonder Man", "Old Man Logan": "Old Man Logan", "Red Hulk": "Red Hulk",
+    "Spider-Man 2099": "Spider-Man 2099", "Spider-Man Noir": "Spider-Man Noir",
 }
 PALABRAS_PELEA = ("fight", "fought", "battle", "defeat", "kill", "duel", "clash", "beat")
+# Párrafos donde "pasan cosas": de ahí salen los guiones que la gente ve hasta el final (no de la ficha técnica)
+PALABRAS_DRAMA = ("kill", "died", "death", "dead", "destroy", "murder", "betray", "secret", "reveal", "transform",
+                  "resurrect", "sacrific", "corrupt", "possess", "infect", "zombie", "insane", "torture", "revenge",
+                  "defeat", "devour", "enslave", "apocalyp", "accident", "cancel", "banned", "lawsuit", "glitch",
+                  "hidden", "easter egg", "originally", "scrapped", "cut from", "prototype", "inspired", "rumor",
+                  "controvers", "leak", "delay", "crunch", "record", "bankrupt", "stolen", "curse", "clone")
 
 
-def _wiki(params, intentos=3):
+def _wiki(params, intentos=5, api=None):
     for intento in range(intentos):
-        respuesta = requests.get(WIKI_API, params={"format": "json", "formatversion": 2, **params},
-                                 headers=WIKI_HEADERS, timeout=15)
+        respuesta = requests.get(api or WIKI_API, params={"format": "json", "formatversion": 2, **params},
+                                 headers=WIKI_HEADERS, timeout=20)
         if respuesta.status_code == 429 and intento < intentos - 1:  # Wikipedia limita ráfagas: esperar y repetir
             try:
                 espera = float(respuesta.headers.get("Retry-After", ""))
             except ValueError:
-                espera = 3.0 * (intento + 1)
-            time.sleep(min(15.0, max(1.0, espera)))
+                espera = 4.0 * (intento + 1)
+            time.sleep(min(30.0, max(2.0, espera) + 1.0))  # lo que pide Wikipedia (ha llegado a pedir 27 s)
             continue
         respuesta.raise_for_status()
         return respuesta.json()
@@ -1784,11 +2461,17 @@ def _recorte_inicio(texto, maximo):
 
 
 def _recorte_aleatorio(cuerpo, maximo):
-    """Ventana aleatoria de párrafos seguidos: el mismo artículo da vídeos distintos."""
+    """Ventana de párrafos seguidos (el mismo artículo da vídeos distintos). Empieza más a menudo donde pasan
+    cosas —muertes, traiciones, secretos, cancelaciones— que en los párrafos de trámite."""
     parrafos = [p.strip() for p in cuerpo.split("\n") if len(p.strip()) > 60] or [cuerpo]
     total = sum(len(p) for p in parrafos)
-    validos = [i for i in range(len(parrafos)) if sum(len(p) for p in parrafos[i:]) >= min(1200, total)]
-    inicio = rng.choice(validos) if validos else 0
+    if total <= maximo:
+        return "\n".join(parrafos)
+    validos = [i for i in range(len(parrafos)) if sum(len(p) for p in parrafos[i:]) >= min(maximo * 0.6, total)]
+    inicio = 0
+    if validos:
+        pesos = [1 + sum(parrafos[i].lower().count(k) for k in PALABRAS_DRAMA) for i in validos]
+        inicio = rng.choices(validos, weights=pesos, k=1)[0]
     trozo, acumulado = [], 0
     for p in parrafos[inicio:]:
         if trozo and acumulado + len(p) > maximo:
@@ -1846,27 +2529,45 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
         if not fragmentos:
             return None, None
     except Exception as e:
-        print(f"   [!] Wikipedia no disponible ({str(e)[:80]}): el guion se basará en lo que sepa la IA.")
+        print(f"   [!] Wikipedia no disponible ({str(e)[:80]}): sin datos reales no se escribe este tema.")
         return None, None
     clave = clave_personaje(personaje)
-    usados = {normalizar_texto(v.get("wiki")) for v in videos if v.get("wiki") and clave_personaje(v.get("personaje")) == clave}
+    usados = set()  # fragmentos ya contados de este tema (el historial guarda varios separados por "||")
+    for v in videos:
+        if v.get("wiki") and clave_personaje(v.get("personaje")) == clave:
+            usados |= {normalizar_texto(x) for x in v["wiki"].split("||")}
     frescos = [f for f in fragmentos if normalizar_texto(f[0]) not in usados] or fragmentos
 
     def peso(fragmento):
-        # Las secciones largas suelen ser las versiones/historias más famosas (= más visitas)
-        w = len(fragmento[1]) ** 0.7
+        # Las secciones largas suelen ser las versiones/historias más famosas (= más visitas),
+        # y las que tienen más "drama" dan mejores guiones que las de trámite
+        texto_f = fragmento[1].lower()
+        w = len(fragmento[1]) ** 0.6 * (1 + 0.4 * min(8, sum(texto_f.count(p) for p in PALABRAS_DRAMA)))
         if formato == "pelea_real":
-            w *= 1 + sum(fragmento[1].lower().count(p) for p in PALABRAS_PELEA)
-        if formato == "vj_record":  # los trozos con ventas y récords, no las críticas
-            w *= 1 + 2 * sum(fragmento[1].lower().count(p) for p in PALABRAS_CIFRAS)
+            w *= 1 + sum(texto_f.count(p) for p in PALABRAS_PELEA)
         return w
 
-    etiqueta, cuerpo = rng.choices(frescos, weights=[peso(f) for f in frescos], k=1)[0]
-    # La introducción del artículo siempre va: creadores, primera aparición y lo esencial del personaje
-    intro = _recorte_inicio(_secciones(_extracto(principal))[0][2], min(700, maximo // 3)) if etiqueta.split(" — ")[-1] != "Introduction" else ""
-    partes = [f"[{principal} — Introduction]\n{intro}"] if intro else []
-    partes.append(f"[{etiqueta}]\n{_recorte_aleatorio(cuerpo, maximo - len(intro))}")
-    return "\n\n".join(partes), etiqueta
+    # Varios fragmentos (antes uno solo, al azar): la IA elige de ahí lo más impactante y, si una historia es corta,
+    # tiene otras para hacer un "top" en vez de rellenar con inventos. La introducción siempre va: lo esencial.
+    intro = _recorte_inicio(_secciones(_extracto(principal))[0][2], min(600, maximo // 4))
+    presupuesto = maximo - len(intro)
+    restantes, elegidos, usado = list(frescos), [], 0
+    for cuota in ((0.6, 0.4) if len(restantes) > 1 else (1.0,)):
+        f = rng.choices(restantes, weights=[peso(x) for x in restantes], k=1)[0]
+        restantes.remove(f)
+        trozo = _recorte_aleatorio(f[1], int(presupuesto * cuota))
+        elegidos.append((f[0], trozo))
+        usado += len(trozo)
+    while restantes and presupuesto - usado > 700 and len(elegidos) < 6:  # sobró sitio: fragmentos cortos
+        f = rng.choices(restantes, weights=[peso(x) for x in restantes], k=1)[0]
+        restantes.remove(f)
+        trozo = _recorte_aleatorio(f[1], presupuesto - usado)
+        elegidos.append((f[0], trozo))
+        usado += len(trozo)
+    partes = [f"[{e}]\n{c}" for e, c in elegidos]
+    if intro and not any(e.split(" — ")[-1] == "Introduction" for e, _ in elegidos):
+        partes.insert(0, f"[{principal} — Introduction]\n{intro}")
+    return "\n\n".join(partes), " || ".join(e for e, _ in elegidos)
 
 
 def obtener_contexto(plan, videos):
@@ -1939,30 +2640,40 @@ def titulos_recientes(videos, excluir=None, maximo=8):
     return resultado
 
 
-def personajes_nicho_usados(videos, maximo=40):
-    resultado = []
-    for v in reversed(videos):
-        p = limpiar_texto(v.get("personaje"))
-        if p and clave_personaje(p) not in PERSONAJES and clave_personaje(p) not in JUEGOS and p not in resultado:
-            resultado.append(p)
-        if len(resultado) >= maximo:
-            break
-    return resultado
+def ejemplos_ganchos(videos, n=4):
+    """Los ganchos del propio canal que más y que menos gente retuvieron, con su enganche real (% que no deslizó).
+    Van en el prompt del guionista y en el del juez de ganchos: el canal aprende solo qué frases funcionan con SU
+    público. Con pocos datos se usan los de GANCHOS_REFERENCIA."""
+    reales = {}
+    for v in videos:
+        if (isinstance(v.get("enganche"), (int, float)) and v.get("escenas") and (v.get("views") or 0) >= 200
+                and edad_horas(v) >= 48):
+            reales[recortar(sin_asteriscos(v["escenas"][0]), 120)] = round(100 * v["enganche"])
+    pares = sorted(((e, t) for t, e in reales.items()), reverse=True)
+    if len(pares) < 16:
+        pares = sorted(GANCHOS_REFERENCIA, reverse=True)
+    return pares[:n] + pares[-n:]
 
 
-def construir_prompt_usuario(plan, videos, contexto=None):
-    p = plan.get("personaje")
+def texto_ejemplos(videos):
+    return "\n".join(f'  {e} %: "{t}"' for e, t in ejemplos_ganchos(videos))
+
+
+def prompt_sistema(plan, videos):
+    n = plan.get("n_escenas") or TOTAL_ESCENAS
+    ejemplos = ("- Ganchos reales de este canal y el porcentaje de gente que NO deslizó (aprende de ellos):\n"
+                + texto_ejemplos(videos) + "\n")
+    return PROMPT_SISTEMA.format(canal=NOMBRE_CANAL, n=n, pen=n - 1, pmin=n * 12 - 6, pmax=n * 15,
+                                 min_hechos=n - 2, ejemplos=ejemplos)
+
+
+def construir_prompt_usuario(plan, videos, contexto):
+    p = plan["personaje"]
     formato = info_formato(plan["formato"])
-    nombre_corto = nombre_es(p) if p else "el personaje"
+    nombre_corto = nombre_es(p)
     rival = nombre_es(plan["rival"]) if plan.get("rival") else ""
     partes = []
-
-    if not p:
-        usados = personajes_nicho_usados(videos)
-        partes.append("PERSONAJE: elígelo tú. Uno POCO CONOCIDO de Marvel o DC con un poder o una historia alucinante "
-                      "(nada de los famosos de siempre)."
-                      + (f" Ya usados, prohibido repetir: {', '.join(usados)}." if usados else ""))
-    elif p in JUEGOS:
+    if p in JUEGOS:
         partes.append(f"TEMA (videojuegos): {nombre_para_prompt(p)} — saga {JUEGOS[p][0]}")
     else:
         universo = universo_de(p)
@@ -1970,24 +2681,22 @@ def construir_prompt_usuario(plan, videos, contexto=None):
     if rival:
         partes.append(f"RIVAL: {nombre_para_prompt(plan['rival'])}")
     partes.append(f"FORMATO: {formato['nombre']}")
-    partes.append("GUÍA POR ESCENA: " + formato["guia"].format(p=nombre_corto, rival=rival or "su rival"))
+    partes.append("ENFOQUE: " + formato["guia"].format(p=nombre_corto, rival=rival or "su rival"))
+    if plan.get("tendencia"):
+        partes.append("ESTÁ DE MODA: mucha gente lo busca estos días. Si los DATOS explican por qué (un estreno, un "
+                      "anuncio, un lanzamiento con su fecha), empieza por ahí; si no lo explican, no lo inventes.")
     if plan.get("secuela_de"):
         partes.append(f"ES LA PARTE {plan['parte']} de «{plan['secuela_de']}», que funcionó muy bien: mismo personaje y "
                       f"enfoque, pero otra historia u otros datos. titulo_youtube debe terminar en \"(Parte {plan['parte']})\".")
-    if p:
-        ya = ya_contado_sobre(videos, p)
-        if ya:
-            partes.append(f"YA CONTADO SOBRE {nombre_corto.upper()} (no repitas estos hechos):\n" + "\n".join(f"- {x}" for x in ya))
-    recientes = titulos_recientes(videos, excluir=p)
+    ya = ya_contado_sobre(videos, p)
+    if ya:
+        partes.append(f"YA CONTADO SOBRE {nombre_corto.upper()} (no repitas estos hechos):\n" + "\n".join(f"- {x}" for x in ya))
+    recientes = titulos_recientes(videos, excluir=p, maximo=6)
     if recientes:
         partes.append("ÚLTIMOS TÍTULOS DEL CANAL (no repitas su enfoque ni su estructura):\n" + "\n".join(f"- {t}" for t in recientes))
-    if contexto:
-        partes.append("DATOS REALES (Wikipedia, en inglés). Cuenta SOLO hechos que aparezcan aquí, elige lo más "
-                      "impactante y escríbelo en español. La guía por escena es orientativa: si los DATOS no cubren un "
-                      "paso, cuenta otro hecho real de los DATOS en su lugar (si no hay nada más fuerte para la "
-                      "escena 2, cuenta el origen o el contexto); nunca rellenes con inventos. Un guion menos "
-                      "espectacular pero verdadero es mejor que uno inventado: se comprueba escena a escena:\n<<<\n"
-                      + contexto + "\n>>>")
+    partes.append("DATOS REALES (Wikipedia, en inglés). Elige de aquí lo más impactante y cuéntalo en español; todo lo "
+                  "que afirmes tiene que estar aquí y cada escena lleva su cita copiada de aquí:\n<<<\n"
+                  + contexto + "\n>>>")
     return "\n\n".join(partes)
 
 
@@ -2000,23 +2709,56 @@ def cliente_groq():
         if not GROQ_API_KEY:
             raise RuntimeError("Falta GROQ_API_KEY: pégala al principio de tiktokauto_friki.py.")
         from groq import Groq
-        _cliente_groq = Groq(api_key=GROQ_API_KEY, max_retries=2)
+        _cliente_groq = Groq(api_key=GROQ_API_KEY, max_retries=1)
     return _cliente_groq
 
 
-def llamar_groq(mensajes):
+def llamar_groq(mensajes, modelo=None, esquema=None, nombre="guion_short", max_tokens=None, temperatura=0.85):
+    modelo = modelo or MODELO_GUION
     kwargs = {
-        "model": MODELO_GUION,
+        "model": modelo,
         "messages": mensajes,
-        "temperature": 0.85,
-        "max_completion_tokens": MAX_TOKENS_GUION,
+        "temperature": temperatura,
+        "max_completion_tokens": max_tokens or MAX_TOKENS_GUION,
         "response_format": {"type": "json_schema",
-                            "json_schema": {"name": "guion_short", "strict": True, "schema": ESQUEMA_GUION}},
+                            "json_schema": {"name": nombre, "strict": True, "schema": esquema or ESQUEMA_GUION}},
     }
-    if MODELO_GUION.startswith("openai/gpt-oss"):
+    if modelo.startswith("openai/gpt-oss"):
         kwargs["reasoning_effort"] = ESFUERZO_RAZONAMIENTO
         kwargs["include_reasoning"] = False
     return cliente_groq().chat.completions.create(**kwargs)
+
+
+def espera_por_limite(error):
+    """Segundos que Groq pide esperar en un error 429 («Please try again in 7.66s»). None si no es un límite
+    por minuto (otro error, o una petición demasiado grande, que esperando no se arregla)."""
+    texto = str(error)
+    if ("429" not in texto and "rate limit" not in texto.lower()) or "too large" in texto.lower():
+        return None
+    m = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", texto)
+    if not m:
+        return 30.0
+    return 3600 * int(m.group(1) or 0) + 60 * int(m.group(2) or 0) + float(m.group(3))
+
+
+async def pedir_a_groq(mensajes, modelos, **kwargs):
+    """Llama al primer modelo de la lista. Si está saturado (8.000 tokens/minuto), pasa al siguiente —cada modelo
+    tiene su propio límite— o, si no queda otro, espera lo que pide Groq (hasta 75 s) y repite.
+    Devuelve (respuesta, modelo usado)."""
+    ultimo_error = None
+    for k, modelo in enumerate(modelos):
+        for _ in range(3):
+            try:
+                return llamar_groq(mensajes, modelo=modelo, **kwargs), modelo
+            except Exception as e:
+                ultimo_error = e
+                espera = espera_por_limite(e)
+                hay_reserva = k < len(modelos) - 1
+                if espera is None or espera > 75 or (hay_reserva and espera > 10):
+                    break
+                print(f"   ⏳ Límite de tokens por minuto de Groq: espero {espera:.0f} s.")
+                await asyncio.sleep(espera + 1.0)
+    raise ultimo_error
 
 
 def imprimir_uso(respuesta):
@@ -2029,10 +2771,18 @@ def imprimir_uso(respuesta):
     print(f"   📊 Tokens: entrada {uso.prompt_tokens} · salida {uso.completion_tokens}{extra} · total {uso.total_tokens}")
 
 
-PROMPT_VERIFICADOR = """Eres verificador de datos de un canal de YouTube. Te paso unos DATOS (Wikipedia, en inglés) y el guion de un Short en español. Para cada escena decide si sus HECHOS CONCRETOS están en los DATOS (vale si están resumidos, traducidos o dichos con otras palabras).
-- respaldada = false SOLO si la escena afirma un hecho concreto (un suceso, una escena, un objeto, un poder, un lugar, una fecha, una persona o una causa) que no aparece en los DATOS o que los contradice.
-- respaldada = true para todo lo que no es un hecho concreto: valoraciones generales ("cambió la saga para siempre", "se volvió un fenómeno"), opiniones, preguntas, remates, frases de transición ("pero lo peor es que…") y comparaciones en condicional ("ganaría", "podría") basadas en habilidades que sí están en los DATOS.
-- motivo: máx. 15 palabras; si no está respaldada, di qué hecho es inventado."""
+PROMPT_VERIFICADOR = """Eres el verificador de datos y el editor de un canal de YouTube Shorts. Recibes unos DATOS (Wikipedia, en inglés), las ESCENAS de un guion en español (cada una con la CITA de los DATOS en la que dice basarse) y varios GANCHOS candidatos para abrir el vídeo.
+
+1) ESCENAS. Para cada una decide si lo que afirma está en los DATOS (vale resumido, traducido o dicho con otras palabras).
+- respaldada = false si afirma un hecho concreto (un suceso, una causa, un resultado, un objeto, un poder, un lugar, una fecha, una cifra o una persona) que no aparece en los DATOS, que los contradice, que mezcla dos historias distintas o que exagera lo que dicen (por ejemplo "robó" cuando los DATOS dicen "se inspiró en").
+- respaldada = true si todo lo que afirma está en los DATOS, y también para lo que no es un hecho: opiniones, preguntas, remates, frases de transición ("pero lo peor vino después") y comparaciones en condicional ("ganaría", "podría") basadas en poderes o hazañas que sí están en los DATOS.
+- motivo: máximo 12 palabras; si no está respaldada, di qué hecho es inventado.
+
+2) GANCHOS. Para cada candidato:
+- respaldado: el mismo criterio que para las escenas.
+- nota de 1 a 10: cuánta gente dejaría de deslizar al oírlo en el primer segundo. Sube la nota si es un hecho concreto que sorprende incluso a un fan, se entiende al instante y nombra al personaje o juego por su nombre famoso. Bájala si es algo que todo el mundo sabe, si es vago o promete sin contar, si habla de premios, ventas, fechas o números de cómic, o si es largo o enrevesado.
+Referencia real de este canal (gancho → porcentaje de gente que NO deslizó):
+{ejemplos}"""
 
 ESQUEMA_VERIFICACION = {
     "type": "object",
@@ -2046,49 +2796,53 @@ ESQUEMA_VERIFICACION = {
                 "additionalProperties": False,
             },
         },
+        "ganchos": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"n": {"type": "integer"}, "respaldado": {"type": "boolean"}, "nota": {"type": "integer"}},
+                "required": ["n", "respaldado", "nota"],
+                "additionalProperties": False,
+            },
+        },
     },
-    "required": ["escenas"],
+    "required": ["escenas", "ganchos"],
     "additionalProperties": False,
 }
 
 
-def escenas_inventadas(datos, contexto):
-    """Pide a la IA que compare cada escena con los DATOS. Devuelve [(n.º de escena, motivo)] de las no respaldadas.
-    Si la verificación falla (red, límite de tokens), no bloquea el vídeo: siguen valiendo las otras comprobaciones."""
+async def verificar_guion(datos, contexto, videos):
+    """2.ª llamada: ¿lo que cuenta cada escena está en los DATOS? + nota de cada gancho candidato.
+    Devuelve ({n.º de escena: motivo} de las no respaldadas, {índice de gancho: (respaldado, nota)}),
+    o None si no se pudo verificar (entonces solo valen las escenas cuya cita aparece literal en los DATOS)."""
     if not VERIFICAR_HECHOS or not contexto:
-        return []
-    guion = "\n".join(f"{n}. {sin_asteriscos(e['texto'])}" for n, e in enumerate(datos["escenas"], start=1))
-    kwargs = {
-        "model": MODELO_GUION,
-        "messages": [{"role": "system", "content": PROMPT_VERIFICADOR},
-                     {"role": "user", "content": f"DATOS:\n<<<\n{contexto}\n>>>\n\nGUION:\n{guion}"}],
-        "temperature": 0.0,
-        "max_completion_tokens": MAX_TOKENS_VERIFICACION,
-        "response_format": {"type": "json_schema",
-                            "json_schema": {"name": "verificacion", "strict": True, "schema": ESQUEMA_VERIFICACION}},
-    }
-    if MODELO_GUION.startswith("openai/gpt-oss"):
-        kwargs["reasoning_effort"] = "low"
-        kwargs["include_reasoning"] = False
-    resultado = None
-    for intento in range(3):
-        try:
-            respuesta = cliente_groq().chat.completions.create(**kwargs)
-            imprimir_uso(respuesta)
-            resultado = extraer_json(respuesta.choices[0].message.content) or {}
-            break
-        except Exception as e:
-            # 429 = límite de 8.000 tokens/minuto (la verificación llega justo tras el guion): esperar y repetir
-            if ("429" in str(e) or "rate limit" in str(e).lower()) and intento < 2:
-                print("   ⏳ Límite de tokens por minuto de Groq: espero 30 s para verificar.")
-                time.sleep(30)
-                continue
-            print(f"   [!] No se pudo verificar el guion (se publica con las otras comprobaciones): {str(e)[:160]}")
-            return []
+        return None
+    escenas = "\n".join(f"{n}. {sin_asteriscos(e['texto'])}\n   CITA: {e.get('cita') or '(ninguna)'}"
+                        for n, e in enumerate(datos["escenas"], start=1))
+    ganchos = "\n".join(f"{n}. {sin_asteriscos(g)}" for n, g in enumerate(datos["ganchos"], start=1))
+    mensajes = [{"role": "system", "content": PROMPT_VERIFICADOR.format(ejemplos=texto_ejemplos(videos))},
+                {"role": "user", "content": f"DATOS:\n<<<\n{contexto}\n>>>\n\nESCENAS:\n{escenas}\n\nGANCHOS:\n{ganchos}"}]
+    try:
+        respuesta, modelo = await pedir_a_groq(mensajes, [MODELO_GUION, MODELO_RESERVA], esquema=ESQUEMA_VERIFICACION,
+                                               nombre="verificacion", max_tokens=MAX_TOKENS_VERIFICACION,
+                                               temperatura=0.0)
+        imprimir_uso(respuesta)
+        resultado = extraer_json(respuesta.choices[0].message.content) or {}
+    except Exception as e:
+        print(f"   [!] No se pudo verificar con la IA (se exige la cita literal de cada escena): {str(e)[:160]}")
+        return None
     total = len(datos["escenas"])
-    return [(int(x["n"]), recortar(limpiar_texto(x.get("motivo")), 120)) for x in resultado.get("escenas") or []
-            if isinstance(x, dict) and x.get("respaldada") is False and str(x.get("n", "")).isdigit()
-            and 1 <= int(x["n"]) <= total]
+    malas, notas = {}, {}
+    for x in resultado.get("escenas") or []:
+        if isinstance(x, dict) and x.get("respaldada") is False and isinstance(x.get("n"), int) and 1 <= x["n"] <= total:
+            malas[x["n"]] = recortar(limpiar_texto(x.get("motivo")), 120) or "no está en los DATOS"
+    for x in resultado.get("ganchos") or []:
+        if isinstance(x, dict) and isinstance(x.get("n"), int) and 1 <= x["n"] <= len(datos["ganchos"]):
+            nota = x.get("nota") if isinstance(x.get("nota"), int) else 0
+            notas[x["n"] - 1] = (x.get("respaldado") is not False, max(0, min(10, nota)))
+    if modelo != MODELO_GUION and not datos["escenas"][-1].get("cita"):
+        malas.pop(total, None)  # el modelo de reserva marca la pregunta final como "sin respaldo": no afirma nada
+    return malas, notas
 
 
 def extraer_json(texto):
@@ -2153,15 +2907,25 @@ def limitar_resaltados(texto, maximo=2):
     return re.sub(r"\*([^*\n]+?)\*", sustituir, texto)
 
 
+def opciones_de_pregunta(texto):
+    """Las dos opciones de la pregunta final («¿Batman o Wolverine?», «¿Lo perdonarías: sí o no?») para la encuesta."""
+    for pregunta in reversed(re.findall(r"¿([^¿?]+)\?", sin_asteriscos(texto))):
+        m = re.search(r"(?:^|[:,;]\s*)([^:,;]+?)\s+[ou]\s+([^:,;]+)$", pregunta.strip())
+        if m and all(1 <= len(x.split()) <= 3 for x in m.groups()):
+            return [m.group(1).strip(), m.group(2).strip()]
+    return []
+
+
 def normalizar_guion(datos, plan):
     """Valida y arregla el JSON en local (evita repetir llamadas a la IA por fallos menores)."""
     if not isinstance(datos, dict):
         return None
     escenas = datos.get("escenas")
-    if not isinstance(escenas, list) or len(escenas) < TOTAL_ESCENAS - 1:
+    n = plan.get("n_escenas") or TOTAL_ESCENAS
+    if not isinstance(escenas, list) or len(escenas) < MIN_ESCENAS:
         return None
-    if len(escenas) > TOTAL_ESCENAS:  # sobran: se conserva la última, que es la que lleva la pregunta final
-        escenas = escenas[:TOTAL_ESCENAS - 1] + escenas[-1:]
+    if len(escenas) > n + 1:  # sobran: se conserva la última, que es la que lleva la pregunta final
+        escenas = escenas[:n] + escenas[-1:]
     personaje = plan.get("personaje") or limpiar_texto(datos.get("personaje"))
     if not personaje:
         return None
@@ -2170,7 +2934,8 @@ def normalizar_guion(datos, plan):
     for e in escenas:
         if not isinstance(e, dict):
             return None
-        texto = limitar_resaltados(limpiar_texto(e.get("texto")))
+        texto = re.sub(r"\s*\([^)]*\)", "", limpiar_texto(e.get("texto")))  # los paréntesis se leen mal en voz alta
+        texto = limitar_resaltados(texto)
         if len(texto.split()) < 3:
             return None
         consultas = list(dict.fromkeys(sin_asteriscos(q) for q in (e.get("imagenes") or []) if sin_asteriscos(q)))
@@ -2178,46 +2943,71 @@ def normalizar_guion(datos, plan):
             consultas = [f"{personaje} comic art"]
         if len(consultas) < 2:
             consultas.append(f"{consultas[0]} comic panel")
-        limpias.append({"texto": texto, "imagenes": consultas[:MAX_IMAGENES_ESCENA]})
+        limpias.append({"texto": texto, "cita": limpiar_texto(e.get("cita")),
+                        "imagenes": consultas[:MAX_IMAGENES_ESCENA]})
 
-    universo = universo_de(personaje) or (datos.get("universo") if datos.get("universo") in ("Marvel", "DC") else "Marvel")
+    # Ganchos candidatos: la escena 1 y sus formulaciones alternativas (el verificador elige el mejor)
+    ganchos = [limpias[0]["texto"]]
+    for g in list(datos.get("ganchos_alternativos") or []) + list((datos.get("ganchos") or [])[1:]):
+        g = limitar_resaltados(re.sub(r"\s*\([^)]*\)", "", limpiar_texto(g)))
+        if 5 <= len(g.split()) <= 18 and normalizar_texto(g) not in {normalizar_texto(x) for x in ganchos}:
+            ganchos.append(g)
+    opciones = [recortar(sin_asteriscos(o).strip(" ¿?¡!."), 24) for o in (datos.get("opciones") or [])
+                if isinstance(o, str) and sin_asteriscos(o).strip(" ¿?¡!.")]
+    if len(opciones) != 2 or any(len(o.split()) > 4 for o in opciones):
+        opciones = opciones_de_pregunta(limpias[-1]["texto"])
+
+    universo = universo_de(personaje) or "Marvel"
     titulo = sin_asteriscos(datos.get("titulo_youtube")).replace("<", "").replace(">", "")
     titulo = asegurar_nombre_en_titulo(titulo or f"Lo que nadie te contó de {nombre_es(personaje)}", personaje)
     if plan.get("parte") and f"(parte {plan['parte']})" not in titulo.lower():
         titulo = f"{titulo[:88].rstrip()} (Parte {plan['parte']})"
     rotulo = limpiar_texto(datos.get("titulo_pantalla")) or " ".join(sin_asteriscos(limpias[0]["texto"]).split()[:6])
 
-    gancho = limpias[0]["texto"].lstrip("*¡ ")
-    final = limpias[-1]["texto"].rstrip()
-    ya_tiene = any(final.endswith(x) for x in PUENTES_BUCLE)
-    if BUCLE and not ya_tiene and not gancho.startswith("¿"):  # "Y es que ¿y si...?" no suena bien
-        limpias[-1]["texto"] = f"{final} {rng.choice(PUENTES_BUCLE)}"
-
     palabras = sum(len(e["texto"].split()) for e in limpias)
-    if palabras > 125:
-        print(f"   [!] Guion largo ({palabras} palabras): el vídeo durará más de ~40 s.")
+    if palabras > 135:
+        print(f"   [!] Guion largo ({palabras} palabras): el vídeo durará más de ~45 s.")
 
     return {
         "personaje": personaje,
         "universo": universo,
         "tematica": plan.get("tematica") or tematica_de(personaje),
+        "formato": plan.get("formato"),
+        "rival": plan.get("rival"),
+        "variantes": dict(plan.get("variantes") or {}),
         "titulo_youtube": titulo[:100],
         "titulo_pantalla": recortar(rotulo, 70),
         "descripcion_youtube": sin_asteriscos(datos.get("descripcion_youtube")).replace("<", "").replace(">", "")[:900],
         "fuente": recortar(sin_asteriscos(datos.get("fuente")), 120),
         "resumen": recortar(sin_asteriscos(datos.get("resumen")), 220),
+        "ganchos": ganchos[:4],
+        "opciones": opciones,
         "escenas": limpias,
     }
 
 
+def rematar_guion(datos, plan):
+    """Últimos retoques cuando el guion ya está comprobado: la coletilla del bucle y la encuesta del final."""
+    escenas = datos["escenas"]
+    gancho = escenas[0]["texto"].lstrip("*¡ ")
+    final = escenas[-1]["texto"].rstrip()
+    con_bucle = BUCLE and (plan.get("variantes") or {}).get("bucle", "si") == "si"
+    ya_tiene = any(final.endswith(x) for x in PUENTES_BUCLE)
+    if con_bucle and not ya_tiene and not gancho.startswith("¿"):  # "Y es que ¿y si...?" no suena bien
+        escenas[-1]["texto"] = f"{final} {rng.choice(PUENTES_BUCLE)}"
+    if len(datos.get("opciones") or []) != 2:
+        datos["opciones"] = opciones_de_pregunta(final)
+    return datos
+
+
 def etiqueta_plan(plan):
-    if not plan.get("personaje"):
-        return "personaje de nicho (lo elige la IA)"
     texto = f"{plan['personaje']} · {plan['formato']}" + (" · 🎮" if plan.get("tematica") == "videojuegos" else "")
     if plan.get("rival"):
         texto += f" vs {plan['rival']}"
     if plan.get("secuela_de"):
         texto += f" · Parte {plan['parte']}"
+    if plan.get("tendencia"):
+        texto += f" · 🔥 de moda x{plan['tendencia']}"
     if plan.get("exploracion"):
         texto += " · exploración"
     return texto
@@ -2230,25 +3020,34 @@ def _numeros(texto):
     return {re.sub(r"[   .,]", "", n).lstrip("0") or "0" for n in cifras}
 
 
-def cifras_inventadas(datos, contexto, plan):
-    """Números del guion que no aparecen en los DATOS de Wikipedia. gpt-oss se inventa ventas, años y récords
-    aunque se le prohíba (comprobado con Master Chief: '81 millones', '100 mil visitantes'...)."""
-    if not contexto:
-        return []
+def numeros_permitidos(datos, contexto, plan):
+    """Cifras que el guion puede decir: las de los DATOS, las del nombre del tema y las cuentas 1-3 («3 versiones»)."""
     tema = datos.get("personaje") or ""
-    permitidos = _numeros(contexto) | _numeros(tema) | _numeros(plan.get("parte"))
+    permitidos = _numeros(contexto) | _numeros(tema) | _numeros(plan.get("parte")) | _numeros(plan.get("rival"))
+    permitidos |= _numeros(nombre_es(tema)) | {"1", "2", "3"}
     if tema in JUEGOS:
         permitidos |= _numeros(JUEGOS[tema][0]) | _numeros(JUEGOS[tema][3])
-    malas = {}
-    for t in [e["texto"] for e in datos["escenas"]]:
-        for n in _numeros(sin_asteriscos(t)) - permitidos:
-            malas.setdefault(n, recortar(sin_asteriscos(t), 70))
-    # En los títulos, un número pequeño es una cuenta ("5 secretos de..."), no un dato que comprobar
-    for t in (datos.get("titulo_youtube"), datos.get("titulo_pantalla")):
-        for n in _numeros(sin_asteriscos(t)) - permitidos:
-            if not (n.isdigit() and int(n) <= 10):
-                malas.setdefault(n, recortar(sin_asteriscos(t), 70))
-    return [f"{n} («{frase}»)" for n, frase in sorted(malas.items())]
+    return permitidos
+
+
+def cifras_fuera(texto, permitidos):
+    """Números de un texto que no aparecen en los DATOS de Wikipedia. gpt-oss se inventa ventas, años y récords
+    aunque se le prohíba (comprobado con Master Chief: '81 millones', '100 mil visitantes'...)."""
+    return _numeros(sin_asteriscos(texto)) - permitidos
+
+
+def _trios(tokens):
+    return {tuple(tokens[i:i + 3]) for i in range(len(tokens) - 2)}
+
+
+def cita_en_datos(cita, trios_datos):
+    """¿La cita (4 palabras o más) está en los DATOS? Vale si al menos el 60 % de sus tríos de palabras seguidas
+    aparecen tal cual: la IA a veces cambia una palabra o un tiempo verbal al copiar («sacrifice» → «sacrifices»)."""
+    tokens = normalizar_texto(cita).split()
+    if len(tokens) < 4:
+        return False
+    trios = _trios(tokens)
+    return sum(1 for t in trios if t in trios_datos) / len(trios) >= 0.6
 
 
 _NOMBRE_PROPIO = re.compile(r"\b([A-ZÁÉÍÓÚ][a-záéíóúñ]+)\s+([A-ZÁÉÍÓÚ][a-záéíóúñ]+)\b")
@@ -2272,15 +3071,16 @@ ARTICULOS_ES = {"el", "la", "los", "las", "un", "una", "del", "al", "en", "con",
 
 def nombres_cambiados(datos, contexto):
     """Nombre + apellido del guion cuyo apellido sí está en los DATOS pero con otro nombre:
-    'Hideo Miyazaki' cuando Wikipedia dice 'Hidetaka Miyazaki' (gpt-oss lo hacía a menudo)."""
+    'Hideo Miyazaki' cuando Wikipedia dice 'Hidetaka Miyazaki' (gpt-oss lo hacía a menudo).
+    Devuelve {n.º de escena: aviso}."""
     if not contexto:
-        return []
+        return {}
     en_datos = defaultdict(set)
     for nombre, apellido in _NOMBRE_PROPIO.findall(contexto):
         en_datos[apellido].add(nombre)
     from difflib import SequenceMatcher
-    errores = []
-    for e in datos["escenas"]:
+    errores = {}
+    for n, e in enumerate(datos["escenas"], start=1):
         for nombre, apellido in _NOMBRE_PROPIO.findall(sin_asteriscos(e["texto"])):
             # "The Carroll" o "However Ito" no son nombres: "El Carroll" es el artículo traducido, no un error
             reales = {r for r in en_datos.get(apellido, set()) if normalizar_texto(r) not in ARTICULOS_EN}
@@ -2291,75 +3091,136 @@ def nombres_cambiados(datos, contexto):
             # Traducciones como Princesa/Princess (0,88) se quedan por encima; Masashi/Masahiro (0,80) sí cuenta.
             parecido = max(SequenceMatcher(None, normalizar_texto(nombre), normalizar_texto(r)).ratio() for r in reales)
             if 0.4 <= parecido < 0.85:
-                errores.append(f"{nombre} {apellido} (en los DATOS: {' / '.join(sorted(f'{r} {apellido}' for r in reales))})")
-    return sorted(set(errores))
+                errores[n] = (f"el nombre «{nombre} {apellido}» está mal copiado (en los DATOS: "
+                              f"{' / '.join(sorted(f'{r} {apellido}' for r in reales))})")
+    return errores
 
 
-async def generar_guion(plan, videos, contexto=None):
+NOTA_GANCHO_FLOJO = 5  # por debajo, se pide otro guion con un gancho mejor (si quedan intentos)
+
+
+async def revisar_guion(datos, plan, contexto, trios_datos, videos):
+    """Comprueba el guion contra los DATOS y lo arregla en local cuando se puede (sin gastar otra llamada):
+    elige el mejor gancho respaldado, quita las escenas intermedias sin respaldo y deja la pregunta final sola si
+    su remate no está en los DATOS. Devuelve la lista de avisos para pedir una reescritura (vacía = guion válido)."""
+    escenas = datos["escenas"]
+    total = len(escenas)
+    permitidos = numeros_permitidos(datos, contexto, plan)
+    malas = {}  # n.º de escena (desde 1) -> motivo
+    for n, e in enumerate(escenas, start=1):
+        fuera = cifras_fuera(e["texto"], permitidos)
+        if fuera:
+            malas[n] = f"la cifra {', '.join(sorted(fuera))} no aparece en los DATOS"
+    for n, aviso in nombres_cambiados(datos, contexto).items():
+        malas.setdefault(n, aviso)
+    sin_cita = [n for n, e in enumerate(escenas, start=1) if n < total and not cita_en_datos(e.get("cita"), trios_datos)]
+
+    veredicto = await verificar_guion(datos, contexto, videos)
+    if veredicto is None:  # sin verificador: la prueba es que la cita esté de verdad en los DATOS
+        notas = {}
+        for n in sin_cita:
+            malas.setdefault(n, "su cita no aparece en los DATOS")
+    else:
+        for n, motivo in veredicto[0].items():
+            malas.setdefault(n, motivo)
+        notas = veredicto[1]
+    if malas:
+        print("   [!] Sin respaldo en Wikipedia: " + "; ".join(f"escena {n}: {m}" for n, m in sorted(malas.items())) + ".")
+
+    # --- gancho: el candidato respaldado con mejor nota (a igualdad, el original)
+    candidatos = []
+    for i, g in enumerate(datos["ganchos"]):
+        respaldado, nota = notas.get(i, (i == 0, 5))
+        if i == 0 and 1 in malas:
+            respaldado = False
+        if respaldado and not cifras_fuera(g, permitidos) and (i == 0 or veredicto is not None):
+            candidatos.append((nota, -i, g))
+    if candidatos:
+        nota, menos_i, texto = max(candidatos)
+        if menos_i != 0:
+            print(f"   🎣 Gancho elegido (nota {nota}/10, mejor que el original): {sin_asteriscos(texto)}")
+            escenas[0]["texto"] = texto
+        elif veredicto is not None:
+            print(f"   🎣 Gancho: nota {nota}/10.")
+        datos["nota_gancho"] = nota
+        malas.pop(1, None)
+    else:
+        malas.setdefault(1, "el gancho no está respaldado por los DATOS")
+
+    # --- pregunta final: si su remate no está en los DATOS, se queda solo la pregunta (no afirma nada)
+    if total in malas:
+        preguntas = re.findall(r"¿[^¿?]+\?", escenas[-1]["texto"])
+        if preguntas:
+            escenas[-1].update(texto=preguntas[-1], cita="")
+            malas.pop(total)
+
+    # --- escenas intermedias sin respaldo: se quitan si aún queda un vídeo completo
+    intermedias = sorted(n for n in malas if 1 < n < total)
+    if intermedias and total - len(intermedias) >= MIN_ESCENAS:
+        for n in reversed(intermedias):
+            escenas.pop(n - 1)
+            malas.pop(n)
+        print(f"   ✂️ Quito {'la escena' if len(intermedias) == 1 else 'las escenas'} "
+              f"{', '.join(map(str, intermedias))}: el resto está comprobado en Wikipedia.")
+
+    # --- título y rótulo con cifras que no están en los DATOS: se rehacen a partir del gancho ya comprobado
+    gancho = sin_asteriscos(escenas[0]["texto"])
+    for campo in ("titulo_youtube", "titulo_pantalla"):
+        if any(not (x.isdigit() and int(x) <= 10) for x in cifras_fuera(datos.get(campo), permitidos)):
+            if campo == "titulo_youtube":
+                datos[campo] = asegurar_nombre_en_titulo(recortar(gancho.rstrip(".!…"), 80), datos["personaje"])
+            else:
+                datos[campo] = " ".join(gancho.split()[:6]).upper().rstrip(".,:;…")
+    if not malas:
+        return []
+    detalle = "; ".join(f"escena {n}: {m}" for n, m in sorted(malas.items()))
+    return [f"Estas escenas cuentan cosas que NO están en los DATOS ({detalle}). Cámbialas por hechos que sí "
+            f"aparezcan en los DATOS, aunque sean menos espectaculares (si hace falta, cambia de historia), y copia "
+            f"en «cita» la frase exacta que los demuestra. Deja como están las escenas que no te señalo."]
+
+
+async def generar_guion(plan, videos, contexto):
     base = [
-        {"role": "system", "content": PROMPT_SISTEMA_JUEGOS if plan.get("tematica") == "videojuegos" else PROMPT_SISTEMA},
+        {"role": "system", "content": prompt_sistema(plan, videos)},
         {"role": "user", "content": construir_prompt_usuario(plan, videos, contexto)},
     ]
+    trios_datos = _trios(normalizar_texto(contexto).split())
     mensajes = base
-    candidato = None  # (datos, escenas a quitar): mejor guion con 2 escenas intermedias sin respaldo
+    mejor = None  # guion ya comprobado pero con el gancho flojo: se usa si el siguiente intento no lo mejora
     for intento in range(1, INTENTOS_GUION + 1):
         print(f"\n🧠 GENERANDO GUION [{etiqueta_plan(plan)}] — intento {intento}/{INTENTOS_GUION}")
         try:
-            respuesta = llamar_groq(mensajes)
+            respuesta, _ = await pedir_a_groq(mensajes, [MODELO_GUION])
             imprimir_uso(respuesta)
             contenido = respuesta.choices[0].message.content
             datos = normalizar_guion(extraer_json(contenido), plan)
-            if datos:
-                malas = cifras_inventadas(datos, contexto, plan)
-                nombres = nombres_cambiados(datos, contexto)
-                inventadas = [] if (malas or nombres) else escenas_inventadas(datos, contexto)
-                if not malas and not nombres and not inventadas:
-                    return datos
-                avisos = []
-                if malas:
-                    print(f"   [!] Cifras que no están en Wikipedia: {', '.join(malas)}.")
-                    avisos.append(f"Estas cifras NO aparecen en los DATOS, así que son inventadas: {', '.join(malas)}. "
-                                  f"Quita esos datos o cámbialos por hechos que sí estén en los DATOS.")
-                if nombres:
-                    print(f"   [!] Nombres mal copiados: {'; '.join(nombres)}.")
-                    avisos.append(f"Estos nombres están mal copiados: {'; '.join(nombres)}. Usa el nombre exacto de los DATOS.")
-                if inventadas:
-                    detalle = "; ".join(f"escena {n}: {m}" for n, m in inventadas)
-                    print(f"   [!] Escenas que no están en Wikipedia: {detalle}.")
-                    # Las escenas intermedias sin respaldo se pueden quitar; el gancho y la pregunta final, no.
-                    # Reescribir no siempre mejora (Carnage, 8-nov: 1 escena mala → la reescritura salió peor).
-                    quitables = sorted({n for n, _ in inventadas if 1 < n < len(datos["escenas"])})
-                    if len(quitables) == len(inventadas) == 1:
-                        return quitar_escenas(datos, quitables)
-                    if len(quitables) == len(inventadas) == 2 and candidato is None:
-                        candidato = (datos, quitables)
-                    avisos.append(f"Estas escenas cuentan hechos que NO están en los DATOS ({detalle}). Cámbialas por "
-                                  f"hechos que sí aparezcan en los DATOS, aunque sean menos impactantes (si hace falta, "
-                                  f"cambia el enfoque), o por una reflexión breve sin hechos nuevos. Deja como están "
-                                  f"las escenas que no te señalo.")
-                    await asyncio.sleep(20)  # que se recupere el límite de tokens por minuto de Groq
-                mensajes = base + [
-                    {"role": "assistant", "content": contenido},
-                    {"role": "user", "content": " ".join(avisos) + " Reescribe el guion completo. Mismo JSON."},
-                ]
-                continue
-            print("   [!] El guion llegó incompleto; reintentando.")
         except Exception as e:
             print(f"   [!] Error en la llamada de guion: {str(e)[:300]}")
             await asyncio.sleep(3 * intento)
-    if candidato:  # ningún intento quedó limpio: el mejor, sin sus 2 escenas dudosas (4 escenas comprobadas)
-        return quitar_escenas(*candidato)
+            continue
+        if not datos:
+            print("   [!] El guion llegó incompleto; reintentando.")
+            mensajes = base
+            continue
+        avisos = await revisar_guion(datos, plan, contexto, trios_datos, videos)
+        if not avisos:
+            nota = datos.get("nota_gancho", NOTA_GANCHO_FLOJO)
+            if mejor is None or nota > mejor.get("nota_gancho", 0):
+                mejor = datos
+            if nota >= NOTA_GANCHO_FLOJO or intento == INTENTOS_GUION:
+                break
+            print(f"   [!] Gancho flojo (nota {nota}/10): pido otro guion con un gancho más fuerte.")
+            avisos = [f"El guion es correcto, pero el gancho es flojo (nota {nota} de 10): casi todos deslizarían. "
+                      f"Busca en los DATOS un hecho más extremo o sorprendente para abrir (si hace falta, cambia de "
+                      f"historia) y escríbelo en una frase concreta, con el nombre del personaje o juego."]
+        mensajes = base + [
+            {"role": "assistant", "content": contenido},
+            {"role": "user", "content": " ".join(avisos) + " Reescribe el guion completo con el mismo JSON."},
+        ]
+    if mejor:
+        return rematar_guion(mejor, plan)
     print("   [!] Ningún guion pasó la comprobación de datos: no se publica nada inventado.")
     return None
-
-
-def quitar_escenas(datos, numeros):
-    """Quita escenas intermedias (números desde 1) que el verificador no encontró en Wikipedia."""
-    for n in sorted(numeros, reverse=True):
-        datos["escenas"].pop(n - 1)
-    print(f"   ✂️ Quito {'la escena' if len(numeros) == 1 else 'las escenas'} {', '.join(map(str, numeros))}: "
-          f"el resto está comprobado en Wikipedia.")
-    return datos
 
 
 # ============================================================
@@ -2505,7 +3366,9 @@ def preparar_imagen(ruta):
 NOMBRES_COMUNES = {"storm", "vision", "cable", "rogue", "raven", "robin", "falcon", "bane", "flash", "the flash",
                    "sentry", "nebula", "legion", "nightmare", "rhino", "sandman", "deadman", "chemo", "parallax",
                    "ragman", "arcade", "proteus", "blade", "groot", "la cosa", "la mole", "the thing", "penguin",
-                   "joker", "riddler", "catwoman", "supergirl", "cyborg", "lobo", "drax", "hela", "loki", "thor"}
+                   "joker", "riddler", "catwoman", "supergirl", "cyborg", "lobo", "drax", "hela", "loki", "thor",
+                   "beast", "bestia", "maestro", "lizard", "lagarto", "vulture", "buitre", "electro", "spawn",
+                   "invincible", "iceman", "black cat", "gata negra", "abomination", "batgirl"}
 
 
 @lru_cache(maxsize=1)

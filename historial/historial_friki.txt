@@ -728,3 +728,25 @@ ESCENA: Puede arrebatar el Poder Cósmico, pero eso no afecta a la destreza mort
 ESCENA: Su capacidad de recrear mundos muertos y manipular la materia lo hace imbatible en escala cósmica.
 ESCENA: ¿Elektra o Galactus? Porque
 ----------------------------------------
+FECHA: 2026-11-13 23:45:49
+ID_GUION: 26a7d23f7d3126e105ffe906b497eb92ed3768498ed10c149e45d7cd29055cfd
+VIDEO_ID: cAf58Ao8Nes
+PERSONAJE: Loki
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Punisher
+TITULO: ¿Quién ganaría en un duelo: Loki vs Punisher?
+FUENTE: Marvel Comics (Loki and Punisher entries)
+WIKI: Loki (Marvel Comics) — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=no
+SERIE: ¿Quién gana?
+EPISODIO: 2
+RESUMEN: Loki engaña la muerte, crea ilusiones masivas y sobrevive a la decapitación; Punisher es un soldado ultra entrenado con armadura Kevlar.
+ESCENA: Loki tiene un método para burlar la muerte y volver a nacer cada vez que muere. inmortal
+ESCENA: Puede crear ilusiones tan realistas que engañan a ciudades enteras y a dioses como Surtur. ilusión
+ESCENA: Punisher es un soldado ultra entrenado, condecorado con la Medalla de Honor y múltiples medallas de valor. entrenado
+ESCENA: Su magia le permite sobrevivir a heridas mortales, como la decapitación a manos de Balder. resistencia
+ESCENA: Su traje de Kevlar bloquea la mayoría de los disparos, pero no es invulnerable a impactos extremos. armadura
+ESCENA: ¿quién saldría vencedor?
+----------------------------------------

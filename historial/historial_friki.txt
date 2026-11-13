@@ -704,3 +704,27 @@ ESCENA: En Themyscira, Thalia le otorga poderes divinos que desaparecen al regre
 ESCENA: Harley traiciona a Ivy y Catwoman, irrumpe en Arkham con la intención de asesinar al Joker. traición
 ESCENA: ¿Redención o venganza para Harley Quinn? elección Porque
 ----------------------------------------
+FECHA: 2026-11-13 22:25:48
+ID_GUION: b484844aabb1ce99d1a8f13d9fcba0f566311b625f0c50b21eea3e0e487de355
+VIDEO_ID: myv5AuhrMRg
+PERSONAJE: Elektra
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Galactus
+TITULO: ¿Quién ganaría en un duelo: Elektra vs Galactus?
+FUENTE: Marvel Comics
+WIKI: Elektra (character) — Abilities and equipment
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 1
+RESUMEN: Elektra, experta asesina con sai, contra Galactus, devorador cósmico; analizamos poderes, debilidades y el veredicto final.
+ESCENA: Galactus podría destruir un Celestial, pero Elektra empuña un sai que amplifica cada golpe.
+ESCENA: Elektra es una asesina entrenada al máximo, capaz de eliminar objetivos sin piedad.
+ESCENA: Domina el ninjutsu, lo que le permite moverse rápido y atacar desde cualquier ángulo.
+ESCENA: Galactus se debilita si pasa mucho tiempo sin alimentarse, abriéndole una ventana de oportunidad.
+ESCENA: Ya fue vencido por un equipo de héroes cuando estaba hambriento, mostrando su vulnerabilidad.
+ESCENA: Puede arrebatar el Poder Cósmico, pero eso no afecta a la destreza mortal de Elektra.
+ESCENA: Su capacidad de recrear mundos muertos y manipular la materia lo hace imbatible en escala cósmica.
+ESCENA: ¿Elektra o Galactus? Porque
+----------------------------------------

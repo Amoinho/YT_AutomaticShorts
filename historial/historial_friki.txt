@@ -771,3 +771,23 @@ ESCENA: Después se encogió, secuestró niños y se alimentó de su miedo para 
 ESCENA: Finalmente Sinestro, poseído por Parallax, masacró a casi todos los Guardianes del Universo.
 ESCENA: ¿Merece su propia película?
 ----------------------------------------
+FECHA: 2026-11-14 21:02:59
+ID_GUION: 6650e360bca9b81da746c649a3d915dca3e82f06f99494aff037178f55f28e92
+VIDEO_ID: 78aTR8q89_4
+PERSONAJE: Doctor Doom
+FORMATO: what_if
+TEMATICA: comics
+TITULO: Doctor Doom: asesino de la Reina Isabel en Marvel 1602
+FUENTE: Marvel Comics (Doctor Doom)
+WIKI: Doctor Doom — Alternate versions
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=si
+SERIE: ¿Qué pasaría si...?
+EPISODIO: 1
+RESUMEN: Doctor Doom asesina a la Reina Isabel, es supervillano Marvel, creado por Lee y Kirby, aparece como archienemigo de los Fantastic Four, y en Doom 2099 intenta imponer orden usando su tecnología.
+ESCENA: Este es Doctor Doom, el villano que mató a la Reina Isabel en el universo Marvel 1602.
+ESCENA: Fue creado por Stan Lee y Jack Kirby, debutando en Fantastic Four #5 en 1962.
+ESCENA: Casi al instante se convirtió en el archienemigo de los Fantastic Four.
+ESCENA: En Doom 2099, usa su propia tecnología para imponer orden en un futuro caótico.
+ESCENA: ¿Crees que Doom merecía esa cruzada por el control total? Y recuerda que
+----------------------------------------

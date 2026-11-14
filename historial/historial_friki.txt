@@ -750,3 +750,24 @@ ESCENA: Su magia le permite sobrevivir a heridas mortales, como la decapitación
 ESCENA: Su traje de Kevlar bloquea la mayoría de los disparos, pero no es invulnerable a impactos extremos. armadura
 ESCENA: ¿quién saldría vencedor?
 ----------------------------------------
+FECHA: 2026-11-14 07:41:09
+ID_GUION: ca7403d30cb3d33186b55ed7e3267155504bf101d97e00c985ff9f1825f430c4
+VIDEO_ID: 1FDs1eJegXw
+PERSONAJE: Parallax
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Parallax: el villano que encarna el miedo y devora niños
+FUENTE: DC Comics – Green Lantern series
+WIKI: Parallax (character) — Fictional character biography / DC Rebirth || Parallax (character) — Fictional character biography || Parallax (character) — Fictional character biography / The New 52
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=no
+SERIE: Personajes olvidados
+EPISODIO: 3
+RESUMEN: Parallax encarna el miedo, Jordan se vuelve villano, reescribe historia, secuestra niños, Sinestro mata Guardianes.
+ESCENA: Este es Parallax, el villano de DC capaz de encarnar el miedo absoluto.
+ESCENA: Todo empezó cuando Hal Jordan, tras destruir la Ciudad Costera, tomó el nombre Parallax.
+ESCENA: Luego intentó reescribir la historia para evitar la destrucción de Coast City usando energía crónica.
+ESCENA: Después se encogió, secuestró niños y se alimentó de su miedo para recuperar poder.
+ESCENA: Finalmente Sinestro, poseído por Parallax, masacró a casi todos los Guardianes del Universo.
+ESCENA: ¿Merece su propia película?
+----------------------------------------

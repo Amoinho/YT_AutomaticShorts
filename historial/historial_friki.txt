@@ -791,3 +791,25 @@ ESCENA: Casi al instante se convirtió en el archienemigo de los Fantastic Four.
 ESCENA: En Doom 2099, usa su propia tecnología para imponer orden en un futuro caótico.
 ESCENA: ¿Crees que Doom merecía esa cruzada por el control total? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-14 22:38:54
+ID_GUION: 2daeac34e739da8072a859baaf72c66f4bc663b5b0196cce46c2f2cf0ea2b3fd
+VIDEO_ID: t1YLQ1wSHJg
+PERSONAJE: Batman Who Laughs
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: El Batman que Ríe: la versión más oscura del Caballero
+FUENTE: DC Comics, Dark Days: The Casting (2018) and Batman Who Laughs series
+WIKI: The Batman Who Laughs — Publication history
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=no
+SERIE: Datos que nadie sabe
+EPISODIO: 6
+RESUMEN: Versión malvada del Batman, sin código de matar, debut en Dark Days, creado por Snyder y Capullo, inspirado por toxina Joker, comic bestseller 2019.
+ESCENA: Esta versión del Batman lleva la toxina del Joker y destruye la moral.
+ESCENA: A diferencia del Batman tradicional, él no sigue ningún código que prohíba matar en Gotham.
+ESCENA: Su primera aparición fue en Dark Days: The Casting, marcando su llegada al universo DC.
+ESCENA: El personaje fue creado por el escritor Scott Snyder y el artista Greg Capullo.
+ESCENA: Snyder lo describió como la peor pesadilla del Batman hecha realidad.
+ESCENA: En enero de 2019, su segunda edición fue el cómic más vendido en EE.UU.
+ESCENA: ¿Matar o no matar? Código o Sin código.
+----------------------------------------

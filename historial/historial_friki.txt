@@ -813,3 +813,24 @@ ESCENA: Snyder lo describió como la peor pesadilla del Batman hecha realidad.
 ESCENA: En enero de 2019, su segunda edición fue el cómic más vendido en EE.UU.
 ESCENA: ¿Matar o no matar? Código o Sin código.
 ----------------------------------------
+FECHA: 2026-11-15 23:02:51
+ID_GUION: a220b9ec55097d2decf7124ef1e9f2ab66a55d883e1107591151c40fa4040b34
+VIDEO_ID: XQK-vD3DDzc
+PERSONAJE: Nightwing
+FORMATO: version_rota
+TEMATICA: comics
+TITULO: Nightwing: El dispositivo que despojó a 90% de los superpoderes
+FUENTE: DC Comics
+WIKI: Dick Grayson — Other versions / Kingdom Come (Post-Infinite Crisis Earth 22) || Dick Grayson — Other versions / Nightwing: The New Order || Dick Grayson — Other versions / Batman Beyond || Dick Grayson — Other versions / JLA: The Nail and JLA: Another Nail || Dick Grayson — Other versions / Flashpoint || Dick Grayson — Other versions / Injustice: Gods Among Us
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta_sub; bucle=si
+SERIE: Cómics oscuros
+EPISODIO: 4
+RESUMEN: Nightwing desactiva un dispositivo que quita poderes al 90 % de los superhumanos, su identidad es revelada, lidera Los Cruzados, cría a Jake con poderes de Starfire, apoya restaurar poderes y muere torturado por Joker.
+ESCENA: Nightwing activó un dispositivo que quitó poderes al 90 % de los superhumanos.
+ESCENA: Pero lo peor vino después: su identidad fue revelada y lo aclamaron como héroe.
+ESCENA: Así que lideró la fuerza gubernamental Los Cruzados, cazando a los dotados.
+ESCENA: Y entonces crió a su hijo Jake, que heredó los poderes de Starfire.
+ESCENA: Hasta que decidió apoyar la restauración de los superpoderes prohibidos para salvar a la humanidad.
+ESCENA: ¿Preferirías que Nightwing depodere o que muera? Y ojo, porque
+----------------------------------------

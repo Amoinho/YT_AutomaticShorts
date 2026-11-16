@@ -834,3 +834,25 @@ ESCENA: Y entonces crió a su hijo Jake, que heredó los poderes de Starfire.
 ESCENA: Hasta que decidió apoyar la restauración de los superpoderes prohibidos para salvar a la humanidad.
 ESCENA: ¿Preferirías que Nightwing depodere o que muera? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-16 08:05:38
+ID_GUION: 88d5317da557c5ecb9a4936f176a15f261d17fbda45a2cf853fb91dacf5df316
+VIDEO_ID: ivNy_h146tE
+PERSONAJE: Ra's al Ghul
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Doomsday
+TITULO: ¿Quién gana: Ra's al Ghul vs Doomsday?
+FUENTE: DC Comics (Batman #232, Superman: The Man of Steel #18)
+WIKI: Ra's al Ghul — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=no
+SERIE: ¿Quién gana?
+EPISODIO: 3
+RESUMEN: Ra's cura heridas con Lazarus Pits, Doomsday regenera y evoluciona, absorbe energía y puede transferir su alma.
+ESCENA: El monstruo que acabó con Superman está listo para enfrentarse al inmortal maestro de la Lanza de Lazarus.
+ESCENA: Ra's al Ghul sobrevive a cualquier herida gracias a los Pozos de Lázaro que lo curan al instante.
+ESCENA: Doomsday renace y evoluciona, volviéndose inmune a cualquier ataque que antes lo derrotó.
+ESCENA: Además, absorbe energía de sus oponentes y la devuelve con fuerza devastadora.
+ESCENA: Ra's puede mover su alma a otro cuerpo, asegurando su continuidad aunque el Pozo falle.
+ESCENA: ¿Ra's al Ghul o Doomsday?
+----------------------------------------

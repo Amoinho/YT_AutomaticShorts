@@ -878,3 +878,24 @@ ESCENA: En el futuro 2099, la Goblin es Jennifer D'Angelo, pero el Doctor Octopu
 ESCENA: Al principio, la Goblin se revela como infiltrada de Kasey, añadiendo traición al conflicto.
 ESCENA: ¿Te imaginas al Goblin enfrentando a Galactus? ¿Sí o no? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-17 09:21:07
+ID_GUION: d4a88bbc1706560dda0a58ed5ff4c6065069d3bfeb3167e5e1b6c241de598001
+VIDEO_ID: LBBmqxyzhTE
+PERSONAJE: Joel Miller
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Joel Miller: ¿Sacrificaría a la humanidad por Ellie?
+FUENTE: The Last of Us video game series
+WIKI: Joel (The Last of Us) — Creation
+MONTAJE: v5
+VARIANTES: largo=corto; cta=nada; bucle=no
+SERIE: Secretos gamer
+EPISODIO: 11
+RESUMEN: Joel fue elegido tras intensa química, su soledad impulsa su cariño por Tess, inspirado en Llewelyn Moss, y su muerte fue cambiada a un palo de golf.
+ESCENA: Sacrificio Joel está dispuesto a entregar a toda la humanidad por Ellie.
+ESCENA: Casting El estudio tardó más eligiendo a Troy Baker para Joel que para Ellie, por su química.
+ESCENA: Soledad Baker persuadió al director a que Joel mostrara afecto por Tess, impulsado por su soledad.
+ESCENA: Inspiración La personalidad original de Joel se basó en Llewelyn Moss de No Country for Old Men.
+ESCENA: Golf La muerte de Joel casi fue con un cuchillo, pero cambiaron a un palo de golf para hacerlo menos asociado a Ellie.
+ESCENA: ¿Salvaría a la humanidad o a Ellie?
+----------------------------------------

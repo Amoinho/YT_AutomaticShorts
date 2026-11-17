@@ -899,3 +899,24 @@ ESCENA: Inspiración La personalidad original de Joel se basó en Llewelyn Moss 
 ESCENA: Golf La muerte de Joel casi fue con un cuchillo, pero cambiaron a un palo de golf para hacerlo menos asociado a Ellie.
 ESCENA: ¿Salvaría a la humanidad o a Ellie?
 ----------------------------------------
+FECHA: 2026-11-17 18:16:06
+ID_GUION: 2f222ae0aa56e52424c0dfca423e5f2112a013f181258b312282375a89ba27ab
+VIDEO_ID: ZzyWaDLQ4Tg
+PERSONAJE: Kitty Pryde
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: Kitty Pryde: bisexual, poseída y ex-Excalibur
+FUENTE: Marvel Comics (varios títulos, 1980-2023)
+WIKI: Kitty Pryde — Publication history / 2020s: Krakoa and From the Ashes || Kitty Pryde — Publication history / 1980s and 1990s: Creation and introduction || Kitty Pryde — Publication history / 2000s and 2010s
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta_sub; bucle=si
+SERIE: Datos que nadie sabe
+EPISODIO: 7
+RESUMEN: Kitty es bisexual, fue poseída por su futuro, nombrada por una compañera, se unió a Excalibur y se retiró.
+ESCENA: ¡Kitty Pryde es bisexual! Nadie lo sabía hasta 2020.
+ESCENA: En Days of Future Past su futuro la posee y viaja en el tiempo.
+ESCENA: Su debut fue una orden editorial para crear una escuela de mutantes.
+ESCENA: John Byrne tomó su nombre de una compañera de la Alberta College of Art.
+ESCENA: A principios de los 2000, se retiró parcialmente y desapareció del foco.
+ESCENA: ¿Aceptas su bisexualidad, sí o no? Y es que
+----------------------------------------

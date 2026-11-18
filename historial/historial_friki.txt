@@ -920,3 +920,24 @@ ESCENA: John Byrne tomó su nombre de una compañera de la Alberta College of Ar
 ESCENA: A principios de los 2000, se retiró parcialmente y desapareció del foco.
 ESCENA: ¿Aceptas su bisexualidad, sí o no? Y es que
 ----------------------------------------
+FECHA: 2026-11-18 01:07:16
+ID_GUION: 70efc8ec688499d95b8af7a3aa8252ca94a10497e30a3f2c0301d29a15cfcc47
+VIDEO_ID: nciG7AcBEnE
+PERSONAJE: Mario
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: Los secretos más locos del origen de Mario
+FUENTE: Wikipedia – Mario (video game character)
+WIKI: Mario — Concept and creation / Voice acting || Mario — Legacy || Mario — Concept and creation / Name
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta_sub; bucle=si
+SERIE: Secretos gamer
+EPISODIO: 12
+RESUMEN: Mario recibió su nombre de un arrendador, una audición caótica, un monólogo absurdo, récord Guinness y su retiro en 2023.
+ESCENA: El futuro de Mario casi se pierde: los directores estaban a punto de cerrar la noche cuando él llegó.
+ESCENA: Le dieron la consigna de ser plomero italiano de Brooklyn, y el resto fue improvisación.
+ESCENA: En vez de la frase típica, soltó una charla absurda sobre pizza, spaghetti y lasaña.
+ESCENA: Ese caos le dio un récord: Guinness lo nombró con más papeles del mismo personaje.
+ESCENA: Y en 2023 Nintendo confirmó su retiro, cerrando una era de voz legendaria.
+ESCENA: ¿Fin de la voz original o nuevo comienzo? Porque
+----------------------------------------

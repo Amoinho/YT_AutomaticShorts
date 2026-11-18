@@ -962,3 +962,26 @@ ESCENA: En esa fase, borró la conciencia de Beast Boy mientras él se convertí
 ESCENA: Finalmente, como Unkindness, robó los poderes de Shazam y amenazó al cosmos entero.
 ESCENA: ¿Prefieres a la Reina Oscura o a la Unkindness? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-18 21:46:34
+ID_GUION: 22f0e9f3b60c5b637ae7c05b1c2b9ca546c3f3e263a845a2bc5a98062c8f9806
+VIDEO_ID: VYJXPO8jCyo
+PERSONAJE: Left 4 Dead 2
+FORMATO: vj_desarrollo
+TEMATICA: videojuegos
+TITULO: El secreto del código "Carnation" que salvó Left 4 Dead 2
+FUENTE: Wikipedia article on Left 4 Dead 2 (development)
+WIKI: Left 4 Dead 2 — Development
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=no
+SERIE: Secretos gamer
+EPISODIO: 13
+RESUMEN: Código Carnation, rehacer el juego, descartar el Leaker, 24 000 variaciones de Infected, reducir memoria 50 %, agua del Swamp Fever guiaba jugadores.
+ESCENA: Este es Left 4 Dead 2, cuyo proyecto se ocultó bajo el nombre en clave Carnation.
+ESCENA: El primer Left 4 Dead salió apresurado, quedando en un estado tan malo que nadie quería arreglarlo.
+ESCENA: En vez de parchear, el equipo decidió reconstruir todo como un juego nuevo para evitar los errores.
+ESCENA: Descartaron al Infected llamado Leaker, que podía disparar limo y auto-detonarse, pero daría tiempo a los supervivientes.
+ESCENA: Lograron que un solo modelo de Infected tenga 24 000 variaciones de cara, ropa y heridas.
+ESCENA: Gracias a esas variaciones, el uso de memoria del Infected se redujo un 50 %, salvando el proyecto.
+ESCENA: Para que no se perdieran en el pantano, añadieron corrientes de agua que guiaban a los jugadores, una solución visual que quedó legendaria.
+ESCENA: ¿El nombre en clave o la reducción de memoria salvó al juego? Código o Memoria
+----------------------------------------

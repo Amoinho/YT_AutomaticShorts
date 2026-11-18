@@ -941,3 +941,24 @@ ESCENA: Ese caos le dio un récord: Guinness lo nombró con más papeles del mis
 ESCENA: Y en 2023 Nintendo confirmó su retiro, cerrando una era de voz legendaria.
 ESCENA: ¿Fin de la voz original o nuevo comienzo? Porque
 ----------------------------------------
+FECHA: 2026-11-18 08:39:26
+ID_GUION: 9c52d13d9547834163ebf89f8baee76e155c7a276a7c8b4770337de24dc29e29
+VIDEO_ID: C-a7-ZLxusI
+PERSONAJE: Raven
+FORMATO: version_rota
+TEMATICA: comics
+TITULO: Raven: La versión más rota y su ascenso a la Reina Oscura
+FUENTE: DC Comics
+WIKI: Raven (DC Comics) — Other versions || Raven (DC Comics) — Other versions / Alternate reality versions
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=si
+SERIE: Cómics oscuros
+EPISODIO: 5
+RESUMEN: Dark Raven consigue el Helmet of Hate, atrapa a Trigon y al Spectre, se vuelve Doctor Hate, borra la conciencia de Beast Boy y, como Unkindness, roba los poderes de Shazam.
+ESCENA: Esta es Dark Raven, la mitad demoníaca que se alzó como la Reina Oscura del destino.
+ESCENA: Primero, obtuvo el Helmet de Odio, la antítesis del famoso Helmet of Fate.
+ESCENA: Con él, atrapó a los demás hijos de Trigon y al Spectre para multiplicar su Power.
+ESCENA: En esa fase, borró la conciencia de Beast Boy mientras él se convertía en Starro.
+ESCENA: Finalmente, como Unkindness, robó los poderes de Shazam y amenazó al cosmos entero.
+ESCENA: ¿Prefieres a la Reina Oscura o a la Unkindness? Y ojo, porque
+----------------------------------------

@@ -985,3 +985,23 @@ ESCENA: Gracias a esas variaciones, el uso de memoria del Infected se redujo un 
 ESCENA: Para que no se perdieran en el pantano, añadieron corrientes de agua que guiaban a los jugadores, una solución visual que quedó legendaria.
 ESCENA: ¿El nombre en clave o la reducción de memoria salvó al juego? Código o Memoria
 ----------------------------------------
+FECHA: 2026-11-19 00:34:58
+ID_GUION: 2ea3f60ee12a1deed16cd78bd8a4e65ba980736f8dfec5ac1b3d3642125c4b12
+VIDEO_ID: V_ABjAFL5AA
+PERSONAJE: Legion
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Legion: el mutante que refabrica la realidad
+FUENTE: Marvel Comics
+WIKI: Legion (Marvel Comics) — Powers and abilities / Personalities || Legion (Marvel Comics) — Fictional character biography / Reign of X || Legion (Marvel Comics) — Fictional character biography / Return || Legion (Marvel Comics) — Fictional character biography
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=no
+SERIE: Personajes olvidados
+EPISODIO: 4
+RESUMEN: Legion, hijo de Xavier, tiene personalidades con poderes únicos, crea Age of X, dobla el espacio-tiempo y trata de borrarse a sí mismo.
+ESCENA: Este es Legion, el mutante de Marvel capaz de refabricar la realidad.
+ESCENA: Legion es el hijo mutante de Charles Xavier y Gabrielle Haller, heredando un poder descontrolado.
+ESCENA: Una de sus personalidades, Origamist, es un sumo que pliega el espacio-tiempo y teletransporta cualquier cosa al instante.
+ESCENA: Cuando se fusiona con The Weaver, Legion puede observar y cambiar todo el tiempo y espacio, y llegó a intentar borrarse a sí mismo borrando su propio nacimiento.
+ESCENA: ¿Merece su propia película: sí o no?
+----------------------------------------

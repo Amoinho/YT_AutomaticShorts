@@ -1005,3 +1005,25 @@ ESCENA: Una de sus personalidades, Origamist, es un sumo que pliega el espacio-t
 ESCENA: Cuando se fusiona con The Weaver, Legion puede observar y cambiar todo el tiempo y espacio, y llegó a intentar borrarse a sí mismo borrando su propio nacimiento.
 ESCENA: ¿Merece su propia película: sí o no?
 ----------------------------------------
+FECHA: 2026-11-19 08:55:26
+ID_GUION: 308764e4cc689f7d80f38d2d8408979ec2a74fd40e91e32259209304dcf94aaf
+VIDEO_ID: x9F6P3F4GKk
+PERSONAJE: Doctor Doom
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Iron Man
+TITULO: ¿Quién ganaría? Doctor Doom vs Iron Man
+FUENTE: Marvel Comics
+WIKI: Doctor Doom — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 4
+RESUMEN: Doom segundo en torneo mágico, armadura casi indestructible, magia tibetana, Iron Man prótesis hackeada, armadura Extremis, Doom absorbe energía y controla tecnología.
+ESCENA: Doctor Doom quedó segundo en el torneo mágico del Aged Genghis. MAGIA
+ESCENA: Su armadura casi indestructible lo protege de cualquier manipulación, incluso de Stark. ARMADURA
+ESCENA: Iron Man depende de una prótesis hackeada que le causó daño neurológico temporal. PROTESIS
+ESCENA: Luego, el virus Extremis le dio una armadura biológica controlada mentalmente. EXTREMIS
+ESCENA: Doom puede absorber energía y manipular tecnología, superando los sistemas de Stark. ENERGÍA
+ESCENA: ¿Quién ganaría en este duelo mortal de verdad? Y ojo, porque
+----------------------------------------

@@ -1027,3 +1027,25 @@ ESCENA: Luego, el virus Extremis le dio una armadura biológica controlada menta
 ESCENA: Doom puede absorber energía y manipular tecnología, superando los sistemas de Stark. ENERGÍA
 ESCENA: ¿Quién ganaría en este duelo mortal de verdad? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-19 21:59:19
+ID_GUION: 6ac38e909d3179f465b4934cf59107832641ae8fa650cef349e724c095be6462
+VIDEO_ID: lPjLzabATGk
+PERSONAJE: Lobo
+FORMATO: oscuro
+TEMATICA: comics
+TITULO: Lobo: la bomba, Santa y su caída final
+FUENTE: DC Comics
+WIKI: Lobo (character) — Fictional character biography / DC Rebirth || Lobo (character) — Fictional character biography / Crossovers || Lobo (character) — Fictional character biography / Li'l Lobo || Lobo (character) — Fictional character biography
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=no
+SERIE: Cómics oscuros
+EPISODIO: 6
+RESUMEN: Batman bombea a Lobo, él se une a la Liga, mata a Santa, pelea con la Authority, mata a Dawg y termina obeso en un carnaval.
+ESCENA: La cabeza de Lobo explotó cuando Batman le plantó una bomba.
+ESCENA: Batman lo hizo para liberarlo del control de Maxwell Lord. LIBERACIÓN
+ESCENA: En un cómic, Lobo mató a Santa Claus sin piedad. MORDIDA
+ESCENA: Después, la muerte de Santa lo llevó a pelear contra la Authority. ENFRENTAMIENTO
+ESCENA: Incluso aplastó a su propio perro Dawg, diciendo que no era suyo. TRAICIÓN
+ESCENA: Al final, quedó obeso, trabajando como atracción de carnaval grotesca. DECADENCIA
+ESCENA: ¿Redención o destrucción?
+----------------------------------------

@@ -1049,3 +1049,26 @@ ESCENA: Incluso aplastó a su propio perro Dawg, diciendo que no era suyo. TRAIC
 ESCENA: Al final, quedó obeso, trabajando como atracción de carnaval grotesca. DECADENCIA
 ESCENA: ¿Redención o destrucción?
 ----------------------------------------
+FECHA: 2026-11-20 00:46:04
+ID_GUION: 31ef917a1791d741d3211ea4a7e66eb617291a4a30fb53b937a4e0719faa9d8d
+VIDEO_ID: V_Ui4WUrdbw
+PERSONAJE: Morbius
+FORMATO: nicho
+TEMATICA: comics
+TITULO: Morbius: el vampiro que transformó a Blade en undead
+FUENTE: Marvel Comics
+WIKI: Morbius — Powers and abilities || Morbius — Publication history / 1990s anti-hero
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=si
+SERIE: Personajes olvidados
+EPISODIO: 5
+RESUMEN: Morbius debutó como enemigo de Spider-Man, posee fuerza de dos toneladas, curación rápida, hipnosis, contagia mutaciones y se volvió líquido con sangre Lilin.
+ESCENA: Este es Morbius, el vampiro de Marvel que convirtió a Blade en un verdadero undead.
+ESCENA: Todo empezó cuando Morbius apareció por primera vez como un trágico enemigo de Spider-Man en 1971.
+ESCENA: Descubrió que posee FUERZA sobrehumana, capaz de levantar casi dos toneladas sin esfuerzo.
+ESCENA: Su capacidad de curación avanza rápido: balas desaparecen en horas y heridas graves en días.
+ESCENA: Además, domina la HIPNOSIS psíquica, manipulando mentes y borrando recuerdos al instante.
+ESCENA: Su mordida contagia una mutación vampírica, creando seres con fuerza y sed de sangre, pero sin sus poderes.
+ESCENA: En un momento, sangre Lilin lo volvió LÍQUIDO, permitiéndole atravesar paredes como masa gelatinosa.
+ESCENA: ¿Merece su propia película: sí o no? Y es que
+----------------------------------------

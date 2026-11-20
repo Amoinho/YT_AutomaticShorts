@@ -1072,3 +1072,25 @@ ESCENA: Su mordida contagia una mutación vampírica, creando seres con fuerza y
 ESCENA: En un momento, sangre Lilin lo volvió LÍQUIDO, permitiéndole atravesar paredes como masa gelatinosa.
 ESCENA: ¿Merece su propia película: sí o no? Y es que
 ----------------------------------------
+FECHA: 2026-11-20 08:42:29
+ID_GUION: 3801e867afdbe5a14a85ccac45c66197184fcf3daa4e7c2f54968d1fd8bbc065
+VIDEO_ID: PTSSVhIfMgY
+PERSONAJE: Donkey Kong Bananza
+FORMATO: vj_curiosidades
+TEMATICA: videojuegos
+TITULO: King K. Rool regresa en Donkey Kong Bananza
+FUENTE: Wikipedia – Donkey Kong Bananza
+WIKI: Donkey Kong Bananza — Development / Story || Donkey Kong Bananza — Development / Music || Donkey Kong Bananza — Development / Game design
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta_sub; bucle=si
+SERIE: Secretos gamer
+EPISODIO: 14
+RESUMEN: King K. Rool vuelve como villano, Pauline tiene 13 años, 229 pistas, transformación en cebra, Void Kong creado y remix del DK Rap peor canción.
+ESCENA: Este es King K. Rool, vuelve como villano principal en Bananza
+ESCENA: Pero lo extraño es que Pauline ahora tiene solo trece años, una niña guiando a DK
+ESCENA: Y la música es gigante: 229 piezas que suman ocho horas y treinta y seis minutos
+ESCENA: Además, DK puede transformarse en una cebra musculosa, idea sacada de arte conceptual
+ESCENA: Al principio planearon a Void Kong, un minero malvado, como villano principal
+ESCENA: Y el remix del famoso DK Rap lo catalogan como la peor canción rap ever
+ESCENA: ¿Prefieres a King K. Rool o a Void Kong? Porque
+----------------------------------------

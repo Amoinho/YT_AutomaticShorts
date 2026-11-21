@@ -1138,3 +1138,26 @@ ESCENA: Sin embargo, el fuego hiere gravemente a Venom, debilitándolo rápidame
 ESCENA: Su capacidad de volverse totalmente invisible le permite atacar sin ser visto, INVISIBILIDAD.
 ESCENA: ¿Venom o Spider-Man? Y es que
 ----------------------------------------
+FECHA: 2026-11-21 23:34:07
+ID_GUION: 8c3fe751f8bbc4d48ea2fa2da2b6a07a9333bcf950be73a30466d0f8ca4c3695
+VIDEO_ID: vuDESby_nXA
+PERSONAJE: Miles Morales
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: Los datos más locos de Miles Morales, el Spider-Man latino
+FUENTE: Marvel Comics (cómics y material oficial)
+WIKI: Miles Morales — Publication history / Creation || Miles Morales — Publication history / 2010s || Miles Morales — Publication history / 2020s
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta_sub; bucle=si
+SERIE: Datos que nadie sabe
+EPISODIO: 8
+RESUMEN: Miles descubre que su padre y tío eran ladrones, su creación estuvo ligada a Obama, inspirado por Donald Glover, es el segundo Spider-Man latino, cruzó al universo 616, su traje negro con rojo y sneakers de aniversario.
+ESCENA: Este es Miles Morales, el Spider-Man que descubrió que su padre y su tío eran ladrones.
+ESCENA: La idea de un Spider-Man afro-americano surgió justo antes de la elección de Obama en 2008.
+ESCENA: Brian Michael Bendis diseñó a Miles inspirado en el actor Donald Glover de la serie Community.
+ESCENA: Miles es el segundo Spider-Man latino, después de Miguel O'Hara de Spider-Man 2099.
+ESCENA: Cuando el universo Ultimate fue aniquilado, Miles fue trasladado al universo 616.
+ESCENA: Sara Pichelli le dio a Miles un traje mayormente negro con telarañas rojas y logo rojo.
+ESCENA: Para su décimo aniversario, el traje tomó ideas de Into the Spider-Verse y añadió sus sneakers característicos.
+ESCENA: ¿Cuál de sus trajes te parece más loco? Porque
+----------------------------------------

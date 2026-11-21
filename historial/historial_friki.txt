@@ -1094,3 +1094,25 @@ ESCENA: Al principio planearon a Void Kong, un minero malvado, como villano prin
 ESCENA: Y el remix del famoso DK Rap lo catalogan como la peor canción rap ever
 ESCENA: ¿Prefieres a King K. Rool o a Void Kong? Porque
 ----------------------------------------
+FECHA: 2026-11-21 00:06:29
+ID_GUION: a9cfe01f8a5cecda85cb0dec68a5846f116329de340e4bd1d392c5633eba3159
+VIDEO_ID: JtYub9NjGYo
+PERSONAJE: Iron Man
+FORMATO: oscuro
+TEMATICA: comics
+TITULO: El momento en que Iron Man casi muere por su propia armadura
+FUENTE: Marvel Comics (Iron Man series)
+WIKI: Iron Man — Fictional character biography
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=si
+SERIE: Cómics oscuros
+EPISODIO: 7
+RESUMEN: Iron Man paralizado, prótesis hackeada, alcoholismo, Iron Monger, control de Immortus, mente alterada por Bruja Escarlata, lucha contra justicia predestinada.
+ESCENA: Tony recibe un disparo en la columna, queda paralizado y necesita una nueva prótesis. parálisis
+ESCENA: La prótesis es hackeada, controla su cuerpo y le produce daño neurológico que casi lo mata. hackeo
+ESCENA: El estrés lo lleva a beber, desarrolla alcoholismo y pierde el control de su vida. alcoholismo
+ESCENA: Su rival Obadiah Stane se viste de Iron Monger, enfrenta a Tony y es derrotado. IronMonger
+ESCENA: El señor del tiempo Immortus controla a Stark y lo vuelve malvado por un tiempo. control
+ESCENA: La Bruja Escarlata manipula su mente, lo vuelve borracho en la ONU y lo arruina. BrujaEscarlata
+ESCENA: Al final, ¿prefieres su redención o su caída? decisión Y recuerda que
+----------------------------------------

@@ -1116,3 +1116,25 @@ ESCENA: El señor del tiempo Immortus controla a Stark y lo vuelve malvado por u
 ESCENA: La Bruja Escarlata manipula su mente, lo vuelve borracho en la ONU y lo arruina. BrujaEscarlata
 ESCENA: Al final, ¿prefieres su redención o su caída? decisión Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-21 08:22:49
+ID_GUION: e657fb945bc92507467a3f669e9b97be204b9e2cd2f9edc2256c9f493484d81b
+VIDEO_ID: se5MY6QXgqk
+PERSONAJE: Venom
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Spider-Man
+TITULO: ¿Quién gana: Venom inmune al sentido arácnido o Spider-Man?
+FUENTE: Marvel Comics (Venom and Spider-Man entries, Wikipedia)
+WIKI: Venom (character) — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 5
+RESUMEN: Venom es inmune al sentido arácnido, más fuerte y puede volverse invisible; Spider-Man tiene sentido arácnido, ingenio y lanzatelarañas; fuego debilita a Venom; la decisión final recae en su invisibilidad.
+ESCENA: Venom es el único que el sentido arácnido de Spider-Man no percibe, VENOM.
+ESCENA: Su tamaño colosal y fuerza bruta superan a la de Spider-Man, FUERZA.
+ESCENA: Spider-Man cuenta con su sentido arácnido, que anticipa ataques, SENTIDO.
+ESCENA: Sin embargo, el fuego hiere gravemente a Venom, debilitándolo rápidamente, FUEGO.
+ESCENA: Su capacidad de volverse totalmente invisible le permite atacar sin ser visto, INVISIBILIDAD.
+ESCENA: ¿Venom o Spider-Man? Y es que
+----------------------------------------

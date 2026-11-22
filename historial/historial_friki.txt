@@ -1184,3 +1184,25 @@ ESCENA: Fury entonces lo convenció de unirse a una unidad de operaciones negras
 ESCENA: Así, Blade pasó de ser prisionero a pieza clave de la ofensiva contra la horda vampírica, cambiando el destino del conflicto.
 ESCENA: ¿Confiar en Blade o seguir desconfiando? Y es que
 ----------------------------------------
+FECHA: 2026-11-22 13:53:23
+ID_GUION: 51c4789a5783b36aab985780568286faaf8eaa549b076cbe5c393e558146538c
+VIDEO_ID: oXAHHq4teYg
+PERSONAJE: Loki
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Superman
+TITULO: ¿Quién gana: Loki o Superman?
+FUENTE: Marvel Comics and DC Comics
+WIKI: Loki (Marvel Comics) — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta_sub; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 6
+RESUMEN: Loki sobrevive a la decapitación, manipula ilusiones y magia; Superman sufre a la magia y kryptonita.
+ESCENA: Loki logró sobrevivir a la decapitación, ¿qué pasaría contra Superman?
+ESCENA: Pero lo peor vino después: Loki puede proyectar su mente a distancia, atravesando dimensiones. proyección
+ESCENA: El problema: esa misma magia lo hace inmune a ataques que drenan energía, como los de Rogue. inmunidad
+ESCENA: Hasta que llegamos a Superman, quien no tiene defensa contra la magia y sufre como cualquier humano. vulnerable
+ESCENA: Y hay algo peor: la kryptonita verde anula su fuerza, dejándolo indefenso ante un truco mágico. kryptonita
+ESCENA: ¿Loki o Superman? Y recuerda que
+----------------------------------------

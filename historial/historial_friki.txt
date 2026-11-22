@@ -1206,3 +1206,24 @@ ESCENA: Hasta que llegamos a Superman, quien no tiene defensa contra la magia y 
 ESCENA: Y hay algo peor: la kryptonita verde anula su fuerza, dejándolo indefenso ante un truco mágico. kryptonita
 ESCENA: ¿Loki o Superman? Y recuerda que
 ----------------------------------------
+FECHA: 2026-11-22 22:12:50
+ID_GUION: 9e3484a845e328f4363eb39eacba738f7b008c263e35df94f39fed0d071c53b2
+VIDEO_ID: z2jgPpOcNUc
+PERSONAJE: Beast
+FORMATO: debilidad
+TEMATICA: comics
+TITULO: Beast y su debilidad más extraña: feromonas y furia
+FUENTE: Marvel Comics
+WIKI: Beast (Marvel Comics) — Powers and abilities / Anthropoid/Simian physique || Beast (Marvel Comics) — Powers and abilities / Feline physique || Beast (Marvel Comics) — Powers and abilities / Genius-level intellect || Beast (Marvel Comics) — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta_sub; bucle=no
+SERIE: Datos que nadie sabe
+EPISODIO: 9
+RESUMEN: Beast puede emitir feromonas, perdió curación, sufre berserker, fuerza vs intelecto, mutación felina daña salud, pierde destreza.
+ESCENA: Este es Beast, el mutante que puede provocar atracción con feromonas.
+ESCENA: La furia descontrolada lo volvía un monstruo en combate, sin poder frenar la rabia.
+ESCENA: Al ser tocado por Pestilencia, su fuerza se disparó mientras su brillante mente decayó.
+ESCENA: La mutación felina posterior dañó su salud, obligándolo a buscar estabilización.
+ESCENA: Además perdió la destreza de sus manos, dejando el guitarra y pasando a tocar la batería.
+ESCENA: Al final, ¿su mayor debilidad es física o mental?
+----------------------------------------

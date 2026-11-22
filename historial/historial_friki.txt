@@ -1227,3 +1227,26 @@ ESCENA: La mutación felina posterior dañó su salud, obligándolo a buscar est
 ESCENA: Además perdió la destreza de sus manos, dejando el guitarra y pasando a tocar la batería.
 ESCENA: Al final, ¿su mayor debilidad es física o mental?
 ----------------------------------------
+FECHA: 2026-11-22 23:42:13
+ID_GUION: e7e569dcae02912cb5c35d9752353fb61e4e29cc6c98bf98a1f2ea9abfae4574
+VIDEO_ID: Z3nrBxH3oz8
+PERSONAJE: Carnage
+FORMATO: curiosidades
+TEMATICA: comics
+TITULO: El origen secreto de Carnage y su nombre mortal
+FUENTE: The Amazing Spider-Man #361 (1992) / Marvel Comics
+WIKI: Carnage (character) — Conception and creation
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=no
+SERIE: Datos que nadie sabe
+EPISODIO: 10
+RESUMEN: Stan Lee nombró a Cletus Kasady, los escritores evitaron remplazar a Venom, cambió de Chaos a Ravage y quedó Carnage, versión oscura del simbionte, habla en primera persona.
+ESCENA: Este es Carnage, el villano que Stan Lee nombró Cletus Kasady, el psicópata.
+ESCENA: Los escritores no querían remplazar a Venom, así que crearon a Carnage desde cero.
+ESCENA: Inicialmente lo llamaron "Chaos", pero otro estudio ya usaba ese nombre.
+ESCENA: Después consideraron "Ravage", pero lo descartaron al saber que salía Ravage 2099.
+ESCENA: Finalmente el asistente editorial Eric Fein propuso el nombre final: Carnage para el nuevo villano.
+ESCENA: El simbionte de Carnage es una versión más oscura y violenta de Venom.
+ESCENA: Su vínculo es tan total que habla en primera persona, diciendo "Yo" en vez de "nosotros".
+ESCENA: ¿Carnage o Venom, quién es el verdadero monstruo?
+----------------------------------------

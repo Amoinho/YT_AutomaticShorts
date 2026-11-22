@@ -1161,3 +1161,26 @@ ESCENA: Sara Pichelli le dio a Miles un traje mayormente negro con telarañas ro
 ESCENA: Para su décimo aniversario, el traje tomó ideas de Into the Spider-Verse y añadió sus sneakers característicos.
 ESCENA: ¿Cuál de sus trajes te parece más loco? Porque
 ----------------------------------------
+FECHA: 2026-11-22 08:09:21
+ID_GUION: 53b74b3f0d686c4e4b41cd91144f9f37385847628ea88ae35426d97f107f38d9
+VIDEO_ID: 7LsZDdfkU9M
+PERSONAJE: Blade
+FORMATO: what_if
+TEMATICA: comics
+TITULO: Blade encarcelado y usado contra vampiros en Ultimate Marvel
+FUENTE: Marvel Comics – Blade (character) (various issues)
+WIKI: Blade (character) — Other versions / Ultimate Marvel
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta_sub; bucle=si
+SERIE: ¿Qué pasaría si...?
+EPISODIO: 3
+RESUMEN: Blade es encarcelado en el Triskelion, reclutado contra vampiros, liberado durante el asalto, y se le promete Deacon Frost.
+ESCENA: Este es Blade, el cazavampiros que terminó recluido bajo el Triskelion porque nadie confiaba en él.
+ESCENA: Pero lo peor vino después: Nick Fury lo reclutó, junto a otros héroes, para enfrentar una invasión de vampiros.
+ESCENA: El plan vampírico fue orquestado por Anthony, otro cazavampiros convertido, que usó su ingenio para infectar a los superhéroes.
+ESCENA: Mientras tanto, Blade permanecía encerrado, bajo vigilancia, sin poder actuar por su cuenta.
+ESCENA: Cuando los vampiros atacaron el Triskelion, sus guardianes lo liberaron para que luchara contra ellos.
+ESCENA: Fury entonces lo convenció de unirse a una unidad de operaciones negras, prometiéndole al fin capturar a Deacon Frost, el vampiro que le dio su condición.
+ESCENA: Así, Blade pasó de ser prisionero a pieza clave de la ofensiva contra la horda vampírica, cambiando el destino del conflicto.
+ESCENA: ¿Confiar en Blade o seguir desconfiando? Y es que
+----------------------------------------

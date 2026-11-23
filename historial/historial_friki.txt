@@ -1250,3 +1250,24 @@ ESCENA: El simbionte de Carnage es una versión más oscura y violenta de Venom.
 ESCENA: Su vínculo es tan total que habla en primera persona, diciendo "Yo" en vez de "nosotros".
 ESCENA: ¿Carnage o Venom, quién es el verdadero monstruo?
 ----------------------------------------
+FECHA: 2026-11-23 09:15:38
+ID_GUION: 3354c6ae71fb4c9691652fbeeb7e5372d691750a0fd9803c54ce6f4cd9add73c
+VIDEO_ID: PefmaK_hNOU
+PERSONAJE: Mephisto
+FORMATO: absurdo
+TEMATICA: comics
+TITULO: El momento en que Mephisto fue asesinado por su propio hijo
+FUENTE: Marvel Comics (varios cómics, 1985-2022)
+WIKI: Mephisto (Marvel Comics) — Fictional character biography / "Heroes Reborn" || Mephisto (Marvel Comics) — Fictional character biography / One More Day || Mephisto (Marvel Comics) — Fictional character biography / "Siege" || Mephisto (Marvel Comics) — Fictional character biography / Secret Wars II, 1980s and The Infinity Gauntlet || Mephisto (Marvel Comics) — Fictional character biography / "Damnation" || Mephisto (Marvel Comics) — Publication history
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=no
+SERIE: Datos que nadie sabe
+EPISODIO: 11
+RESUMEN: Blackheart mata a Mephisto, Coulson reescribe la realidad, Mephisto cambia la vida de Peter, pacta con Hela y convoca una Council of Red.
+ESCENA: En una pelea épica, Blackheart acabó con Mephisto y se adueñó de su territorio infernal. asesinato
+ESCENA: Pero antes de eso, Phil Coulson hizo un trato con Mephisto, usó el Cubo Pandemonium y borró a los Vengadores de la historia. poder
+ESCENA: Luego, Mephisto salvó a May Parker, pero a cambio alteró la línea de tiempo de Peter y Mary Jane para que nunca se casaran. tiempo
+ESCENA: Y después, el demonio vendió parte de su dominio a Hela, la diosa de la muerte asgardiana, por mil años. pacto
+ESCENA: Al final, Mephisto convocó una "Council of Red" y se presentó ante 615 versiones alternativas suyas para planear la conquista multiversal. concilio
+ESCENA: ¿Héroe o villano?
+----------------------------------------

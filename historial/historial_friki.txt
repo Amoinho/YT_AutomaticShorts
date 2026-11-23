@@ -1271,3 +1271,24 @@ ESCENA: Y después, el demonio vendió parte de su dominio a Hela, la diosa de l
 ESCENA: Al final, Mephisto convocó una "Council of Red" y se presentó ante 615 versiones alternativas suyas para planear la conquista multiversal. concilio
 ESCENA: ¿Héroe o villano?
 ----------------------------------------
+FECHA: 2026-11-23 22:27:09
+ID_GUION: 3c41f97a568a9b1ce6657377dcf3e0856c7eb6a9f6fedc8615b08b42921a8a02
+VIDEO_ID: oW8qDdedsBA
+PERSONAJE: Dante
+FORMATO: vj_secretos
+TEMATICA: videojuegos
+TITULO: Los secretos ocultos de Dante que pocos conocen
+FUENTE: Devil May Cry series (Capcom) and DmC: Devil May Cry (Ninja Theory)
+WIKI: Dante (Devil May Cry) — Designs || Dante (Devil May Cry) — Ninja Theory redesign
+MONTAJE: v5
+VARIANTES: largo=corto; cta=encuesta; bucle=si
+SERIE: Secretos gamer
+EPISODIO: 15
+RESUMEN: Dante sin camisa, diseño 'wild', Devil Trigger de Kaneko, arma Pandora gigante, remake inspirado en The Dark Knight.
+ESCENA: Dante aparece sin camisa bajo su chaqueta, dejando al público boquiabierto. sorpresa
+ESCENA: Kamiya quiso que Dante fuera más "wild" y le dio su chaqueta sin mangas. diseño
+ESCENA: Los formidables Devil Trigger fueron creados por Kazuma Kaneko de Atlus. poder
+ESCENA: La pistola Pandora puede transformarse en algo más grande que el propio Dante. arma
+ESCENA: El nuevo Dante de DmC se inspiró en The Dark Knight de Nolan. reboot
+ESCENA: ¿Prefieres al Dante original o al reinventado por The Dark Knight? Y es que
+----------------------------------------

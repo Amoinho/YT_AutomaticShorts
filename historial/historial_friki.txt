@@ -1315,3 +1315,24 @@ ESCENA: En la segunda serie, Johnny desaparece y lo sustituye Jonatha, su media 
 ESCENA: Jonatha, media hermana de Sioux Storm, busca venganza por la muerte del resto del Cuatro Fantástico.
 ESCENA: ¿Plasma o venganza?
 ----------------------------------------
+FECHA: 2026-11-24 11:07:07
+ID_GUION: ef990b41fc4cbea8a642b863f4ff56b964e56349f510bfbf4b976db9174c0052
+VIDEO_ID: cKtHmbwHTnE
+PERSONAJE: Black Cat
+FORMATO: debilidad
+TEMATICA: comics
+TITULO: La debilidad más absurda de Gata Negra que la destruyó
+FUENTE: Marvel Comics – Black Cat (1990s onward)
+WIKI: Black Cat (Marvel Comics) — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta_sub; bucle=si
+SERIE: Datos que nadie sabe
+EPISODIO: 12
+RESUMEN: Kingpin le dio poder de mala suerte, Strange lo anuló, Tramma lo restauró con ciber-tecnología, y su fuerza olímpica se volvió su ruina.
+ESCENA: Este es Black Cat, la ladrona que puede generar mala suerte a sus rivales.
+ESCENA: Todo empezó cuando el Kingpin la sometió a un experimento que le dio ese poder de probabilidad.
+ESCENA: Pero lo peor vino después: Doctor Strange anuló su mala suerte, dejándola sin su defensa principal.
+ESCENA: Así que Strange le dio habilidades felinas temporales: visión nocturna y garras retráctiles.
+ESCENA: Hasta que Doctor Tramma usó ciber-tecnología para devolverle tanto la mala suerte como sus garras felinas.
+ESCENA: ¿Mala suerte o fuerza felina? Y ojo, porque
+----------------------------------------

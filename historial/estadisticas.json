@@ -1298,6 +1298,12 @@
   "ts": 1795472591.8216188,
   "views": 1709
  },
+ "oW8qDdedsBA": {
+  "comentarios": 0,
+  "likes": 34,
+  "ts": 1795492791.819705,
+  "views": 1010
+ },
  "oXAHHq4teYg": {
   "comentarios": 1,
   "likes": 29,
@@ -1462,7 +1468,27 @@
  },
  "vuDESby_nXA": {
   "comentarios": 0,
+  "compartidos": 0,
+  "curva": [
+   114,
+   108,
+   80,
+   53,
+   41,
+   35,
+   30,
+   26,
+   24,
+   23,
+   18
+  ],
+  "enganche": 0.56,
   "likes": 79,
+  "pct_visto": 46.7,
+  "ret_3s": 109,
+  "ret_ts": 1795492791.9606273,
+  "seg_vistos": 17.0,
+  "subs": 4,
   "ts": 1795472591.8216188,
   "views": 3763
  },

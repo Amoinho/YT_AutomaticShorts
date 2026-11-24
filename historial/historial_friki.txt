@@ -1292,3 +1292,26 @@ ESCENA: La pistola Pandora puede transformarse en algo más grande que el propio
 ESCENA: El nuevo Dante de DmC se inspiró en The Dark Knight de Nolan. reboot
 ESCENA: ¿Prefieres al Dante original o al reinventado por The Dark Knight? Y es que
 ----------------------------------------
+FECHA: 2026-11-24 04:02:06
+ID_GUION: 83e8d6584c355355dd869137a1f76c777044342aa361c51310b91f97062606ca
+VIDEO_ID: CUBAgkHSfzY
+PERSONAJE: Human Torch
+FORMATO: what_if
+TEMATICA: comics
+TITULO: El Human Torch que se volvió plasma vivo
+FUENTE: Marvel Comics (various universes)
+WIKI: Human Torch — Other versions / Marvel Mangaverse || Human Torch — Other versions / Ultimate Marvel
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta_sub; bucle=no
+SERIE: ¿Qué pasaría si...?
+EPISODIO: 4
+RESUMEN: Human Torch nuclear en Ultimate, versión mangá gender-flipped vengativa, origen como android 1939 y su reinvención.
+ESCENA: Este es Johnny Storm, el Human Torch que se volvió plasma vivo tras un experimento fallido.
+ESCENA: Su fuego nace de fusiones nucleares internas, expulsando plasma que arde al contacto.
+ESCENA: Stan Lee y Jack Kirby lo reinventaron, sustituyendo al android Human Torch de 1939.
+ESCENA: El primer Human Torch, un androide, nació en 1939 bajo la pluma de Carl Burgos.
+ESCENA: En el Mangaverse aparecen dos versiones del Human Torch, una en el equipo Megascale.
+ESCENA: En la segunda serie, Johnny desaparece y lo sustituye Jonatha, su media hermana.
+ESCENA: Jonatha, media hermana de Sioux Storm, busca venganza por la muerte del resto del Cuatro Fantástico.
+ESCENA: ¿Plasma o venganza?
+----------------------------------------

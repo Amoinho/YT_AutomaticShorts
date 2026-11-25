@@ -2,17 +2,18 @@ __pycache__/
 *.pyc
 *.tmp
 
-# Archivos temporales del bot (se regeneran en cada ejecución)
-cache/
-video/
+# Archivos temporales del bot (se regeneran en cada ejecución).
+# Con "/" delante: solo las carpetas de la raíz (sin ella, "video/" ignoraba también bot/video/)
+/cache/
+/videos/
 
 # Datos sensibles: nunca en git
-cookies.txt
-token_youtube_b64.txt
+credenciales/cookies.txt
+credenciales/token_youtube_b64.txt
 .env
 
 # Muestras de voz para comparar (no van al repo)
 pruebas_voz/
 
-# Vista previa de la mascota (se regenera con crear_mascota.py; el bot no la usa)
-mascota/preview.png
+# Vista previa de la mascota (se regenera con scripts/crear_mascota.py; el bot no la usa)
+assets/mascota/preview.png

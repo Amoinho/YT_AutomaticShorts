@@ -2,15 +2,15 @@
 """
 Dibuja la mascota del canal: un pingüino gamer (tupé de punta, auriculares y sudadera con rayo) en capas PNG.
 
-  mascota/base.png               cuerpo, cabeza, cara blanca, aletas y mofletes (sin ojos ni pico)
-  mascota/ojos_<estado>.png      normal, cerrados (parpadeo), sorpresa (en los golpes), felices (pregunta final)
-  mascota/boca_<n>.png           el pico: 0 = cerrado ... 3 = muy abierto (sigue el volumen de la voz)
-  mascota/burbuja_fondo.png      fondo redondo (hielo) donde aparece en el vídeo
-  mascota/burbuja_aro.png        aro amarillo de la burbuja
-  mascota/preview.png            todas las combinaciones, para verla de un vistazo
+  assets/mascota/base.png               cuerpo, cabeza, cara blanca, aletas y mofletes (sin ojos ni pico)
+  assets/mascota/ojos_<estado>.png      normal, cerrados (parpadeo), sorpresa (en los golpes), felices (pregunta final)
+  assets/mascota/boca_<n>.png           el pico: 0 = cerrado ... 3 = muy abierto (sigue el volumen de la voz)
+  assets/mascota/burbuja_fondo.png      fondo redondo (hielo) donde aparece en el vídeo
+  assets/mascota/burbuja_aro.png        aro amarillo de la burbuja
+  assets/mascota/preview.png            todas las combinaciones, para verla de un vistazo
 
 Todas las capas tienen el mismo lienzo (512x512) y la misma posición: el bot solo las superpone.
-Se ejecuta una vez (python crear_mascota.py). Para cambiar de mascota basta con sustituir estos PNG por otros del
+Se ejecuta una vez (python scripts/crear_mascota.py). Para cambiar de mascota basta con sustituir estos PNG por otros del
 mismo tamaño (por ejemplo, de un ilustrador) que respeten las posiciones de ojos y boca.
 """
 
@@ -21,7 +21,8 @@ from PIL import Image, ImageDraw, ImageChops
 
 S = 1024        # se dibuja a 1024 px y se reduce a 512: bordes suaves sin dientes de sierra
 FINAL = 512
-CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mascota")
+# scripts/ -> raíz del proyecto -> assets/mascota
+CARPETA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "mascota")
 
 TINTA = (16, 12, 26, 255)
 PLUMAS = (44, 50, 84, 255)           # negro azulado: así el contorno sigue viéndose

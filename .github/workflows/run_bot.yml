@@ -34,17 +34,17 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      # Ya no hace falta apt-get: MoviePy trae su propio FFmpeg y la fuente va en fuentes/
+      # Ya no hace falta apt-get: MoviePy trae su propio FFmpeg y las fuentes van en assets/fuentes/
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Las claves van en el código y el token en token_youtube.pickle (repo privado: sin secrets)
+      # Las claves van en bot/config.py y el token en credenciales/ (repo privado: sin secrets)
       - name: Comprobar credenciales
         run: |
-          if [ ! -f "token_youtube.pickle" ]; then
-            echo "❌ Falta token_youtube.pickle en el repositorio (créalo con obtener_token.py)"
+          if [ ! -f "credenciales/token_youtube.pickle" ]; then
+            echo "❌ Falta credenciales/token_youtube.pickle en el repositorio (créalo con scripts/obtener_token.py)"
             exit 1
           fi
           echo "✅ Credenciales listas"
@@ -52,7 +52,7 @@ jobs:
       - name: Generar y publicar Short
         env:
           PYTHONUNBUFFERED: "1"
-        run: python tiktokauto_friki.py
+        run: python main.py
 
       # Se ejecuta aunque falle el paso anterior: así no se pierden las estadísticas descargadas
       - name: Guardar historial y estadísticas

@@ -4,7 +4,7 @@ A bot that writes, fact-checks, edits and publishes YouTube Shorts about comics 
 with no manual work. It runs the Spanish-language channel
 [**@BrucePingüin**](https://www.youtube.com/@BrucePing%C3%BCin).
 
-So far: **75 videos** and **112,680 views** (since 30 Oct 2026).
+So far: **75 videos** and **300.000 views** 
 
 ## How it works
 

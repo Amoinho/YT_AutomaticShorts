@@ -139,13 +139,14 @@ COOLDOWN_TENDENCIA = 3        # vídeos que deben pasar antes de repetir un tema
 DESCUBRIR_JUEGOS = True       # añade solo al catálogo los videojuegos que entran en lo más visto de es.wikipedia
 DIAS_JUEGO_DESCUBIERTO = 10   # días que sigue en el catálogo un juego descubierto desde la última vez que se vio
 
-# ---- Publicación programada (PENDIENTE: subir_a_youtube aún no lo usa y publica al momento) ----
-# GitHub arranca los cron con 1-7 h de retraso (el de la 01:23 UTC salía a las 08:00 = 2 de la madrugada en México).
+# ---- Publicación programada (ver bot/calendario.py) ----
+# GitHub arranca los cron con 3-9 h de retraso y a veces se salta alguno (nov-2026: días con 2 vídeos y días con 4).
 # El vídeo se sube en privado con hora de publicación y YouTube lo hace público a la hora exacta: mediodía, tarde y
 # noche de México (UTC-6, sin cambio de hora), que es la tarde-noche de Argentina y Chile. Nunca dos a la vez.
 PROGRAMAR_PUBLICACION = True
 HORAS_PUBLICACION_UTC = ("18:30", "23:00", "02:30")   # 12:30, 17:00 y 20:30 en Ciudad de México
 MARGEN_PUBLICACION_MIN = 20                            # minutos mínimos entre la subida y la publicación
+HORIZONTE_PUBLICACION_H = 24                           # se mantienen con vídeo las horas de las próximas 24 h
 
 RUTA_LOG = "historial/historial_friki.txt"     # historial legible: fuente de verdad (se sube a git)
 RUTA_ARCHIVO = "historial/historial_antiguo.txt"  # opcional: vídeos antiguos (solo lectura, para aprender)

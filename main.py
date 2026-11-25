@@ -3,10 +3,11 @@
 
 Punto de entrada. Orquesta el flujo completo:
     historial + visitas reales + tendencias de Wikipedia -> tema y formato -> datos reales (Wikipedia)
-    -> guion (Groq) -> verificación -> voz, imágenes y montaje -> subida a YouTube.
+    -> guion (Groq) -> verificación -> voz, imágenes y montaje -> subida a YouTube programada (bot/calendario.py).
 
 Uso:
-    python main.py                  Genera un Short y lo publica en YouTube
+    python main.py                  Genera un Short y lo programa en la siguiente hora de publicación libre
+    python main.py --ya             Lo publica al momento (sin programar)
     python main.py --no-subir       Genera el vídeo sin publicarlo (no toca el historial)
     python main.py --solo-guion     Solo genera el guion (cache/ultimo_guion.json)
     python main.py --guion F.json   Monta un guion ya generado (0 tokens)
@@ -21,13 +22,14 @@ import os
 import sys
 import time
 
+from bot.calendario import proxima_hora_libre
 from bot.catalogo.consultas import clave_personaje
 from bot.catalogo.formatos import FORMATOS
 from bot.catalogo.juegos import FORMATOS_JUEGOS
 from bot.catalogo.personajes import PERSONAJES
 from bot.config import (
-    BASE_DIR, DIR_CACHE, DIR_MUSICA, DIR_SFX, DIR_VIDEOS, INTENTOS_TEMA, NOMBRE_CANAL, RUTA_ULTIMO_GUION,
-    YOUTUBE_API_KEY,
+    BASE_DIR, DIR_CACHE, DIR_MUSICA, DIR_SFX, DIR_VIDEOS, INTENTOS_TEMA, NOMBRE_CANAL, PROGRAMAR_PUBLICACION,
+    RUTA_ULTIMO_GUION, YOUTUBE_API_KEY,
 )
 from bot.guion.generador import generar_guion
 from bot.guion.normalizacion import normalizar_guion
@@ -45,6 +47,7 @@ from bot.youtube.subida import subir_a_youtube
 
 def leer_argumentos():
     parser = argparse.ArgumentParser(description=f"Bot de Shorts {NOMBRE_CANAL}")
+    parser.add_argument("--ya", action="store_true", help="publica al momento en vez de programarlo")
     parser.add_argument("--no-subir", action="store_true", help="genera el vídeo pero no lo publica ni toca el historial")
     parser.add_argument("--solo-guion", action="store_true", help="solo genera el guion (cache/ultimo_guion.json)")
     parser.add_argument("--guion", help="monta un guion JSON ya generado (no gasta tokens)")
@@ -91,6 +94,14 @@ async def main():
     print(f"\n1. Historial: {len(videos)} vídeos ({sum(1 for v in videos if id_valido(v.get('video_id')))} con enlace de YouTube)")
 
     publicar = not (args.no_subir or args.solo_guion)
+    # Hora a la que saldrá el vídeo: la primera hora de publicación libre (antes de gastar tokens ni render)
+    publicar_en = None
+    if publicar and PROGRAMAR_PUBLICACION and not args.ya:
+        publicar_en = proxima_hora_libre(videos)
+        if publicar_en is None:
+            print("✅ Las próximas horas de publicación ya tienen vídeo programado. Usa --ya para publicar igualmente.")
+            return 0
+        print(f"   📅 Se programará para el {publicar_en:%Y-%m-%d a las %H:%M} UTC")
     youtube = None
     if publicar or args.stats:
         youtube = crear_servicio_youtube(permitir_navegador=True)
@@ -160,10 +171,10 @@ async def main():
         print(f"\nℹ️ Modo prueba: vídeo en {ruta_final} (no se publica ni se guarda en el historial).")
         return 0
 
-    publicado, video_id = subir_a_youtube(youtube, ruta_final, datos, plan, credito)
+    publicado, video_id = subir_a_youtube(youtube, ruta_final, datos, plan, credito, publicar_en)
     if not publicado:
         return 1
-    guardar_en_historial(datos, plan, video_id)
+    guardar_en_historial(datos, plan, video_id, publica=publicar_en)
     print(f"✅ Historial actualizado. Tiempo total: {time.time() - inicio:.0f} s")
     return 0
 

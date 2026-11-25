@@ -1,7 +1,8 @@
 # BrucePingüin · Bot de YouTube Shorts
 
 Bot que genera y publica automáticamente Shorts en español sobre cómics (Marvel, DC...) y videojuegos.
-Se ejecuta 3 veces al día en GitHub Actions y aprende de las visitas reales del canal qué temas y formatos funcionan.
+Publica 3 vídeos al día a hora fija (18:30, 23:00 y 02:30 UTC = 12:30, 17:00 y 20:30 en México) y aprende de las
+visitas reales del canal qué temas y formatos funcionan.
 
 ## Flujo
 
@@ -19,7 +20,7 @@ tendencias de Wikipedia ───────┴─► planificación (tema, for
           voz (Edge-TTS) + imágenes (Bing / IA) ─► montaje (MoviePy)
                                       │
                                       ▼
-                   subida a YouTube + historial
+         subida a YouTube programada a la siguiente hora libre + historial
 ```
 
 ## Estructura
@@ -32,6 +33,7 @@ TiktokBot/
 │   ├── utils.py             Utilidades de texto genéricas
 │   ├── historial.py         Historial de vídeos (TXT) y estadísticas (JSON)
 │   ├── planificacion.py     Elección de tema, formato y variantes (A/B continuo)
+│   ├── calendario.py        Horas de publicación: ¿hace falta un vídeo ahora?
 │   ├── catalogo/            Datos estáticos
 │   │   ├── personajes.py    Personajes de cómic, rivales y nicho
 │   │   ├── juegos.py        Videojuegos y sus formatos
@@ -75,7 +77,8 @@ que lo une todo.
 ```bash
 pip install -r requirements.txt
 
-python main.py                         # genera un Short y lo publica en YouTube
+python main.py                         # genera un Short y lo programa en la siguiente hora libre
+python main.py --ya                    # lo publica al momento
 python main.py --no-subir              # genera el vídeo sin publicarlo (no toca el historial)
 python main.py --solo-guion            # solo el guion (cache/ultimo_guion.json)
 python main.py --guion F.json          # monta un guion ya generado (0 tokens)
@@ -86,3 +89,15 @@ python main.py --tema "Batman" --formato versus --no-subir   # fuerza tema y/o f
 
 La primera vez hay que crear el token de YouTube con `python scripts/obtener_token.py` y subirlo al repositorio.
 Los vídeos se guardan en `videos/` y los temporales en `cache/` (ninguno de los dos va a git).
+
+## Publicación diaria
+
+GitHub Actions retrasa los cron de 3 a 9 horas y a veces se salta alguno, así que la hora del cron no decide cuándo
+sale el vídeo. El workflow se lanza cada 3 horas y `bot/calendario.py` mira si alguna hora de publicación de las
+próximas 24 h está libre en el historial:
+
+- Si hay hueco, genera el vídeo y lo sube **programado** a esa hora. YouTube lo publica puntual.
+- Si no, termina en unos segundos sin instalar nada.
+
+Si una ejecución falla o GitHub no la lanza, la siguiente cubre el hueco. Desde la pestaña *Actions* se puede lanzar
+a mano con la opción «publicar ya».

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Subida del Short a YouTube: título, descripción, etiquetas y publicación."""
+"""Subida del Short a YouTube: título, descripción, etiquetas y publicación (al momento o programada)."""
 
 import re
 
@@ -13,7 +13,9 @@ def pregunta_final(datos):
     return preguntas[-1] if preguntas else ""
 
 
-def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None):
+def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None, publicar_en=None):
+    """Sube el vídeo. Con publicar_en (datetime UTC) se sube en privado y YouTube lo hace público a esa hora;
+    sin él, se publica al momento. Devuelve (éxito, video_id)."""
     try:
         from googleapiclient.http import MediaFileUpload
     except ImportError:
@@ -54,6 +56,10 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None):
             tags.append(tag)
             total += len(tag) + 2
 
+    estado = {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+    if publicar_en:
+        estado.update(privacyStatus="private", publishAt=publicar_en.strftime("%Y-%m-%dT%H:%M:%S.000Z"))
+
     try:
         print(f"   [+] Subiendo a YouTube ({NOMBRE_CANAL})...")
         request = youtube.videos().insert(
@@ -67,13 +73,16 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None):
                     "defaultAudioLanguage": "es",
                     "categoryId": "20" if es_juego else "24",  # 20 = Videojuegos, 24 = Entretenimiento
                 },
-                "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
+                "status": estado,
             },
             media_body=MediaFileUpload(ruta_video, chunksize=-1, resumable=True),
         )
         response = request.execute(num_retries=3)
         video_id = response.get("id")
-        print("🎉 ¡PUBLICADO EN YOUTUBE!")
+        if publicar_en:
+            print(f"📅 ¡SUBIDO! Se publica el {publicar_en:%Y-%m-%d a las %H:%M} UTC.")
+        else:
+            print("🎉 ¡PUBLICADO EN YOUTUBE!")
         print(f"https://youtube.com/shorts/{video_id}")
         return True, video_id
     except Exception as e:

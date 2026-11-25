@@ -1,0 +1,1693 @@
+{
+ "articulos": {
+  "Apocalypse": "Apocalypse (character)",
+  "Black Panther": "Black Panther (character)",
+  "Blade": "Blade (character)",
+  "Captain America": "Captain America",
+  "Carnage": "Carnage (character)",
+  "Cyclops": "Cyclops (Marvel Comics)",
+  "Deadpool": "Deadpool",
+  "Doctor Doom": "Doctor Doom",
+  "Doctor Octopus": "Doctor Octopus",
+  "Doctor Strange": "Doctor Strange",
+  "Galactus": "Galactus",
+  "Gambit": "Gambit (Marvel Comics)",
+  "Ghost Rider": "Ghost Rider (Johnny Blaze)",
+  "Green Goblin": "Green Goblin",
+  "Hulk": "Hulk",
+  "Iron Man": "Iron Man",
+  "Jean Grey": "Jean Grey",
+  "Juggernaut": "Juggernaut (character)",
+  "Kingpin": "Kingpin (character)",
+  "Knull": "Knull",
+  "Loki": "Loki (Marvel Comics)",
+  "Magneto": "Magneto (Marvel Comics)",
+  "Mephisto": "Mephisto (Marvel Comics)",
+  "Miles Morales": "Miles Morales",
+  "Moon Knight": "Moon Knight",
+  "Mystique": "Mystique (character)",
+  "Nightcrawler": "Nightcrawler (character)",
+  "Professor X": "Professor X",
+  "Punisher": "Punisher",
+  "Scarlet Witch": "Scarlet Witch",
+  "Silver Surfer": "Silver Surfer",
+  "Spider-Man": "Spider-Man",
+  "Storm": "Storm (Marvel Comics)",
+  "Thanos": "Thanos",
+  "Thor": "Thor (Marvel Comics)",
+  "Ultron": "Ultron",
+  "Venom": "Venom (character)",
+  "Wolverine": "Wolverine (character)"
+ },
+ "descubiertos": {},
+ "mediana": 191.3,
+ "temas": {
+  "Age of Empires II": {
+   "base": 101.3,
+   "ratio": 0.98,
+   "reciente": 98.9
+  },
+  "Agent 47": {
+   "base": 50.9,
+   "ratio": 1.09,
+   "reciente": 55.3
+  },
+  "Albert Wesker": {
+   "base": 172.3,
+   "ratio": 0.68,
+   "reciente": 116.4
+  },
+  "Among Us": {
+   "base": 322.5,
+   "ratio": 0.96,
+   "reciente": 308.7
+  },
+  "Angry Birds": {
+   "base": 76.6,
+   "ratio": 1.05,
+   "reciente": 80.4
+  },
+  "Animal Crossing: New Horizons": {
+   "base": 96.0,
+   "ratio": 1.64,
+   "reciente": 157.7
+  },
+  "Apex Legends": {
+   "base": 93.6,
+   "ratio": 0.89,
+   "reciente": 82.9
+  },
+  "Apocalypse": {
+   "base": 207.0,
+   "ratio": 0.9,
+   "reciente": 187.1
+  },
+  "Arthur Morgan": {
+   "base": 154.7,
+   "ratio": 3.84,
+   "reciente": 594.7
+  },
+  "Assassin's Creed II": {
+   "base": 118.9,
+   "ratio": 1.0,
+   "reciente": 119.2
+  },
+  "Astro Bot": {
+   "base": 191.3,
+   "ratio": 1.46,
+   "reciente": 278.7
+  },
+  "Atari 2600": {
+   "base": 169.1,
+   "ratio": 1.07,
+   "reciente": 181.1
+  },
+  "Balatro": {
+   "base": 138.9,
+   "ratio": 1.06,
+   "reciente": 146.6
+  },
+  "Baldur's Gate 3": {
+   "base": 381.1,
+   "ratio": 1.24,
+   "reciente": 473.2
+  },
+  "Batman: Arkham Asylum": {
+   "base": 143.6,
+   "ratio": 0.92,
+   "reciente": 132.4
+  },
+  "Batman: Arkham City": {
+   "base": 142.4,
+   "ratio": 0.9,
+   "reciente": 128.4
+  },
+  "Batman: Arkham Knight": {
+   "base": 200.2,
+   "ratio": 0.86,
+   "reciente": 172.6
+  },
+  "Battlefield 6": {
+   "base": 195.3,
+   "ratio": 1.06,
+   "reciente": 207.9
+  },
+  "BioShock": {
+   "base": 209.6,
+   "ratio": 1.04,
+   "reciente": 217.3
+  },
+  "Black Myth: Wukong": {
+   "base": 245.8,
+   "ratio": 1.23,
+   "reciente": 301.6
+  },
+  "Black Panther": {
+   "base": 121.0,
+   "ratio": 1.38,
+   "reciente": 167.4
+  },
+  "Blade": {
+   "base": 160.8,
+   "ratio": 0.75,
+   "reciente": 120.9
+  },
+  "Bloodborne": {
+   "base": 311.9,
+   "ratio": 0.85,
+   "reciente": 263.6
+  },
+  "Bowser": {
+   "base": 107.7,
+   "ratio": 1.0,
+   "reciente": 107.2
+  },
+  "Brawl Stars": {
+   "base": 163.9,
+   "ratio": 1.02,
+   "reciente": 167.3
+  },
+  "Bully": {
+   "base": 232.0,
+   "ratio": 3.0,
+   "reciente": 695.3
+  },
+  "Call of Duty": {
+   "base": 1272.5,
+   "ratio": 0.91,
+   "reciente": 1160.5
+  },
+  "Call of Duty: Black Ops": {
+   "base": 264.4,
+   "ratio": 0.98,
+   "reciente": 258.0
+  },
+  "Call of Duty: Modern Warfare 2": {
+   "base": 337.9,
+   "ratio": 0.78,
+   "reciente": 263.4
+  },
+  "Captain America": {
+   "base": 416.2,
+   "ratio": 1.28,
+   "reciente": 530.7
+  },
+  "Carl Johnson": {
+   "base": 88.3,
+   "ratio": 6.0,
+   "reciente": 530.2
+  },
+  "Carnage": {
+   "base": 95.3,
+   "ratio": 0.83,
+   "reciente": 79.3
+  },
+  "Celeste": {
+   "base": 137.4,
+   "ratio": 1.11,
+   "reciente": 152.5
+  },
+  "Charizard": {
+   "base": 103.1,
+   "ratio": 1.01,
+   "reciente": 104.1
+  },
+  "Chrono Trigger": {
+   "base": 175.5,
+   "ratio": 0.93,
+   "reciente": 163.0
+  },
+  "Clair Obscur: Expedition 33": {
+   "base": 503.1,
+   "ratio": 1.3,
+   "reciente": 654.1
+  },
+  "Clash Royale": {
+   "base": 89.9,
+   "ratio": 0.92,
+   "reciente": 82.6
+  },
+  "Clash of Clans": {
+   "base": 69.5,
+   "ratio": 0.96,
+   "reciente": 66.6
+  },
+  "Cloud Strife": {
+   "base": 61.7,
+   "ratio": 1.01,
+   "reciente": 62.0
+  },
+  "Counter-Strike 2": {
+   "base": 135.6,
+   "ratio": 0.97,
+   "reciente": 131.1
+  },
+  "Crash Bandicoot": {
+   "base": 31.1,
+   "ratio": 1.01,
+   "reciente": 31.4
+  },
+  "Creeper": {
+   "base": 78.8,
+   "ratio": 0.95,
+   "reciente": 74.9
+  },
+  "Cuphead": {
+   "base": 205.5,
+   "ratio": 0.97,
+   "reciente": 199.3
+  },
+  "Cyberpunk 2077": {
+   "base": 1085.2,
+   "ratio": 2.03,
+   "reciente": 2198.0
+  },
+  "Cyclops": {
+   "base": 282.9,
+   "ratio": 3.57,
+   "reciente": 1011.3
+  },
+  "Dante": {
+   "base": 54.1,
+   "ratio": 0.86,
+   "reciente": 46.6
+  },
+  "Dark Souls": {
+   "base": 94.6,
+   "ratio": 0.98,
+   "reciente": 92.7
+  },
+  "Dark Souls III": {
+   "base": 84.8,
+   "ratio": 1.0,
+   "reciente": 85.0
+  },
+  "Dead Space": {
+   "base": 101.2,
+   "ratio": 0.9,
+   "reciente": 91.5
+  },
+  "Deadpool": {
+   "base": 414.2,
+   "ratio": 0.83,
+   "reciente": 342.4
+  },
+  "Death Stranding": {
+   "base": 371.9,
+   "ratio": 1.05,
+   "reciente": 391.5
+  },
+  "Doctor Doom": {
+   "base": 1356.4,
+   "ratio": 1.99,
+   "reciente": 2705.8
+  },
+  "Doctor Eggman": {
+   "base": 110.2,
+   "ratio": 0.99,
+   "reciente": 109.3
+  },
+  "Doctor Octopus": {
+   "base": 119.4,
+   "ratio": 0.88,
+   "reciente": 104.8
+  },
+  "Doctor Strange": {
+   "base": 199.0,
+   "ratio": 0.94,
+   "reciente": 186.3
+  },
+  "Donkey Kong": {
+   "base": 45.9,
+   "ratio": 1.0,
+   "reciente": 46.0
+  },
+  "Donkey Kong Bananza": {
+   "base": 110.6,
+   "ratio": 1.38,
+   "reciente": 152.7
+  },
+  "Donkey Kong Country": {
+   "base": 83.3,
+   "ratio": 1.11,
+   "reciente": 92.5
+  },
+  "Doom": {
+   "base": 193.9,
+   "ratio": 1.07,
+   "reciente": 207.7
+  },
+  "Doom Eternal": {
+   "base": 97.9,
+   "ratio": 1.08,
+   "reciente": 106.1
+  },
+  "Doom Slayer": {
+   "base": 96.8,
+   "ratio": 0.97,
+   "reciente": 94.3
+  },
+  "Dota 2": {
+   "base": 144.2,
+   "ratio": 0.93,
+   "reciente": 133.8
+  },
+  "Dragon Ball Z: Budokai Tenkaichi": {
+   "base": 61.5,
+   "ratio": 0.95,
+   "reciente": 58.7
+  },
+  "Dragon Ball: Sparking! Zero": {
+   "base": 86.7,
+   "ratio": 1.1,
+   "reciente": 95.1
+  },
+  "E.T. Atari": {
+   "base": 49.6,
+   "ratio": 1.24,
+   "reciente": 61.6
+  },
+  "Eevee": {
+   "base": 78.7,
+   "ratio": 0.92,
+   "reciente": 72.0
+  },
+  "Elden Ring": {
+   "base": 584.6,
+   "ratio": 1.18,
+   "reciente": 690.1
+  },
+  "Ellie": {
+   "base": 79.1,
+   "ratio": 0.82,
+   "reciente": 65.1
+  },
+  "Ezio Auditore": {
+   "base": 83.1,
+   "ratio": 0.95,
+   "reciente": 78.8
+  },
+  "Fall Guys": {
+   "base": 47.4,
+   "ratio": 0.94,
+   "reciente": 44.4
+  },
+  "Fallout: New Vegas": {
+   "base": 137.6,
+   "ratio": 0.99,
+   "reciente": 136.8
+  },
+  "Far Cry 3": {
+   "base": 103.7,
+   "ratio": 1.29,
+   "reciente": 133.5
+  },
+  "Final Fantasy VII": {
+   "base": 335.2,
+   "ratio": 1.14,
+   "reciente": 383.2
+  },
+  "Five Nights at Freddy's": {
+   "base": 593.6,
+   "ratio": 0.69,
+   "reciente": 410.1
+  },
+  "Flappy Bird": {
+   "base": 195.3,
+   "ratio": 0.71,
+   "reciente": 138.6
+  },
+  "Fortnite": {
+   "base": 128.8,
+   "ratio": 0.9,
+   "reciente": 115.5
+  },
+  "Free Fire": {
+   "base": 435.4,
+   "ratio": 0.9,
+   "reciente": 389.8
+  },
+  "GLaDOS": {
+   "base": 76.9,
+   "ratio": 0.97,
+   "reciente": 74.4
+  },
+  "GTA III": {
+   "base": 471.1,
+   "ratio": 12.81,
+   "reciente": 6032.6
+  },
+  "GTA IV": {
+   "base": 706.3,
+   "ratio": 13.55,
+   "reciente": 9573.2
+  },
+  "GTA San Andreas": {
+   "base": 1038.7,
+   "ratio": 9.13,
+   "reciente": 9485.9
+  },
+  "GTA V": {
+   "base": 1734.8,
+   "ratio": 8.13,
+   "reciente": 14109.8
+  },
+  "GTA VI": {
+   "base": 4203.6,
+   "ratio": 20.48,
+   "reciente": 86089.9
+  },
+  "GTA Vice City": {
+   "base": 659.5,
+   "ratio": 11.6,
+   "reciente": 7649.1
+  },
+  "Galactus": {
+   "base": 281.7,
+   "ratio": 1.24,
+   "reciente": 348.5
+  },
+  "Gambit": {
+   "base": 294.2,
+   "ratio": 1.25,
+   "reciente": 367.8
+  },
+  "Game Boy": {
+   "base": 274.8,
+   "ratio": 1.07,
+   "reciente": 293.0
+  },
+  "Ganon": {
+   "base": 166.6,
+   "ratio": 1.96,
+   "reciente": 326.3
+  },
+  "Garry's Mod": {
+   "base": 216.2,
+   "ratio": 1.48,
+   "reciente": 319.2
+  },
+  "Gears of War": {
+   "base": 158.6,
+   "ratio": 0.63,
+   "reciente": 100.7
+  },
+  "Gengar": {
+   "base": 103.2,
+   "ratio": 0.77,
+   "reciente": 79.9
+  },
+  "Genshin Impact": {
+   "base": 295.1,
+   "ratio": 1.12,
+   "reciente": 331.5
+  },
+  "Geometry Dash": {
+   "base": 525.1,
+   "ratio": 0.64,
+   "reciente": 336.7
+  },
+  "Geralt of Rivia": {
+   "base": 115.6,
+   "ratio": 0.92,
+   "reciente": 106.7
+  },
+  "Ghost Rider": {
+   "base": 96.7,
+   "ratio": 0.87,
+   "reciente": 83.8
+  },
+  "Ghost of Tsushima": {
+   "base": 394.6,
+   "ratio": 1.27,
+   "reciente": 502.0
+  },
+  "Ghost of Yōtei": {
+   "base": 446.9,
+   "ratio": 1.04,
+   "reciente": 466.7
+  },
+  "God of War 2018": {
+   "base": 261.6,
+   "ratio": 1.32,
+   "reciente": 346.1
+  },
+  "God of War Ragnarök": {
+   "base": 287.1,
+   "ratio": 1.24,
+   "reciente": 355.6
+  },
+  "Gordon Freeman": {
+   "base": 57.2,
+   "ratio": 0.99,
+   "reciente": 56.5
+  },
+  "Green Goblin": {
+   "base": 123.5,
+   "ratio": 0.83,
+   "reciente": 102.5
+  },
+  "Guitar Hero": {
+   "base": 159.7,
+   "ratio": 1.06,
+   "reciente": 169.7
+  },
+  "Hades": {
+   "base": 198.9,
+   "ratio": 1.14,
+   "reciente": 226.2
+  },
+  "Half-Life 2": {
+   "base": 220.7,
+   "ratio": 1.17,
+   "reciente": 259.2
+  },
+  "Halo 3": {
+   "base": 130.4,
+   "ratio": 0.96,
+   "reciente": 125.6
+  },
+  "Halo: Combat Evolved": {
+   "base": 222.2,
+   "ratio": 0.89,
+   "reciente": 197.7
+  },
+  "Helldivers 2": {
+   "base": 185.9,
+   "ratio": 0.79,
+   "reciente": 147.7
+  },
+  "Herobrine": {
+   "base": 232.9,
+   "ratio": 0.76,
+   "reciente": 175.9
+  },
+  "Hollow Knight": {
+   "base": 332.0,
+   "ratio": 1.0,
+   "reciente": 331.7
+  },
+  "Hollow Knight: Silksong": {
+   "base": 219.6,
+   "ratio": 1.04,
+   "reciente": 227.9
+  },
+  "Horizon Zero Dawn": {
+   "base": 225.6,
+   "ratio": 1.19,
+   "reciente": 269.0
+  },
+  "Hulk": {
+   "base": 381.5,
+   "ratio": 0.95,
+   "reciente": 361.0
+  },
+  "Injustice: Gods Among Us": {
+   "base": 103.7,
+   "ratio": 0.79,
+   "reciente": 81.4
+  },
+  "Iron Man": {
+   "base": 365.4,
+   "ratio": 1.02,
+   "reciente": 373.9
+  },
+  "It Takes Two": {
+   "base": 253.5,
+   "ratio": 2.03,
+   "reciente": 515.3
+  },
+  "Jean Grey": {
+   "base": 738.0,
+   "ratio": 0.8,
+   "reciente": 590.6
+  },
+  "Jill Valentine": {
+   "base": 200.5,
+   "ratio": 0.65,
+   "reciente": 129.6
+  },
+  "Joel Miller": {
+   "base": 59.7,
+   "ratio": 0.94,
+   "reciente": 55.9
+  },
+  "Juggernaut": {
+   "base": 164.6,
+   "ratio": 0.89,
+   "reciente": 146.3
+  },
+  "Kingdom Hearts": {
+   "base": 213.0,
+   "ratio": 0.86,
+   "reciente": 183.3
+  },
+  "Kingpin": {
+   "base": 194.4,
+   "ratio": 0.82,
+   "reciente": 160.3
+  },
+  "Kirby": {
+   "base": 112.3,
+   "ratio": 0.96,
+   "reciente": 108.3
+  },
+  "Knuckles": {
+   "base": 102.5,
+   "ratio": 1.02,
+   "reciente": 104.1
+  },
+  "Knull": {
+   "base": 215.6,
+   "ratio": 1.03,
+   "reciente": 222.4
+  },
+  "Kratos": {
+   "base": 189.8,
+   "ratio": 0.89,
+   "reciente": 169.1
+  },
+  "Lady Dimitrescu": {
+   "base": 189.8,
+   "ratio": 0.62,
+   "reciente": 117.2
+  },
+  "Lara Croft": {
+   "base": 218.3,
+   "ratio": 0.94,
+   "reciente": 204.5
+  },
+  "League of Legends": {
+   "base": 412.7,
+   "ratio": 0.93,
+   "reciente": 385.3
+  },
+  "Left 4 Dead 2": {
+   "base": 126.4,
+   "ratio": 0.98,
+   "reciente": 124.1
+  },
+  "Leon S. Kennedy": {
+   "base": 350.2,
+   "ratio": 0.68,
+   "reciente": 238.6
+  },
+  "Lethal Company": {
+   "base": 68.7,
+   "ratio": 0.85,
+   "reciente": 58.3
+  },
+  "Link": {
+   "base": 132.6,
+   "ratio": 1.64,
+   "reciente": 217.9
+  },
+  "Little Nightmares": {
+   "base": 157.8,
+   "ratio": 0.98,
+   "reciente": 154.8
+  },
+  "Loki": {
+   "base": 130.0,
+   "ratio": 0.98,
+   "reciente": 127.4
+  },
+  "Luigi": {
+   "base": 112.7,
+   "ratio": 0.98,
+   "reciente": 111.0
+  },
+  "Magneto": {
+   "base": 264.6,
+   "ratio": 0.92,
+   "reciente": 243.4
+  },
+  "Mario": {
+   "base": 357.1,
+   "ratio": 1.01,
+   "reciente": 360.8
+  },
+  "Mario Kart 8": {
+   "base": 109.8,
+   "ratio": 1.48,
+   "reciente": 162.2
+  },
+  "Mario Kart World": {
+   "base": 169.0,
+   "ratio": 1.26,
+   "reciente": 213.3
+  },
+  "Marvel Rivals": {
+   "base": 184.5,
+   "ratio": 0.89,
+   "reciente": 163.6
+  },
+  "Marvel vs. Capcom 2": {
+   "base": 68.0,
+   "ratio": 0.92,
+   "reciente": 62.6
+  },
+  "Marvel's Spider-Man": {
+   "base": 245.2,
+   "ratio": 1.08,
+   "reciente": 265.9
+  },
+  "Marvel's Spider-Man 2": {
+   "base": 297.1,
+   "ratio": 1.15,
+   "reciente": 341.2
+  },
+  "Mass Effect 2": {
+   "base": 87.6,
+   "ratio": 0.97,
+   "reciente": 84.8
+  },
+  "Master Chief": {
+   "base": 95.4,
+   "ratio": 0.88,
+   "reciente": 83.9
+  },
+  "Max Payne": {
+   "base": 183.5,
+   "ratio": 2.87,
+   "reciente": 525.7
+  },
+  "Mephisto": {
+   "base": 188.3,
+   "ratio": 0.99,
+   "reciente": 185.7
+  },
+  "Metal Gear Solid": {
+   "base": 253.0,
+   "ratio": 0.99,
+   "reciente": 250.1
+  },
+  "Metal Slug": {
+   "base": 86.1,
+   "ratio": 1.01,
+   "reciente": 87.1
+  },
+  "Mew": {
+   "base": 90.7,
+   "ratio": 0.93,
+   "reciente": 84.5
+  },
+  "Mewtwo": {
+   "base": 103.9,
+   "ratio": 0.92,
+   "reciente": 95.5
+  },
+  "Miles Morales": {
+   "base": 297.0,
+   "ratio": 0.77,
+   "reciente": 230.1
+  },
+  "Minecraft": {
+   "base": 1576.8,
+   "ratio": 1.06,
+   "reciente": 1674.1
+  },
+  "MissingNo.": {
+   "base": 79.7,
+   "ratio": 0.83,
+   "reciente": 66.3
+  },
+  "Monster Hunter Wilds": {
+   "base": 118.3,
+   "ratio": 0.95,
+   "reciente": 112.1
+  },
+  "Moon Knight": {
+   "base": 247.9,
+   "ratio": 0.91,
+   "reciente": 226.3
+  },
+  "Mortal Kombat": {
+   "base": 116.1,
+   "ratio": 0.96,
+   "reciente": 110.9
+  },
+  "Mortal Kombat 11": {
+   "base": 103.4,
+   "ratio": 1.01,
+   "reciente": 104.7
+  },
+  "Mystique": {
+   "base": 216.4,
+   "ratio": 1.03,
+   "reciente": 223.4
+  },
+  "Nathan Drake": {
+   "base": 49.8,
+   "ratio": 0.96,
+   "reciente": 48.0
+  },
+  "Need for Speed: Most Wanted": {
+   "base": 240.8,
+   "ratio": 1.08,
+   "reciente": 260.0
+  },
+  "Nemesis": {
+   "base": 136.2,
+   "ratio": 0.62,
+   "reciente": 84.7
+  },
+  "Nightcrawler": {
+   "base": 273.2,
+   "ratio": 1.5,
+   "reciente": 410.8
+  },
+  "Niko Bellic": {
+   "base": 119.2,
+   "ratio": 39.54,
+   "reciente": 4713.5
+  },
+  "Nintendo 64": {
+   "base": 329.7,
+   "ratio": 1.24,
+   "reciente": 409.1
+  },
+  "Nintendo NES": {
+   "base": 396.8,
+   "ratio": 1.06,
+   "reciente": 420.4
+  },
+  "Nintendo Switch": {
+   "base": 652.9,
+   "ratio": 1.32,
+   "reciente": 861.5
+  },
+  "Nintendo Wii": {
+   "base": 397.4,
+   "ratio": 1.61,
+   "reciente": 639.8
+  },
+  "Outlast": {
+   "base": 225.7,
+   "ratio": 0.67,
+   "reciente": 150.3
+  },
+  "Overwatch": {
+   "base": 112.0,
+   "ratio": 1.25,
+   "reciente": 140.2
+  },
+  "P.T.": {
+   "base": 388.0,
+   "ratio": 0.52,
+   "reciente": 202.8
+  },
+  "PUBG": {
+   "base": 221.1,
+   "ratio": 1.55,
+   "reciente": 342.5
+  },
+  "Pac-Man": {
+   "base": 342.6,
+   "ratio": 1.04,
+   "reciente": 357.5
+  },
+  "Palworld": {
+   "base": 160.8,
+   "ratio": 0.8,
+   "reciente": 128.7
+  },
+  "Persona 5": {
+   "base": 312.4,
+   "ratio": 1.04,
+   "reciente": 325.4
+  },
+  "Pikachu": {
+   "base": 478.7,
+   "ratio": 1.1,
+   "reciente": 526.9
+  },
+  "Plants vs. Zombies": {
+   "base": 100.8,
+   "ratio": 0.92,
+   "reciente": 92.9
+  },
+  "PlayStation 1": {
+   "base": 434.6,
+   "ratio": 1.51,
+   "reciente": 658.1
+  },
+  "PlayStation 2": {
+   "base": 562.3,
+   "ratio": 1.61,
+   "reciente": 903.7
+  },
+  "Pokémon": {
+   "base": 663.8,
+   "ratio": 1.03,
+   "reciente": 683.8
+  },
+  "Pokémon Go": {
+   "base": 138.5,
+   "ratio": 1.03,
+   "reciente": 142.9
+  },
+  "Pokémon Gold and Silver": {
+   "base": 134.6,
+   "ratio": 1.02,
+   "reciente": 137.7
+  },
+  "Pokémon Red and Blue": {
+   "base": 234.8,
+   "ratio": 1.02,
+   "reciente": 239.8
+  },
+  "Polybius": {
+   "base": 116.0,
+   "ratio": 0.87,
+   "reciente": 101.4
+  },
+  "Poppy Playtime": {
+   "base": 308.3,
+   "ratio": 0.83,
+   "reciente": 256.1
+  },
+  "Portal 2": {
+   "base": 139.9,
+   "ratio": 0.98,
+   "reciente": 137.3
+  },
+  "Princess Peach": {
+   "base": 140.8,
+   "ratio": 0.87,
+   "reciente": 123.1
+  },
+  "Princess Zelda": {
+   "base": 91.4,
+   "ratio": 1.6,
+   "reciente": 146.1
+  },
+  "Professor X": {
+   "base": 183.9,
+   "ratio": 1.06,
+   "reciente": 194.6
+  },
+  "Punisher": {
+   "base": 349.4,
+   "ratio": 0.74,
+   "reciente": 259.7
+  },
+  "Pyramid Head": {
+   "base": 165.9,
+   "ratio": 0.71,
+   "reciente": 117.0
+  },
+  "Red Dead Redemption": {
+   "base": 528.5,
+   "ratio": 4.14,
+   "reciente": 2188.8
+  },
+  "Red Dead Redemption 2": {
+   "base": 945.7,
+   "ratio": 5.83,
+   "reciente": 5514.8
+  },
+  "Resident Evil 2": {
+   "base": 264.1,
+   "ratio": 0.72,
+   "reciente": 190.5
+  },
+  "Resident Evil 4": {
+   "base": 458.6,
+   "ratio": 0.73,
+   "reciente": 336.9
+  },
+  "Resident Evil Village": {
+   "base": 432.7,
+   "ratio": 0.7,
+   "reciente": 304.2
+  },
+  "Roblox": {
+   "base": 2111.4,
+   "ratio": 1.08,
+   "reciente": 2287.8
+  },
+  "Rocket League": {
+   "base": 159.2,
+   "ratio": 0.92,
+   "reciente": 145.7
+  },
+  "Ryu": {
+   "base": 327.6,
+   "ratio": 0.45,
+   "reciente": 146.2
+  },
+  "Samus Aran": {
+   "base": 93.7,
+   "ratio": 1.0,
+   "reciente": 93.5
+  },
+  "Sans": {
+   "base": 81.0,
+   "ratio": 0.87,
+   "reciente": 70.2
+  },
+  "Scarlet Witch": {
+   "base": 512.2,
+   "ratio": 1.05,
+   "reciente": 536.9
+  },
+  "Scorpion": {
+   "base": 92.3,
+   "ratio": 0.8,
+   "reciente": 73.7
+  },
+  "Sega Dreamcast": {
+   "base": 275.4,
+   "ratio": 1.27,
+   "reciente": 348.6
+  },
+  "Sekiro": {
+   "base": 204.5,
+   "ratio": 1.04,
+   "reciente": 212.3
+  },
+  "Sephiroth": {
+   "base": 90.7,
+   "ratio": 0.94,
+   "reciente": 85.0
+  },
+  "Shadow of the Colossus": {
+   "base": 245.4,
+   "ratio": 0.95,
+   "reciente": 234.1
+  },
+  "Shadow the Hedgehog": {
+   "base": 136.1,
+   "ratio": 1.02,
+   "reciente": 138.4
+  },
+  "Silent Hill": {
+   "base": 356.5,
+   "ratio": 0.59,
+   "reciente": 211.2
+  },
+  "Silent Hill 2": {
+   "base": 406.4,
+   "ratio": 0.63,
+   "reciente": 256.2
+  },
+  "Silver Surfer": {
+   "base": 201.6,
+   "ratio": 1.05,
+   "reciente": 211.0
+  },
+  "Skyrim": {
+   "base": 403.0,
+   "ratio": 1.58,
+   "reciente": 635.2
+  },
+  "Solid Snake": {
+   "base": 100.6,
+   "ratio": 0.83,
+   "reciente": 83.6
+  },
+  "Sonic": {
+   "base": 193.5,
+   "ratio": 1.05,
+   "reciente": 202.2
+  },
+  "Spider-Man": {
+   "base": 1172.2,
+   "ratio": 0.82,
+   "reciente": 959.8
+  },
+  "Spyro the Dragon": {
+   "base": 88.3,
+   "ratio": 1.03,
+   "reciente": 90.6
+  },
+  "Stardew Valley": {
+   "base": 305.1,
+   "ratio": 1.25,
+   "reciente": 379.9
+  },
+  "Steve": {
+   "base": 146.3,
+   "ratio": 0.86,
+   "reciente": 126.5
+  },
+  "Storm": {
+   "base": 190.2,
+   "ratio": 0.94,
+   "reciente": 178.5
+  },
+  "Stray": {
+   "base": 144.0,
+   "ratio": 1.19,
+   "reciente": 172.0
+  },
+  "Street Fighter 6": {
+   "base": 225.9,
+   "ratio": 0.66,
+   "reciente": 149.6
+  },
+  "Street Fighter II": {
+   "base": 268.6,
+   "ratio": 0.66,
+   "reciente": 178.1
+  },
+  "Sub-Zero": {
+   "base": 82.9,
+   "ratio": 0.82,
+   "reciente": 67.8
+  },
+  "Subnautica": {
+   "base": 112.0,
+   "ratio": 1.07,
+   "reciente": 120.1
+  },
+  "Subway Surfers": {
+   "base": 173.1,
+   "ratio": 0.93,
+   "reciente": 160.7
+  },
+  "Super Mario 64": {
+   "base": 210.1,
+   "ratio": 1.03,
+   "reciente": 215.9
+  },
+  "Super Mario Bros.": {
+   "base": 352.1,
+   "ratio": 1.21,
+   "reciente": 425.4
+  },
+  "Super Mario Galaxy": {
+   "base": 150.4,
+   "ratio": 1.32,
+   "reciente": 197.8
+  },
+  "Super Mario Odyssey": {
+   "base": 158.2,
+   "ratio": 1.36,
+   "reciente": 215.6
+  },
+  "Super Mario World": {
+   "base": 154.7,
+   "ratio": 1.09,
+   "reciente": 168.6
+  },
+  "Super Smash Bros. Ultimate": {
+   "base": 177.8,
+   "ratio": 1.16,
+   "reciente": 206.7
+  },
+  "Tails": {
+   "base": 80.7,
+   "ratio": 1.05,
+   "reciente": 84.5
+  },
+  "Team Fortress 2": {
+   "base": 204.3,
+   "ratio": 0.92,
+   "reciente": 187.2
+  },
+  "Tekken 3": {
+   "base": 338.3,
+   "ratio": 1.02,
+   "reciente": 345.0
+  },
+  "Tekken 8": {
+   "base": 151.3,
+   "ratio": 0.95,
+   "reciente": 144.5
+  },
+  "Terraria": {
+   "base": 194.0,
+   "ratio": 1.62,
+   "reciente": 313.5
+  },
+  "Tetris": {
+   "base": 445.1,
+   "ratio": 1.93,
+   "reciente": 860.8
+  },
+  "Thanos": {
+   "base": 337.9,
+   "ratio": 0.98,
+   "reciente": 332.0
+  },
+  "The King of Fighters": {
+   "base": 128.5,
+   "ratio": 0.86,
+   "reciente": 110.3
+  },
+  "The Last of Us": {
+   "base": 303.2,
+   "ratio": 1.0,
+   "reciente": 302.5
+  },
+  "The Last of Us Part II": {
+   "base": 307.9,
+   "ratio": 1.28,
+   "reciente": 394.7
+  },
+  "The Legend of Zelda: Breath of the Wild": {
+   "base": 322.1,
+   "ratio": 1.85,
+   "reciente": 596.9
+  },
+  "The Legend of Zelda: Ocarina of Time": {
+   "base": 767.9,
+   "ratio": 5.67,
+   "reciente": 4353.7
+  },
+  "The Legend of Zelda: Tears of the Kingdom": {
+   "base": 265.5,
+   "ratio": 1.79,
+   "reciente": 476.3
+  },
+  "The Sims": {
+   "base": 170.1,
+   "ratio": 1.74,
+   "reciente": 296.1
+  },
+  "The Witcher 3": {
+   "base": 400.4,
+   "ratio": 1.15,
+   "reciente": 459.9
+  },
+  "Thor": {
+   "base": 146.2,
+   "ratio": 1.03,
+   "reciente": 151.0
+  },
+  "Trevor Philips": {
+   "base": 113.0,
+   "ratio": 6.03,
+   "reciente": 681.5
+  },
+  "Ultron": {
+   "base": 541.8,
+   "ratio": 0.69,
+   "reciente": 375.4
+  },
+  "Uncharted 4": {
+   "base": 233.0,
+   "ratio": 1.22,
+   "reciente": 285.1
+  },
+  "Undertale": {
+   "base": 417.3,
+   "ratio": 0.92,
+   "reciente": 384.2
+  },
+  "Valorant": {
+   "base": 221.7,
+   "ratio": 0.8,
+   "reciente": 177.3
+  },
+  "Venom": {
+   "base": 241.9,
+   "ratio": 0.8,
+   "reciente": 194.2
+  },
+  "Wario": {
+   "base": 100.0,
+   "ratio": 0.86,
+   "reciente": 86.0
+  },
+  "Wii Sports": {
+   "base": 107.6,
+   "ratio": 1.65,
+   "reciente": 177.6
+  },
+  "Wolverine": {
+   "base": 393.1,
+   "ratio": 0.81,
+   "reciente": 319.2
+  },
+  "World of Warcraft": {
+   "base": 592.6,
+   "ratio": 0.97,
+   "reciente": 574.3
+  },
+  "Xbox 360": {
+   "base": 404.3,
+   "ratio": 1.74,
+   "reciente": 703.5
+  },
+  "Yoshi": {
+   "base": 107.5,
+   "ratio": 1.01,
+   "reciente": 108.4
+  }
+ },
+ "titulos_es": {
+  "Age of Empires II": "Age of Empires II: The Age of Kings",
+  "Agent 47": "Agente 47",
+  "Albert Wesker": "Albert Wesker",
+  "Among Us": "Among Us",
+  "Angry Birds": "Angry Birds (videojuego)",
+  "Animal Crossing: New Horizons": "Animal Crossing: New Horizons",
+  "Apex Legends": "Apex Legends",
+  "Apocalypse": "Apocalipsis (personaje)",
+  "Arthur Morgan": "Arthur Morgan",
+  "Assassin's Creed II": "Assassin's Creed II",
+  "Astro Bot": "Astro Bot",
+  "Atari 2600": "Atari 2600",
+  "Balatro": "Balatro",
+  "Baldur's Gate 3": "Baldur's Gate III",
+  "Batman: Arkham Asylum": "Batman: Arkham Asylum",
+  "Batman: Arkham City": "Batman: Arkham City",
+  "Batman: Arkham Knight": "Batman: Arkham Knight",
+  "Battlefield 6": "Battlefield 6",
+  "BioShock": "BioShock",
+  "Black Myth: Wukong": "Black Myth: Wukong",
+  "Black Panther": "Pantera Negra (cómic)",
+  "Blade": "Blade (personaje)",
+  "Bloodborne": "Bloodborne",
+  "Bowser": "Bowser",
+  "Brawl Stars": "Brawl Stars",
+  "Bully": "Bully (videojuego)",
+  "Call of Duty": "Call of Duty",
+  "Call of Duty: Black Ops": "Call of Duty: Black Ops",
+  "Call of Duty: Modern Warfare 2": "Call of Duty: Modern Warfare 2",
+  "Captain America": "Capitán América",
+  "Carl Johnson": "Carl Johnson (personaje)",
+  "Carnage": "Carnage (personaje)",
+  "Celeste": "Celeste (videojuego)",
+  "Charizard": "Charizard",
+  "Chrono Trigger": "Chrono Trigger",
+  "Clair Obscur: Expedition 33": "Clair Obscur: Expedition 33",
+  "Clash Royale": "Clash Royale",
+  "Clash of Clans": "Clash of Clans",
+  "Cloud Strife": "Cloud Strife",
+  "Counter-Strike 2": "Counter-Strike 2",
+  "Crash Bandicoot": "Crash Bandicoot (personaje)",
+  "Creeper": "Creeper (Minecraft)",
+  "Cuphead": "Cuphead",
+  "Cyberpunk 2077": "Cyberpunk 2077",
+  "Cyclops": "Cíclope (Marvel Comics)",
+  "Dante": "Dante (Devil May Cry)",
+  "Dark Souls": "Dark Souls (videojuego)",
+  "Dark Souls III": "Dark Souls III",
+  "Dead Space": "Dead Space",
+  "Deadpool": "Deadpool",
+  "Death Stranding": "Death Stranding",
+  "Doctor Doom": "Doctor Doom",
+  "Doctor Eggman": "Doctor Eggman",
+  "Doctor Octopus": "Doctor Octopus",
+  "Doctor Strange": "Doctor Strange",
+  "Donkey Kong": "Donkey Kong",
+  "Donkey Kong Bananza": "Donkey Kong Bananza",
+  "Donkey Kong Country": "Donkey Kong Country",
+  "Doom": "Doom (videojuego de 1993)",
+  "Doom Eternal": "Doom Eternal",
+  "Dota 2": "Dota 2",
+  "Dragon Ball Z: Budokai Tenkaichi": "Dragon Ball Z: Budokai Tenkaichi",
+  "Dragon Ball: Sparking! Zero": "Dragon Ball: Sparking! Zero",
+  "E.T. Atari": "E.T. the Extra-Terrestrial (videojuego)",
+  "Eevee": "Eevee",
+  "Elden Ring": "Elden Ring",
+  "Ellie": "Ellie (The Last of Us)",
+  "Ezio Auditore": "Ezio Auditore",
+  "Fall Guys": "Fall Guys",
+  "Fallout: New Vegas": "Fallout: New Vegas",
+  "Far Cry 3": "Far Cry 3",
+  "Final Fantasy VII": "Final Fantasy VII",
+  "Five Nights at Freddy's": "Five Nights at Freddy's",
+  "Flappy Bird": "Flappy Bird",
+  "Fortnite": "Fortnite: Battle Royale",
+  "Free Fire": "Free Fire (videojuego)",
+  "GTA III": "Grand Theft Auto III",
+  "GTA IV": "Grand Theft Auto IV",
+  "GTA San Andreas": "Grand Theft Auto: San Andreas",
+  "GTA V": "Grand Theft Auto V",
+  "GTA VI": "Grand Theft Auto VI",
+  "GTA Vice City": "Grand Theft Auto: Vice City",
+  "Galactus": "Galactus",
+  "Gambit": "Gambito (cómic)",
+  "Game Boy": "Game Boy",
+  "Ganon": "Ganondorf",
+  "Garry's Mod": "Garry's Mod",
+  "Gears of War": "Gears of War",
+  "Gengar": "Gengar",
+  "Genshin Impact": "Genshin Impact",
+  "Geometry Dash": "Geometry Dash",
+  "Geralt of Rivia": "Geralt de Rivia",
+  "Ghost Rider": "Ghost Rider (Johnny Blaze)",
+  "Ghost of Tsushima": "Ghost of Tsushima",
+  "Ghost of Yōtei": "Ghost of Yōtei",
+  "God of War 2018": "God of War (videojuego de 2018)",
+  "God of War Ragnarök": "God of War Ragnarök",
+  "Gordon Freeman": "Gordon Freeman",
+  "Green Goblin": "Duende Verde",
+  "Guitar Hero": "Guitar Hero",
+  "Hades": "Hades (videojuego)",
+  "Half-Life 2": "Half-Life 2",
+  "Halo 3": "Halo 3",
+  "Halo: Combat Evolved": "Halo: Combat Evolved",
+  "Helldivers 2": "Helldivers 2",
+  "Herobrine": "Herobrine",
+  "Hollow Knight": "Hollow Knight",
+  "Hollow Knight: Silksong": "Hollow Knight: Silksong",
+  "Horizon Zero Dawn": "Horizon Zero Dawn",
+  "Hulk": "Hulk",
+  "Injustice: Gods Among Us": "Injustice: Dioses entre nosotros",
+  "Iron Man": "Iron Man",
+  "It Takes Two": "It Takes Two (videojuego)",
+  "Jean Grey": "Jean Grey",
+  "Jill Valentine": "Jill Valentine",
+  "Joel Miller": "Joel Miller",
+  "Juggernaut": "Juggernaut (Marvel Comics)",
+  "Kingdom Hearts": "Kingdom Hearts (videojuego)",
+  "Kingpin": "Kingpin",
+  "Kirby": "Kirby (personaje)",
+  "Knuckles": "Knuckles the Echidna",
+  "Knull": "Knull",
+  "Kratos": "Kratos (personaje)",
+  "Lady Dimitrescu": "Lady Dimitrescu",
+  "Lara Croft": "Lara Croft",
+  "League of Legends": "League of Legends",
+  "Left 4 Dead 2": "Left 4 Dead 2",
+  "Leon S. Kennedy": "Leon S. Kennedy",
+  "Lethal Company": "Lethal Company",
+  "Link": "Link (personaje)",
+  "Little Nightmares": "Little Nightmares",
+  "Loki": "Loki (Marvel Comics)",
+  "Luigi": "Luigi",
+  "Magneto": "Magneto (personaje)",
+  "Mario": "Mario (personaje)",
+  "Mario Kart 8": "Mario Kart 8",
+  "Mario Kart World": "Mario Kart World",
+  "Marvel Rivals": "Marvel Rivals",
+  "Marvel vs. Capcom 2": "Marvel vs. Capcom 2: New Age of Heroes",
+  "Marvel's Spider-Man": "Spider-Man (videojuego de 2018)",
+  "Marvel's Spider-Man 2": "Spider-Man 2 (videojuego de 2023)",
+  "Mass Effect 2": "Mass Effect 2",
+  "Master Chief": "Master Chief",
+  "Max Payne": "Max Payne (videojuego)",
+  "Mephisto": "Mefisto (personaje)",
+  "Metal Gear Solid": "Metal Gear Solid",
+  "Metal Slug": "Metal Slug",
+  "Mew": "Mew (personaje de Pokémon)",
+  "Mewtwo": "Mewtwo",
+  "Miles Morales": "Miles Morales",
+  "Minecraft": "Minecraft",
+  "MissingNo.": "MissingNo.",
+  "Monster Hunter Wilds": "Monster Hunter Wilds",
+  "Moon Knight": "Caballero Luna",
+  "Mortal Kombat": "Mortal Kombat (videojuego de 1992)",
+  "Mortal Kombat 11": "Mortal Kombat 11",
+  "Mystique": "Mystique",
+  "Nathan Drake": "Nathan Drake",
+  "Need for Speed: Most Wanted": "Need for Speed: Most Wanted (videojuego de 2005)",
+  "Nemesis": "Nemesis (Resident Evil)",
+  "Nightcrawler": "Nightcrawler",
+  "Niko Bellic": "Niko Bellic",
+  "Nintendo 64": "Nintendo 64",
+  "Nintendo NES": "Nintendo Entertainment System",
+  "Nintendo Switch": "Nintendo Switch",
+  "Nintendo Wii": "Wii",
+  "Outlast": "Outlast",
+  "Overwatch": "Overwatch",
+  "P.T.": "P.T. (videojuego)",
+  "PUBG": "PUBG: Battlegrounds",
+  "Pac-Man": "Pac-Man",
+  "Palworld": "Palworld",
+  "Persona 5": "Persona 5",
+  "Pikachu": "Pikachu",
+  "Plants vs. Zombies": "Plantas contra zombis",
+  "PlayStation 1": "PlayStation (consola)",
+  "PlayStation 2": "PlayStation 2",
+  "Pokémon": "Pokémon (serie de videojuegos)",
+  "Pokémon Go": "Pokémon GO",
+  "Pokémon Gold and Silver": "Pokémon oro y Pokémon plata",
+  "Pokémon Red and Blue": "Pokémon rojo y Pokémon azul",
+  "Polybius": "Polybius (leyenda urbana)",
+  "Poppy Playtime": "Poppy Playtime",
+  "Portal 2": "Portal 2",
+  "Princess Peach": "Princesa Peach",
+  "Princess Zelda": "Princesa Zelda",
+  "Professor X": "Charles Xavier",
+  "Punisher": "Punisher",
+  "Pyramid Head": "Pyramid Head",
+  "Red Dead Redemption": "Red Dead Redemption",
+  "Red Dead Redemption 2": "Red Dead Redemption 2",
+  "Resident Evil 2": "Resident Evil 2 (videojuego de 2019)",
+  "Resident Evil 4": "Resident Evil 4",
+  "Resident Evil Village": "Resident Evil Village",
+  "Roblox": "Roblox",
+  "Rocket League": "Rocket League",
+  "Ryu": "Ryu (Street Fighter)",
+  "Samus Aran": "Samus Aran",
+  "Sans": "Sans (personaje)",
+  "Scarlet Witch": "Bruja Escarlata",
+  "Scorpion": "Scorpion (Mortal Kombat)",
+  "Sega Dreamcast": "Dreamcast",
+  "Sekiro": "Sekiro: Shadows Die Twice",
+  "Sephiroth": "Sefirot (Final Fantasy VII)",
+  "Shadow of the Colossus": "Shadow of the Colossus",
+  "Shadow the Hedgehog": "Shadow the Hedgehog",
+  "Silent Hill": "Silent Hill (videojuego)",
+  "Silent Hill 2": "Silent Hill 2",
+  "Silver Surfer": "Silver Surfer",
+  "Skyrim": "The Elder Scrolls V: Skyrim",
+  "Solid Snake": "Solid Snake",
+  "Sonic": "Sonic (personaje)",
+  "Spider-Man": "Spider-Man",
+  "Spyro the Dragon": "Spyro the Dragon (videojuego)",
+  "Stardew Valley": "Stardew Valley",
+  "Steve": "Steve (Minecraft)",
+  "Storm": "Tormenta (personaje)",
+  "Stray": "Stray (videojuego)",
+  "Street Fighter 6": "Street Fighter 6",
+  "Street Fighter II": "Street Fighter II: The World Warrior",
+  "Sub-Zero": "Sub-Zero",
+  "Subnautica": "Subnautica",
+  "Subway Surfers": "Subway Surfers",
+  "Super Mario 64": "Super Mario 64",
+  "Super Mario Bros.": "Super Mario Bros.",
+  "Super Mario Galaxy": "Super Mario Galaxy",
+  "Super Mario Odyssey": "Super Mario Odyssey",
+  "Super Mario World": "Super Mario World",
+  "Super Smash Bros. Ultimate": "Super Smash Bros. Ultimate",
+  "Tails": "Miles «Tails» Prower",
+  "Team Fortress 2": "Team Fortress 2",
+  "Tekken 3": "Tekken 3",
+  "Tekken 8": "Tekken 8",
+  "Terraria": "Terraria",
+  "Tetris": "Tetris",
+  "Thanos": "Thanos",
+  "The King of Fighters": "The King of Fighters",
+  "The Last of Us": "The Last of Us (franquicia)",
+  "The Last of Us Part II": "The Last of Us Part II",
+  "The Legend of Zelda: Breath of the Wild": "The Legend of Zelda: Breath of the Wild",
+  "The Legend of Zelda: Ocarina of Time": "The Legend of Zelda: Ocarina of Time",
+  "The Legend of Zelda: Tears of the Kingdom": "The Legend of Zelda: Tears of the Kingdom",
+  "The Sims": "Los Sims (serie)",
+  "The Witcher 3": "The Witcher 3: Wild Hunt",
+  "Thor": "Thor (cómic)",
+  "Trevor Philips": "Trevor Philips",
+  "Ultron": "Ultron",
+  "Uncharted 4": "Uncharted 4: el desenlace del ladrón",
+  "Undertale": "Undertale",
+  "Valorant": "Valorant",
+  "Venom": "Venom (Marvel)",
+  "Wario": "Wario",
+  "Wii Sports": "Wii Sports",
+  "Wolverine": "Wolverine",
+  "World of Warcraft": "World of Warcraft",
+  "Xbox 360": "Xbox 360",
+  "Yoshi": "Yoshi"
+ },
+ "ts": 1795614123.2125301,
+ "visitas_es": {
+  "Age of Empires II": 45.0,
+  "Agent 47": 12.0,
+  "Albert Wesker": 55.0,
+  "Among Us": 123.0,
+  "Angry Birds": 29.0,
+  "Animal Crossing: New Horizons": 25.0,
+  "Apex Legends": 29.0,
+  "Apocalypse": 65.0,
+  "Arthur Morgan": 75.0,
+  "Assassin's Creed II": 42.5,
+  "Astro Bot": 56.5,
+  "Atari 2600": 60.0,
+  "Balatro": 45.0,
+  "Baldur's Gate 3": 103.0,
+  "Batman: Arkham Asylum": 45.0,
+  "Batman: Arkham City": 47.5,
+  "Batman: Arkham Knight": 70.0,
+  "Battlefield 6": 47.0,
+  "BioShock": 61.0,
+  "Black Myth: Wukong": 78.0,
+  "Black Panther": 32.0,
+  "Blade": 42.0,
+  "Bloodborne": 112.0,
+  "Bowser": 35.0,
+  "Brawl Stars": 90.0,
+  "Bully": 85.0,
+  "Call of Duty": 318.0,
+  "Call of Duty: Black Ops": 92.0,
+  "Call of Duty: Modern Warfare 2": 90.0,
+  "Captain America": 202.0,
+  "Carl Johnson": 46.0,
+  "Carnage": 26.0,
+  "Celeste": 45.0,
+  "Charizard": 40.0,
+  "Chrono Trigger": 47.0,
+  "Clair Obscur: Expedition 33": 95.5,
+  "Clash Royale": 55.0,
+  "Clash of Clans": 25.0,
+  "Cloud Strife": 17.0,
+  "Counter-Strike 2": 32.0,
+  "Crash Bandicoot": 9.0,
+  "Creeper": 42.0,
+  "Cuphead": 118.0,
+  "Cyberpunk 2077": 416.0,
+  "Cyclops": 147.0,
+  "Dante": 21.0,
+  "Dark Souls": 15.0,
+  "Dark Souls III": 27.0,
+  "Dead Space": 42.0,
+  "Deadpool": 235.0,
+  "Death Stranding": 127.0,
+  "Doctor Doom": 633.0,
+  "Doctor Eggman": 30.0,
+  "Doctor Octopus": 47.0,
+  "Doctor Strange": 68.0,
+  "Donkey Kong": 15.0,
+  "Donkey Kong Bananza": 37.0,
+  "Donkey Kong Country": 21.0,
+  "Doom": 43.5,
+  "Doom Eternal": 32.0,
+  "Dota 2": 35.0,
+  "Dragon Ball Z: Budokai Tenkaichi": 33.0,
+  "Dragon Ball: Sparking! Zero": 46.0,
+  "E.T. Atari": 12.0,
+  "Eevee": 29.0,
+  "Elden Ring": 220.0,
+  "Ellie": 29.0,
+  "Ezio Auditore": 38.0,
+  "Fall Guys": 12.0,
+  "Fallout: New Vegas": 31.0,
+  "Far Cry 3": 35.0,
+  "Final Fantasy VII": 100.0,
+  "Five Nights at Freddy's": 180.0,
+  "Flappy Bird": 28.0,
+  "Fortnite": 34.0,
+  "Free Fire": 223.0,
+  "GTA III": 134.0,
+  "GTA IV": 280.5,
+  "GTA San Andreas": 536.0,
+  "GTA V": 556.5,
+  "GTA VI": 1461.5,
+  "GTA Vice City": 251.0,
+  "Galactus": 140.0,
+  "Gambit": 146.0,
+  "Game Boy": 102.0,
+  "Ganon": 119.0,
+  "Garry's Mod": 89.0,
+  "Gears of War": 42.0,
+  "Gengar": 66.0,
+  "Genshin Impact": 97.0
+ }
+}

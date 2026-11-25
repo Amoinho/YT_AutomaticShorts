@@ -136,11 +136,6 @@ HORAS_PUBLICACION_UTC = ("18:30", "23:00", "02:30")   # 12:30, 17:00 y 20:30 en 
 MARGEN_PUBLICACION_MIN = 20                            # minutos mínimos entre la subida y la publicación
 HORIZONTE_PUBLICACION_H = 24                           # se mantienen con vídeo las horas de las próximas 24 h
 
-RUTA_LOG = "historial/historial_friki.txt"     # historial legible: fuente de verdad (se sube a git)
-RUTA_ARCHIVO = "historial/historial_antiguo.txt"  # opcional: vídeos antiguos (solo lectura, para aprender)
-RUTA_STATS = "historial/estadisticas.json"     # visitas por vídeo (si se borra, se vuelve a descargar)
 RUTA_ULTIMO_GUION = "cache/ultimo_guion.json"
-RUTA_DEMANDA = "historial/demanda.json"        # visitas de Wikipedia por tema (se sube a git: se calcula 1 vez al día)
-RUTA_DEMANDA_LOCAL = "cache/demanda.json"      # la misma, en las pruebas en local (no ensucia el repositorio)
 
 rng = random.SystemRandom()

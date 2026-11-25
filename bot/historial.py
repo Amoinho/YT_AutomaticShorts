@@ -1,170 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Historial de vídeos publicados (TXT legible, fuente de verdad) y estadísticas por vídeo (JSON)."""
+"""Historial de vídeos publicados y sus estadísticas, guardados en PostgreSQL (ver migraciones/ y bot/db.py).
+
+leer_historial() y cargar_stats() devuelven las mismas estructuras que cuando esto vivía en un TXT y un JSON
+(listas y diccionarios con fechas en texto), así que el resto del bot no depende de dónde se guarden."""
 
 import hashlib
-import json
-import os
 import re
 from datetime import datetime, timezone
 
-from bot.catalogo.consultas import clave_personaje
+from psycopg.types.json import Jsonb
+
 from bot.catalogo.formatos import SERIE_DE_FORMATO, SERIES
-from bot.catalogo.juegos import FORMATOS_JUEGOS
-from bot.catalogo.personajes import PERSONAJES
-from bot.config import RUTA_ARCHIVO, RUTA_LOG, RUTA_STATS, VERSION_MONTAJE
-from bot.utils import normalizar_texto, recortar, sin_asteriscos
+from bot.config import VERSION_MONTAJE
+from bot.db import conexion
+from bot.utils import sin_asteriscos
 
-
-CLAVES_TXT = {
-    "FECHA": "fecha", "ID_GUION": "id_guion", "VIDEO_ID": "video_id", "PERSONAJE": "personaje",
-    "TITULO": "titulo", "TÍTULO": "titulo", "FORMATO": "formato", "RIVAL": "rival",
-    "RESUMEN": "resumen", "SECUELA_DE": "secuela_de", "FRANQUICIA": "universo", "FUENTE": "fuente",
-    "WIKI": "wiki", "MONTAJE": "montaje", "TEMATICA": "tematica", "TEMÁTICA": "tematica",
-    "SERIE": "serie", "EPISODIO": "episodio",
-    "VARIANTES": "variantes", "PUBLICA": "publica", "TENDENCIA": "tendencia",
-}
-
-REGLAS_FORMATO = [
-    ("versus", [" vs ", " contra ", "luchara", "duelo", "quien ganaria", "enfrentaran"]),
-    ("what_if", ["que pasaria si", "zombie", "virus", " y si "]),
-    ("version_rota", ["version", "multivers"]),
-    ("tragedia", ["traicion", "tragic", "peor dia"]),
-    ("oscuro", ["oscur", "perturbador", "pesadilla", "aterrador"]),
-    ("debilidad", ["debilidad"]),
-    ("absurdo", ["absurd", "ridicul", "bizarr"]),
-    ("poder_oculto", ["poder"]),
-    ("curiosidades", ["curiosidad", "datos", "secreto", "no sabias", "no conocias"]),
-]
+CAMPOS_TEXTO = ("id_guion", "personaje", "formato", "tematica", "rival", "secuela_de", "universo", "titulo", "fuente",
+                "wiki", "resumen", "montaje", "serie")
+CAMPOS_STATS = ("views", "likes", "comentarios", "compartidos", "subs", "enganche", "pct_visto", "seg_vistos",
+                "ret_3s", "curva")
 
 
 def id_valido(video_id):
     return bool(video_id) and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(video_id)) is not None
 
 
-def inferir_formato(v):
-    """Formato de los vídeos antiguos (que no lo guardaban) a partir del título."""
-    if v.get("formato"):
-        return v["formato"]
-    if clave_personaje(v.get("personaje")) not in PERSONAJES:
-        return "nicho"
-    t = f" {normalizar_texto((v.get('titulo') or '') + ' ' + (v.get('resumen') or ''))} "
-    for formato, claves in REGLAS_FORMATO:
-        if any(c in t for c in claves):
-            return formato
-    return "curiosidades"
+def _fila_a_video(fila):
+    """Fila de SQL -> diccionario con el formato de siempre (solo los campos con valor; fechas y números en texto)."""
+    v = {"video_id": fila["youtube_id"], "fecha": f"{fila['fecha']:%Y-%m-%d %H:%M:%S}"}
+    if v["video_id"] is None:
+        del v["video_id"]
+    v.update({c: fila[c] for c in CAMPOS_TEXTO if fila[c] is not None})
+    if fila["publica"] is not None:
+        v["publica"] = f"{fila['publica'].astimezone(timezone.utc):%Y-%m-%d %H:%M} UTC"
+    if fila["episodio"] is not None:
+        v["episodio"] = str(fila["episodio"])
+    if fila["tendencia"] is not None:
+        v["tendencia"] = str(fila["tendencia"])
+    if fila["variantes"]:
+        v["variantes"] = "; ".join(f"{k}={o}" for k, o in fila["variantes"].items())
+        v.update({f"var_{k}": o for k, o in fila["variantes"].items()})
+    v["escenas"] = fila["escenas"]
+    return v
 
 
 def leer_historial():
-    """Lee el TXT (incluidos los formatos antiguos) y devuelve los vídeos en orden cronológico."""
-    lineas = []
-    for ruta in (RUTA_ARCHIVO, RUTA_LOG):
-        if os.path.exists(ruta):
-            with open(ruta, "r", encoding="utf-8", errors="replace") as f:
-                lineas += f.read().splitlines() + ["-" * 40]
-
-    videos, actual = [], None
-
-    def cerrar():
-        nonlocal actual
-        if actual and actual.get("personaje"):
-            videos.append(actual)
-        actual = None
-
-    for linea in lineas:
-        s = linea.strip()
-        if not s or s == "-":
-            continue
-        if re.fullmatch(r"[-=]{10,}", s):
-            cerrar()
-            continue
-        m = re.match(r"^-?\s*Personaje:\s*(.+?)\s*\|\s*Curiosidades contadas:\s*(.*)$", s, re.IGNORECASE)
-        if m:
-            cerrar()
-            videos.append({"personaje": m.group(1).strip(), "resumen": recortar(m.group(2), 300)})
-            continue
-        m = re.match(r"^([A-ZÁÉÍÓÚ_ ]{4,24}):\s*(.*)$", s)
-        if m:
-            clave, valor = m.group(1).strip(), m.group(2).strip()
-            if clave == "ESCENA":
-                if actual is not None:
-                    actual.setdefault("escenas", []).append(valor)
-                continue
-            campo = CLAVES_TXT.get(clave)
-            if campo is None:
-                continue
-            if campo in ("fecha", "personaje") and actual and actual.get(campo):
-                cerrar()
-            if actual is None:
-                actual = {}
-            actual[campo] = valor
-            continue
-        if actual is not None and re.match(r"^\d+[\.\)]\s", s):
-            actual.setdefault("escenas", []).append(re.sub(r"^\d+[\.\)]\s*", "", s))
-            continue
-        m = re.match(r"^([^:|]{2,40}?)\s+-\s+(.{5,})$", s)
-        if m and actual is None:
-            videos.append({"personaje": m.group(1).strip(), "titulo": m.group(2).strip()})
-    cerrar()
-
-    vistos, resultado = set(), []
-    for v in videos:
-        vid = v.get("video_id", "")
-        clave = vid if id_valido(vid) else (normalizar_texto(v.get("personaje")), normalizar_texto(v.get("titulo") or (v.get("resumen") or "")[:60]))
-        if clave in vistos:
-            continue
-        vistos.add(clave)
-        v["formato"] = inferir_formato(v)
-        v["tematica"] = v.get("tematica") or ("videojuegos" if v["formato"] in FORMATOS_JUEGOS else "comics")
-        for trozo in (v.get("variantes") or "").split(";"):  # "largo=medio; cta=encuesta" -> var_largo, var_cta
-            if "=" in trozo:
-                grupo, opcion = trozo.split("=", 1)
-                v[f"var_{grupo.strip()}"] = opcion.strip()
-        resultado.append(v)
-    return resultado
+    """Vídeos en orden cronológico (de inserción)."""
+    with conexion() as conn:
+        filas = conn.execute("""
+            SELECT v.*, COALESCE(ARRAY(SELECT texto FROM escenas e WHERE e.video_id = v.id ORDER BY orden),
+                                 '{}') AS escenas
+            FROM videos v ORDER BY v.id""").fetchall()
+    return [_fila_a_video(f) for f in filas]
 
 
 def guardar_en_historial(datos, plan, video_id, publica=None):
-    fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    id_guion = hashlib.sha256(f"{datos['personaje']}_{datos['titulo_youtube']}_{fecha}".encode("utf-8")).hexdigest()
-    lineas = [
-        f"FECHA: {fecha}",
-        f"ID_GUION: {id_guion}",
-        f"VIDEO_ID: {video_id}",
-        f"PERSONAJE: {datos['personaje']}",
-        f"FORMATO: {plan.get('formato') or 'desconocido'}",
-        f"TEMATICA: {plan.get('tematica') or 'comics'}",
-    ]
-    if plan.get("rival"):
-        lineas.append(f"RIVAL: {plan['rival']}")
-    if plan.get("secuela_de"):
-        lineas.append(f"SECUELA_DE: {plan['secuela_de']}")
-    lineas.append(f"TITULO: {datos['titulo_youtube']}")
-    if datos.get("fuente"):
-        lineas.append(f"FUENTE: {datos['fuente']}")
-    if plan.get("wiki"):
-        lineas.append(f"WIKI: {plan['wiki']}")
-    lineas.append(f"MONTAJE: {VERSION_MONTAJE}")
-    if plan.get("variantes"):
-        lineas.append("VARIANTES: " + "; ".join(f"{k}={v}" for k, v in plan["variantes"].items()))
-    if plan.get("tendencia"):
-        lineas.append(f"TENDENCIA: {plan['tendencia']}")
-    if publica:  # hora (UTC) a la que YouTube lo hace público: la edad del vídeo se cuenta desde aquí
-        lineas.append(f"PUBLICA: {publica:%Y-%m-%d %H:%M} UTC")
-    if datos.get("serie"):
-        lineas += [f"SERIE: {datos['serie']}", f"EPISODIO: {datos['episodio']}"]
-    if datos.get("resumen"):
-        lineas.append(f"RESUMEN: {datos['resumen']}")
-    lineas += [f"ESCENA: {sin_asteriscos(e['texto'])}" for e in datos["escenas"]]
-    lineas.append("----------------------------------------\n")
-
-    prefijo = ""
-    if os.path.exists(RUTA_LOG) and os.path.getsize(RUTA_LOG) > 0:
-        with open(RUTA_LOG, "rb") as f:
-            f.seek(-1, os.SEEK_END)
-            if f.read(1) != b"\n":
-                prefijo = "\n"
-    with open(RUTA_LOG, "a", encoding="utf-8") as f:
-        f.write(prefijo + "\n".join(lineas))
+    """Guarda el vídeo y sus escenas en una sola transacción: o queda todo o no queda nada."""
+    fecha = datetime.now().replace(microsecond=0)
+    id_guion = hashlib.sha256(f"{datos['personaje']}_{datos['titulo_youtube']}_{fecha:%Y-%m-%d %H:%M:%S}"
+                              .encode("utf-8")).hexdigest()
+    with conexion() as conn:
+        fila = conn.execute("""
+            INSERT INTO videos (youtube_id, id_guion, fecha, publica, personaje, formato, tematica, rival, secuela_de,
+                                titulo, fuente, wiki, resumen, montaje, serie, episodio, tendencia, variantes)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id""",
+            (video_id, id_guion, fecha, publica, datos["personaje"], plan.get("formato") or "desconocido",
+             plan.get("tematica") or "comics", plan.get("rival"), plan.get("secuela_de"), datos["titulo_youtube"],
+             datos.get("fuente"), plan.get("wiki"), datos.get("resumen"), VERSION_MONTAJE,
+             datos.get("serie"), datos.get("episodio"), plan.get("tendencia"), Jsonb(plan.get("variantes") or {}))
+        ).fetchone()
+        with conn.cursor() as cur:
+            cur.executemany("INSERT INTO escenas (video_id, orden, texto) VALUES (%s, %s, %s)",
+                            [(fila["id"], i, sin_asteriscos(e["texto"])) for i, e in enumerate(datos["escenas"], 1)])
 
 
 def asignar_serie(datos, plan, videos):
@@ -182,19 +90,42 @@ def asignar_serie(datos, plan, videos):
 
 
 def cargar_stats():
-    try:
-        with open(RUTA_STATS, "r", encoding="utf-8") as f:
-            datos = json.load(f)
-        return datos if isinstance(datos, dict) else {}
-    except Exception:
-        return {}
+    """{youtube_id: {views, likes, ..., ts, ret_ts}}: ts y ret_ts en segundos desde 1970, como en el JSON antiguo."""
+    with conexion() as conn:
+        filas = conn.execute("SELECT * FROM estadisticas").fetchall()
+    stats = {}
+    for f in filas:
+        s = {c: f[c] for c in CAMPOS_STATS if f[c] is not None}
+        if f["actualizado"] is not None:
+            s["ts"] = f["actualizado"].timestamp()
+        if f["retencion_actualizada"] is not None:
+            s["ret_ts"] = f["retencion_actualizada"].timestamp()
+        stats[f["youtube_id"]] = s
+    return stats
 
 
 def guardar_stats(stats):
-    tmp = RUTA_STATS + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(stats, f, ensure_ascii=False, indent=1, sort_keys=True)
-    os.replace(tmp, RUTA_STATS)
+    """Guarda la última foto de cada vídeo y, de paso, la de hoy en visitas_diarias (serie temporal)."""
+    def fecha(ts):
+        return datetime.fromtimestamp(ts, timezone.utc) if ts else None
+
+    filas = [(vid, *[Jsonb(s.get(c)) if c == "curva" and s.get(c) is not None else s.get(c) for c in CAMPOS_STATS],
+              fecha(s.get("ts")), fecha(s.get("ret_ts")))
+             for vid, s in stats.items()]
+    columnas = ", ".join(CAMPOS_STATS)
+    actualizar = ", ".join(f"{c} = EXCLUDED.{c}" for c in (*CAMPOS_STATS, "actualizado", "retencion_actualizada"))
+    with conexion() as conn, conn.cursor() as cur:
+        cur.executemany(f"""
+            INSERT INTO estadisticas (youtube_id, {columnas}, actualizado, retencion_actualizada)
+            VALUES (%s, {", ".join(["%s"] * len(CAMPOS_STATS))}, %s, %s)
+            ON CONFLICT (youtube_id) DO UPDATE SET {actualizar}""", filas)
+        cur.executemany("""
+            INSERT INTO visitas_diarias (youtube_id, fecha, views, likes, comentarios)
+            VALUES (%s, CURRENT_DATE, %s, %s, %s)
+            ON CONFLICT (youtube_id, fecha) DO UPDATE
+            SET views = EXCLUDED.views, likes = EXCLUDED.likes, comentarios = EXCLUDED.comentarios""",
+            [(vid, s["views"], s.get("likes"), s.get("comentarios"))
+             for vid, s in stats.items() if isinstance(s.get("views"), int)])
 
 
 def aplicar_stats(videos, stats):

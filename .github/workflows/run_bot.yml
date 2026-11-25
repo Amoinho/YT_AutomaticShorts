@@ -5,7 +5,7 @@ on:
     # 3 vídeos al día, publicados a hora fija por YouTube: 18:30, 23:00 y 02:30 UTC (12:30, 17:00 y 20:30 en México).
     # GitHub retrasa los cron 3-9 h y a veces se salta alguno, así que el cron NO marca la hora de publicación:
     # se lanza cada 3 h y bot/calendario.py decide si hace falta un vídeo (hay una hora libre en las próximas 24 h).
-    # Si no hace falta, termina en ~20 s sin instalar nada. Si una ejecución falla o no llega, la siguiente cubre el hueco.
+    # Si no hace falta, termina en ~30 s. Si una ejecución falla o no llega, la siguiente cubre el hueco.
     - cron: "47 */3 * * *"
 
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read   # el bot ya no escribe en el repo: el historial vive en PostgreSQL (Neon)
 
 concurrency:
   group: youtube-bot-friki
@@ -29,25 +29,23 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # ref: main -> si la ejecución esperó en cola, ve el historial más reciente (y no repite una hora ya ocupada)
       - name: Descargar repositorio
         uses: actions/checkout@v4
-        with:
-          ref: main
-
-      # Solo librería estándar: va con el python3 que ya trae Ubuntu, antes de instalar nada
-      - name: ¿Hace falta un vídeo?
-        id: calendario
-        env:
-          PYTHONIOENCODING: utf-8
-        run: python3 -m bot.calendario ${{ inputs.publicar_ya && '--forzar' || '' }}
 
       - name: Instalar Python
-        if: steps.calendario.outputs.toca == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
+
+      # El calendario lee el historial de la base de datos: solo necesita el driver de Postgres
+      - name: ¿Hace falta un vídeo?
+        id: calendario
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          pip install --quiet "psycopg[binary]>=3.2"
+          python -m bot.calendario ${{ inputs.publicar_ya && '--forzar' || '' }}
 
       # Ya no hace falta apt-get: MoviePy trae su propio FFmpeg y las fuentes van en assets/fuentes/
       - name: Instalar dependencias
@@ -56,43 +54,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Las claves van en bot/config.py y el token en credenciales/ (repo privado: sin secrets)
+      # Las claves van en bot/config.py y credenciales/ (repo privado: sin secrets, de momento)
       - name: Comprobar credenciales
         if: steps.calendario.outputs.toca == 'true'
         run: |
-          if [ ! -f "credenciales/token_youtube.pickle" ]; then
-            echo "❌ Falta credenciales/token_youtube.pickle en el repositorio (créalo con scripts/obtener_token.py)"
-            exit 1
-          fi
-          echo "✅ Credenciales listas"
+          for f in credenciales/token_youtube.pickle credenciales/database_url.txt; do
+            if [ ! -f "$f" ]; then echo "Falta $f en el repositorio"; exit 1; fi
+          done
+          echo "Credenciales listas"
 
+      # Guarda el vídeo, las estadísticas y la demanda directamente en la base de datos
       - name: Generar y publicar Short
         if: steps.calendario.outputs.toca == 'true'
         env:
           PYTHONUNBUFFERED: "1"
         run: python main.py ${{ inputs.publicar_ya && '--ya' || '' }}
-
-      # Se ejecuta aunque falle el paso anterior: así no se pierden las estadísticas descargadas
-      - name: Guardar historial y estadísticas
-        if: (success() || failure()) && steps.calendario.outputs.toca == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add historial/
-
-          if git diff --cached --quiet; then
-            echo "ℹ️ El historial no ha cambiado."
-          else
-            git commit -m "Actualizar historial del bot friki"
-            # El bot deja otros archivos modificados (token refrescado, client_secrets, cache...).
-            # Se descartan para que el pull --rebase no falle; solo nos interesa subir historial/.
-            git reset --hard HEAD
-            for i in 1 2 3; do
-              if git pull --rebase && git push; then break; fi
-              if [ "$i" = 3 ]; then echo "❌ No se pudo subir el historial"; exit 1; fi
-              echo "⚠️ Push fallido, reintentando ($i/3)..."
-              sleep 5
-            done
-            echo "✅ Historial actualizado correctamente."
-          fi

@@ -5,8 +5,6 @@ Todo con la API pública de Wikipedia (gratis, sin clave). Se calcula una vez al
 historial/demanda.json (o en cache/ en las pruebas en local)."""
 
 import logging
-import json
-import os
 import re
 import statistics
 import time
@@ -20,8 +18,9 @@ from bot.catalogo.juegos import JUEGOS
 from bot.catalogo.personajes import PERSONAJES
 from bot.config import (
     DEMANDA, DESCUBRIR_JUEGOS, DIAS_JUEGO_DESCUBIERTO, HORAS_DEMANDA, MIN_VISITAS_TENDENCIA, PESO_EN_DEMANDA,
-    RUTA_DEMANDA, RUTA_DEMANDA_LOCAL, UMBRAL_TENDENCIA,
+    UMBRAL_TENDENCIA,
 )
+from bot.db import guardar_estado, leer_estado
 from bot.investigacion.wikipedia import _es_pagina_de_comic, _wiki, WIKI_API, WIKI_API_ES, WIKI_HEADERS, WIKI_TITULOS
 from bot.utils import normalizar_texto
 
@@ -37,22 +36,6 @@ def temas_de_moda(demanda):
 
 NS_WIKI = ("Wikipedia:", "Especial:", "Archivo:", "Anexo:", "Categoría:", "Portal:", "Ayuda:", "Plantilla:",
            "Usuario:", "Wikiproyecto:", "Special:", "File:")
-
-
-def _cargar_json(ruta):
-    try:
-        with open(ruta, "r", encoding="utf-8") as f:
-            datos = json.load(f)
-        return datos if isinstance(datos, dict) else {}
-    except Exception:
-        return {}
-
-
-def _guardar_json(ruta, datos):
-    tmp = ruta + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(datos, f, ensure_ascii=False, indent=1, sort_keys=True)
-    os.replace(tmp, ruta)
 
 
 def _wiki_paginas(titulos, props, api=None, hasta=None, **extra):
@@ -168,16 +151,16 @@ def _descubrir_juegos(demanda, hasta):
     _aplicar_descubiertos(demanda)
 
 
-def actualizar_demanda(en_repo=False, forzar=False):
+def actualizar_demanda(forzar=False):
     """Visitas de Wikipedia de cada tema del catálogo -> demanda y tendencia. Una vez al día (HORAS_DEMANDA).
     · A diario: visitas de en.wikipedia de todo el catálogo (8 peticiones) -> tendencia de cada tema.
     · Por tandas (1/5 del catálogo cada día): visitas de es.wikipedia, que es el público del canal pero cuesta 8
       peticiones por cada 50 artículos. La popularidad cambia despacio; la tendencia sale del inglés, que es diaria.
-    en_repo: se guarda en historial/ (lo sube el workflow); en las pruebas, en cache/ para no tocar el repositorio.
+    Se guarda en la base de datos (tabla estado, clave 'demanda').
     Si Wikipedia falla, se sigue con lo último guardado (o con los tiers S/A/B si no hay nada)."""
     if not DEMANDA:
         return {}
-    demanda = max((_cargar_json(r) for r in (RUTA_DEMANDA, RUTA_DEMANDA_LOCAL)), key=lambda d: d.get("ts", 0))
+    demanda = leer_estado("demanda", {})
     _aplicar_descubiertos(demanda)
     if not forzar and time.time() - demanda.get("ts", 0) < HORAS_DEMANDA * 3600:
         return demanda
@@ -249,8 +232,7 @@ def actualizar_demanda(en_repo=False, forzar=False):
             return demanda
         demanda["ts"] = time.time() - (HORAS_DEMANDA - 3) * 3600  # se vuelve a intentar dentro de 3 h
     try:
-        os.makedirs(os.path.dirname(RUTA_DEMANDA_LOCAL), exist_ok=True)
-        _guardar_json(RUTA_DEMANDA if en_repo else RUTA_DEMANDA_LOCAL, demanda)
+        guardar_estado("demanda", demanda)
     except Exception as e:
         log.warning(f"No se pudo guardar la demanda: {e}")
     return demanda

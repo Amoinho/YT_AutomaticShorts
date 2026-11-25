@@ -102,7 +102,7 @@ async def main():
     publicar = not (args.no_subir or args.solo_guion)
     # Hora a la que saldrá el vídeo: la primera hora de publicación libre (antes de gastar tokens ni render)
     publicar_en = None
-    if publicar and PROGRAMAR_PUBLICACION and not args.ya:
+    if publicar and PROGRAMAR_PUBLICACION and not args.ya and not args.stats:
         publicar_en = proxima_hora_libre(videos)
         if publicar_en is None:
             log.info("Las próximas horas de publicación ya tienen vídeo programado. Usa --ya para publicar igualmente.")
@@ -123,10 +123,9 @@ async def main():
     imprimir_resumen(videos, detallado=args.stats)
 
     # Demanda y tendencias de Wikipedia: qué busca la gente hoy (se mide como mucho una vez al día).
-    # En producción se guarda en historial/ (lo sube el workflow); en las pruebas, en cache/.
     demanda = None
     if args.stats or not ruta_guion:
-        demanda = actualizar_demanda(en_repo=publicar)
+        demanda = actualizar_demanda()
         imprimir_tendencias(demanda)
     if args.stats:
         return 0

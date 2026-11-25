@@ -30,8 +30,9 @@ TiktokBot/
 ├── main.py                  Punto de entrada (CLI): orquesta todo el flujo
 ├── bot/
 │   ├── config.py            Configuración: claves, modelos, parámetros y rutas
+│   ├── db.py                Conexión a PostgreSQL (Neon) y migraciones
 │   ├── utils.py             Utilidades de texto genéricas
-│   ├── historial.py         Historial de vídeos (TXT) y estadísticas (JSON)
+│   ├── historial.py         Historial de vídeos y estadísticas (en PostgreSQL)
 │   ├── planificacion.py     Elección de tema, formato y variantes (A/B continuo)
 │   ├── calendario.py        Horas de publicación: ¿hace falta un vídeo ahora?
 │   ├── catalogo/            Datos estáticos
@@ -62,10 +63,12 @@ TiktokBot/
 │       └── subida.py        Subida y programación
 ├── scripts/
 │   ├── obtener_token.py     Genera credenciales/token_youtube.pickle (una vez, en local)
-│   └── crear_mascota.py     Dibuja los PNG de la mascota
+│   ├── crear_mascota.py     Dibuja los PNG de la mascota
+│   └── migrar_historial.py  Pasó el historial TXT/JSON a la base de datos
 ├── assets/                  fuentes/, mascota/, musica/, sfx/
 ├── credenciales/            client_secrets.json y token de YouTube
-├── historial/               Historial y estadísticas (los actualiza el workflow)
+├── migraciones/             Esquema de la base de datos (SQL versionado)
+├── historial/               Historial antiguo en TXT/JSON (ya migrado; solo de consulta)
 ├── docs/decisiones.md       Decisiones técnicas y los datos que las justifican
 └── .github/workflows/       Ejecución programada en GitHub Actions
 ```
@@ -103,3 +106,21 @@ próximas 24 h está libre en el historial:
 
 Si una ejecución falla o GitHub no la lanza, la siguiente cubre el hueco. Desde la pestaña *Actions* se puede lanzar
 a mano con la opción «publicar ya».
+
+## Base de datos
+
+El historial de vídeos, sus estadísticas y la demanda de Wikipedia se guardan en PostgreSQL (Neon):
+
+| Tabla | Contenido |
+|---|---|
+| `videos` | Un vídeo publicado: tema, formato, serie, variantes del test A/B (`JSONB`), hora de publicación... |
+| `escenas` | El texto de cada escena, en orden |
+| `estadisticas` | Última foto de cada vídeo: visitas, likes, enganche, retención |
+| `visitas_diarias` | Serie temporal: las visitas de cada vídeo día a día |
+| `estado` | Documentos JSON del bot (la demanda de Wikipedia) |
+
+- El esquema está en `migraciones/` y `bot/db.py` aplica las migraciones pendientes al arrancar.
+- Se usa la conexión directa (sin pooler): el bot hace pocas conexiones y cortas, y abre una por operación
+  porque Neon suspende la base de datos tras 5 minutos sin uso (el render tarda más que eso).
+- La URL se lee de `DATABASE_URL` (variable de entorno o `.env`) o, si no hay, de `credenciales/database_url.txt`.
+- Guardar un vídeo es una transacción: se guardan el vídeo y todas sus escenas, o nada.

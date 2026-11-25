@@ -1359,3 +1359,26 @@ ESCENA: Lo lanzaron al espacio, pues sus crímenes lo hicieron indigno de ser en
 ESCENA: Superman usó un dispositivo temporal y dejó a Doomsday atrapado al fin del tiempo, frente a la entropía. Fin
 ESCENA: ¿Doomsday sucumbió a la entropía o sigue inmortal? Elección Porque
 ----------------------------------------
+FECHA: 2026-11-25 09:57:17
+ID_GUION: 38cf888b67d3271c145200af8f1cb04f33f65514a2f88054873e57273c147db8
+VIDEO_ID: oGP6bAfaR20
+PERSONAJE: Green Lantern
+FORMATO: versus
+TEMATICA: comics
+RIVAL: Iron Man
+TITULO: ¿Quién ganaría: Green Lantern contra Iron Man?
+FUENTE: Hal Jordan (Green Lantern) comics & Iron Man comics
+WIKI: Hal Jordan — Powers and abilities
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 7
+RESUMEN: Hal Jordan derribó a Superman, manipula realidad y posee fuerza sobrehumana; Iron Man usa armaduras más avanzadas, pragmático y enfrenta al Mandarin.
+ESCENA: Este es Hal Jordan, quien derribó a Superman con un golpe.
+ESCENA: Como Parallax, puede reconfigurar la realidad a gran escala, alterando el campo de batalla.
+ESCENA: Iron Man siempre lleva la armadura más avanzada, superando la tecnología disponible en su tiempo.
+ESCENA: Su filosofía lo lleva a decisiones tácticas frías, priorizando la victoria sobre la moral.
+ESCENA: Con su anillo, crea construcciones de luz dura que pueden bloquear cualquier disparo.
+ESCENA: Parallax también tiene fuerza sobrehumana, capaz de aplastar metales y romper escudos.
+ESCENA: Verdad final: ¿Linterna Verde o Iron Man? Porque
+----------------------------------------

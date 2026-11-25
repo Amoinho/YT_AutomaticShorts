@@ -1336,3 +1336,26 @@ ESCENA: Así que Strange le dio habilidades felinas temporales: visión nocturna
 ESCENA: Hasta que Doctor Tramma usó ciber-tecnología para devolverle tanto la mala suerte como sus garras felinas.
 ESCENA: ¿Mala suerte o fuerza felina? Y ojo, porque
 ----------------------------------------
+FECHA: 2026-11-25 02:43:03
+ID_GUION: b1852129597f6f613d2f3e27d043df47e1697615206e635c065ebb91439163b8
+VIDEO_ID: HoD_OiMjc_8
+PERSONAJE: Doomsday
+FORMATO: oscuro
+TEMATICA: comics
+TITULO: El día que Doomsday venció a Darkseid y encontró su fin
+FUENTE: Superman: The Man of Steel #18 (1992) and related DC Comics issues
+WIKI: Doomsday (DC Comics) — Fictional character biography / The Ultimate Killing Machine || Doomsday (DC Comics) — Fictional character biography / DC Rebirth || Doomsday (DC Comics) — Fictional character biography / The New 52 || Doomsday (DC Comics) — Fictional character biography / Rematch: Hunter/Prey
+MONTAJE: v5
+VARIANTES: largo=largo; cta=encuesta; bucle=si
+SERIE: Cómics oscuros
+EPISODIO: 8
+RESUMEN: Doomsday nace de muertes repetidas, mata a su creador, vence a Darkseid y queda atrapado por la entropía.
+ESCENA: Doomsday venció a Darkseid en un combate directo, dejando al señor del Apokolips sin respuesta. Victoria
+ESCENA: Su origen empezó con un bebé clonador que murió, pero cada muerte creó una versión más fuerte. Origen
+ESCENA: Con el tiempo aprendió a vivir de energía solar, sin comer ni respirar, convirtiéndose en pura furia. Fuerza
+ESCENA: Al crecer, mató a su creador Bertron, viendo en él al único enemigo real. Venganza
+ESCENA: Tras ser derrotado, su cuerpo fue encadenado y encerrado para que su espíritu no escapara. Encierro
+ESCENA: Lo lanzaron al espacio, pues sus crímenes lo hicieron indigno de ser enterrado en Calaton. Exilio
+ESCENA: Superman usó un dispositivo temporal y dejó a Doomsday atrapado al fin del tiempo, frente a la entropía. Fin
+ESCENA: ¿Doomsday sucumbió a la entropía o sigue inmortal? Elección Porque
+----------------------------------------

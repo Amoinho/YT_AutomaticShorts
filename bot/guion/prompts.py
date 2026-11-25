@@ -8,12 +8,10 @@ from bot.historial import edad_horas
 from bot.utils import recortar, sin_asteriscos
 
 
-# Instrucciones fijas (van en el mensaje de sistema). Un solo prompt para cómics y videojuegos.
-# Lo que más cambió el resultado en las pruebas del 13-nov-2026:
-#  · "cita": la IA copia primero la frase exacta de Wikipedia y luego escribe la escena. Sin eso rellenaba con inventos
-#    ("descubrió que su sangre era venenosa"); con eso, las 6 escenas salieron con su frase comprobable.
-#  · el gancho es el clímax contado por adelantado, no el principio de la historia, y se escriben 3 para elegir.
-#  · nada de ficha técnica (números de cómic, fechas, premios): eran los vídeos que más se deslizaban.
+# Mensaje de sistema, el mismo para cómics y videojuegos. Lo importante:
+#  · "cita": la IA copia primero la frase exacta de Wikipedia y después escribe la escena (si no, rellena).
+#  · el gancho es el clímax contado por adelantado, y se escriben 3 para elegir.
+#  · nada de ficha técnica (números de cómic, fechas, premios): son los vídeos que más se deslizan.
 PROMPT_SISTEMA = """Eres el guionista de {canal}, un canal de YouTube Shorts en español sobre cómics y videojuegos. Tu público es latinoamericano, de 16 a 35 años, ve el vídeo en el móvil y desliza en un segundo si no le interesa. Tu trabajo: que no deslice y que llegue al final.
 
 ESCRIBES un guion de {n} escenas (frases para leer en voz alta) y de {pmin} a {pmax} palabras en total, hecho SOLO con hechos de los DATOS.

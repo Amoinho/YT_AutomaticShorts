@@ -3,6 +3,7 @@
 
 Localiza el artículo de cada tema y extrae los fragmentos relevantes para el formato elegido."""
 
+import logging
 import re
 import time
 from functools import lru_cache
@@ -16,15 +17,16 @@ from bot.catalogo.personajes import NICHO
 from bot.config import rng
 from bot.utils import normalizar_texto
 
+log = logging.getLogger(__name__)
+
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKI_API_ES = "https://es.wikipedia.org/w/api.php"
 # Wikipedia pide que los bots se identifiquen. Opcional: pon en WIKI_CONTACTO la URL de tu canal (menos bloqueos 429).
 WIKI_CONTACTO = ""
 WIKI_HEADERS = {"User-Agent": f"ShortsDivulgacionBot/1.0 ({WIKI_CONTACTO or 'Shorts sobre comics y videojuegos'}) python-requests"}
-# Caracteres de Wikipedia por guion (~1.750 tokens). Antes 2.600 y un solo fragmento elegido al azar: la IA no podía
-# escoger lo más impactante y, si ese trozo era flojo, rellenaba. Con 7.000 cabe en el límite de Groq
-# (prompt ~3.800 + respuesta 2.800 < 8.000 tokens/minuto).
+# Caracteres de Wikipedia por guion (~1.750 tokens): suficiente para que la IA elija lo más impactante, y
+# cabe en el límite de Groq (prompt ~3.800 + respuesta 2.800 < 8.000 tokens/minuto).
 MAX_CONTEXTO = 7000
 
 
@@ -42,7 +44,6 @@ WIKI_TITULOS = {
     "Spider-Gwen": "Spider-Woman (Gwen Stacy)", "Blue Beetle": "Blue Beetle (Jaime Reyes)",
     "Shazam": "Shazam (DC Comics)",
     "The Thing": "Thing (Marvel Comics)",  # "The Thing (character)" es el alien de la película de Carpenter
-    # ampliación del 2026-11-13 (comprobados ese día)
     "Invincible": "Invincible (character)", "Spawn": "Spawn (character)", "Rorschach": "Rorschach (character)",
     "John Stewart": "John Stewart (character)", "Guy Gardner": "Guy Gardner (character)",
     "Black Cat": "Black Cat (Marvel Comics)", "Beast": "Beast (Marvel Comics)", "Iceman": "Iceman (Marvel Comics)",
@@ -209,7 +210,7 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
                 return None, None
             fragmentos = [(f"{principal} — {h}", c) for h, c in
                           _fragmentos(texto, SECCIONES_JUEGOS.get(formato), SECCIONES_IGNORADAS_JUEGOS)]
-            if formato == "vj_record":  # sin ventas ni récords reales, la IA se los inventa (comprobado)
+            if formato == "vj_record":  # sin ventas ni récords reales, la IA se los inventa
                 fragmentos = [f for f in fragmentos if sum(f[1].lower().count(x) for x in PALABRAS_CIFRAS) >= 3]
             if not fragmentos and formato in ("vj_lore", "vj_polemica", "vj_record", "vj_secretos"):
                 return None, "sin_seccion"  # el artículo no lo documenta: mejor otro formato que inventar
@@ -246,7 +247,7 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
         if not fragmentos:
             return None, None
     except Exception as e:
-        print(f"   [!] Wikipedia no disponible ({str(e)[:80]}): sin datos reales no se escribe este tema.")
+        log.warning(f"Wikipedia no disponible ({str(e)[:80]}): sin datos reales no se escribe este tema.")
         return None, None
     clave = clave_personaje(personaje)
     usados = set()  # fragmentos ya contados de este tema (el historial guarda varios separados por "||")
@@ -264,8 +265,8 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
             w *= 1 + sum(texto_f.count(p) for p in PALABRAS_PELEA)
         return w
 
-    # Varios fragmentos (antes uno solo, al azar): la IA elige de ahí lo más impactante y, si una historia es corta,
-    # tiene otras para hacer un "top" en vez de rellenar con inventos. La introducción siempre va: lo esencial.
+    # Varios fragmentos: la IA elige lo más impactante y, si una historia es corta, tiene otras para hacer un
+    # "top" en vez de rellenar con inventos. La introducción va siempre.
     intro = _recorte_inicio(_secciones(_extracto(principal))[0][2], min(600, maximo // 4))
     presupuesto = maximo - len(intro)
     restantes, elegidos, usado = list(frescos), [], 0
@@ -290,11 +291,11 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
 def obtener_contexto(plan, videos):
     if not plan.get("personaje"):
         return None, None
-    print("\n📚 Buscando datos reales en Wikipedia...")
+    log.info("Buscando datos reales en Wikipedia...")
     if plan.get("tematica") == "videojuegos":
         texto, etiqueta = contexto_real(plan["personaje"], plan["formato"], videos)
         if etiqueta == "sin_seccion":
-            print(f"   ℹ️ Wikipedia no documenta '{plan['formato']}' para {plan['personaje']}: cambio a curiosidades.")
+            log.info(f"Wikipedia no documenta '{plan['formato']}' para {plan['personaje']}: cambio a curiosidades.")
             plan["formato"] = "vj_curiosidades"
             texto, etiqueta = contexto_real(plan["personaje"], "vj_curiosidades", videos)
     elif plan.get("rival"):  # duelo: los poderes de los dos
@@ -305,7 +306,7 @@ def obtener_contexto(plan, videos):
         texto, etiqueta = contexto_real(plan["personaje"], plan["formato"], videos)
         if etiqueta == "sin_alternativas":
             # Sin versiones alternativas documentadas, un "¿Qué pasaría si...?" acabaría inventado
-            print("   ℹ️ No hay versiones alternativas documentadas: cambio a 'historia oscura' (hechos reales).")
+            log.info("No hay versiones alternativas documentadas: cambio a 'historia oscura' (hechos reales).")
             plan["formato"] = "oscuro"
             texto, etiqueta = contexto_real(plan["personaje"], "oscuro", videos)
         if not texto and plan["formato"] == "nicho":  # sin datos de este personaje de culto: probar con otros
@@ -314,8 +315,8 @@ def obtener_contexto(plan, videos):
             for otro in rng.sample(libres, k=min(2, len(libres))):
                 texto, etiqueta = contexto_real(otro, "nicho", videos)
                 if texto:
-                    print(f"   ℹ️ Sin datos de {plan['personaje']}: cambio a {otro}.")
+                    log.info(f"Sin datos de {plan['personaje']}: cambio a {otro}.")
                     plan["personaje"] = otro
                     break
-    print(f"   ✅ {etiqueta} ({len(texto)} caracteres)" if texto else "   ℹ️ Sin datos de Wikipedia para este tema.")
+    log.info(f"{etiqueta} ({len(texto)} caracteres)" if texto else "Sin datos de Wikipedia para este tema.")
     return texto, (etiqueta if texto else None)

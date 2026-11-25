@@ -4,6 +4,7 @@
 Todo con la API pública de Wikipedia (gratis, sin clave). Se calcula una vez al día y se guarda en
 historial/demanda.json (o en cache/ en las pruebas en local)."""
 
+import logging
 import json
 import os
 import re
@@ -23,6 +24,8 @@ from bot.config import (
 )
 from bot.investigacion.wikipedia import _es_pagina_de_comic, _wiki, WIKI_API, WIKI_API_ES, WIKI_HEADERS, WIKI_TITULOS
 from bot.utils import normalizar_texto
+
+log = logging.getLogger(__name__)
 
 
 def temas_de_moda(demanda):
@@ -161,7 +164,7 @@ def _descubrir_juegos(demanda, hasta):
     for nombre in sorted(descubiertos, key=lambda n: -descubiertos[n].get("vistas", 0))[12:]:
         del descubiertos[nombre]  # como mucho 12 a la vez
     if descubiertos:
-        print("   🆕 Juegos descubiertos en lo más visto: " + ", ".join(sorted(descubiertos)))
+        log.info("Juegos descubiertos en lo más visto: " + ", ".join(sorted(descubiertos)))
     _aplicar_descubiertos(demanda)
 
 
@@ -178,7 +181,7 @@ def actualizar_demanda(en_repo=False, forzar=False):
     _aplicar_descubiertos(demanda)
     if not forzar and time.time() - demanda.get("ts", 0) < HORAS_DEMANDA * 3600:
         return demanda
-    print("\n📈 Midiendo demanda y tendencias (visitas de Wikipedia)...")
+    log.info("Midiendo demanda y tendencias (visitas de Wikipedia)...")
     t0 = time.time()
     hasta = t0 + 170
     try:
@@ -186,7 +189,7 @@ def actualizar_demanda(en_repo=False, forzar=False):
             try:
                 _descubrir_juegos(demanda, hasta)
             except Exception as e:
-                print(f"   [!] No se pudieron buscar juegos nuevos: {str(e)[:100]}")
+                log.warning(f"No se pudieron buscar juegos nuevos: {str(e)[:100]}")
         # 1) artículo en inglés de cada personaje de cómic (se resuelve una vez y se guarda; 40 por pasada)
         articulos = demanda.setdefault("articulos", {})
         pendientes = [p for p in PERSONAJES if not articulos.get(p)][:40]
@@ -222,7 +225,7 @@ def actualizar_demanda(en_repo=False, forzar=False):
                 if v:
                     visitas_es[t] = round(v[0], 1)
         except Exception as e:
-            print(f"   [!] Sin visitas nuevas de es.wikipedia ({str(e)[:80]}): se usan las guardadas.")
+            log.warning(f"Sin visitas nuevas de es.wikipedia ({str(e)[:80]}): se usan las guardadas.")
         temas = {}
         for tema, titulo_en in en_de.items():
             v_en = _visitas(en.get(titulo_en))
@@ -238,10 +241,10 @@ def actualizar_demanda(en_repo=False, forzar=False):
             raise RuntimeError(f"solo hay visitas de {len(temas)} temas")
         demanda.update(temas=temas, ts=time.time(),
                        mediana=round(statistics.median(d["base"] for d in temas.values()), 1))
-        print(f"   ✅ {len(temas)} temas medidos en {time.time() - t0:.0f} s "
-              f"({len(visitas_es)} con visitas en español).")
+        log.info(f"{len(temas)} temas medidos en {time.time() - t0:.0f} s "
+       f"({len(visitas_es)} con visitas en español).")
     except Exception as e:
-        print(f"   [!] No se pudo actualizar la demanda ({str(e)[:120]}): se usa la última guardada.")
+        log.warning(f"No se pudo actualizar la demanda ({str(e)[:120]}): se usa la última guardada.")
         if not demanda.get("temas"):
             return demanda
         demanda["ts"] = time.time() - (HORAS_DEMANDA - 3) * 3600  # se vuelve a intentar dentro de 3 h
@@ -249,13 +252,13 @@ def actualizar_demanda(en_repo=False, forzar=False):
         os.makedirs(os.path.dirname(RUTA_DEMANDA_LOCAL), exist_ok=True)
         _guardar_json(RUTA_DEMANDA if en_repo else RUTA_DEMANDA_LOCAL, demanda)
     except Exception as e:
-        print(f"   [!] No se pudo guardar la demanda: {e}")
+        log.warning(f"No se pudo guardar la demanda: {e}")
     return demanda
 
 
 def imprimir_tendencias(demanda, maximo=8):
     moda = sorted(temas_de_moda(demanda).items(), key=lambda kv: -kv[1])[:maximo]
     if moda:
-        print("   🔥 De moda ahora: " + ", ".join(f"{t} x{r:.1f}" for t, r in moda))
+        log.info("De moda ahora: " + ", ".join(f"{t} x{r:.1f}" for t, r in moda))
     elif (demanda or {}).get("temas"):
-        print("   ℹ️ Hoy no hay ningún tema disparado: se elige por demanda habitual.")
+        log.info("Hoy no hay ningún tema disparado: se elige por demanda habitual.")

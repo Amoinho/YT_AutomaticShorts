@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """Música de fondo y efectos de sonido (assets/musica y assets/sfx)."""
 
+import logging
 import os
 
 from moviepy import AudioFileClip, concatenate_audioclips
 
 from bot.config import DIR_MUSICA, DIR_SFX, rng
+
+log = logging.getLogger(__name__)
 
 
 EXTENSIONES_AUDIO = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
@@ -52,7 +55,7 @@ def credito_musica(ruta):
 def preparar_musica(duracion):
     archivos = listar_audios(DIR_MUSICA)
     if not archivos:
-        print("   ℹ️ No hay música en 'assets/musica/'. El vídeo irá sin música de fondo.")
+        log.info("No hay música en 'assets/musica/'. El vídeo irá sin música de fondo.")
         return None, None
     ruta = rng.choice(archivos)
     try:
@@ -62,8 +65,8 @@ def preparar_musica(duracion):
         if musica.duration < duracion:
             musica = concatenate_audioclips([musica] * (int(duracion // musica.duration) + 1))
         musica = musica.subclipped(0, duracion).with_volume_scaled(0.14)
-        print(f"   🎵 Música: {os.path.basename(ruta)}")
+        log.info(f"Música: {os.path.basename(ruta)}")
         return musica, credito_musica(ruta)
     except Exception as e:
-        print(f"   [!] Error con la música: {e}")
+        log.warning(f"Error con la música: {e}")
         return None, None

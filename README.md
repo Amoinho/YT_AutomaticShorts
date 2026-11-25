@@ -66,6 +66,7 @@ TiktokBot/
 ├── assets/                  fuentes/, mascota/, musica/, sfx/
 ├── credenciales/            client_secrets.json y token de YouTube
 ├── historial/               Historial y estadísticas (los actualiza el workflow)
+├── docs/decisiones.md       Decisiones técnicas y los datos que las justifican
 └── .github/workflows/       Ejecución programada en GitHub Actions
 ```
 
@@ -84,6 +85,7 @@ python main.py --solo-guion            # solo el guion (cache/ultimo_guion.json)
 python main.py --guion F.json          # monta un guion ya generado (0 tokens)
 python main.py --stats                 # muestra qué temas, formatos, variantes y tendencias funcionan
 python main.py --tematica videojuegos  # fuerza la temática (comics o videojuegos)
+python main.py -v                      # log detallado (imágenes, cortes, golpes...)
 python main.py --tema "Batman" --formato versus --no-subir   # fuerza tema y/o formato (pruebas)
 ```
 

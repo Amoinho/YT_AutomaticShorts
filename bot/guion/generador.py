@@ -4,6 +4,7 @@
 Comprobaciones locales (cifras que no están en los datos, citas inventadas, nombres traducidos) más
 una segunda llamada a la IA que verifica escena a escena."""
 
+import logging
 import asyncio
 import re
 from collections import defaultdict
@@ -19,6 +20,8 @@ from bot.guion.prompts import (
     construir_prompt_usuario, ESQUEMA_VERIFICACION, prompt_sistema, PROMPT_VERIFICADOR, texto_ejemplos,
 )
 from bot.utils import limpiar_texto, normalizar_texto, recortar, sin_asteriscos
+
+log = logging.getLogger(__name__)
 
 
 async def verificar_guion(datos, contexto, videos):
@@ -39,7 +42,7 @@ async def verificar_guion(datos, contexto, videos):
         imprimir_uso(respuesta)
         resultado = extraer_json(respuesta.choices[0].message.content) or {}
     except Exception as e:
-        print(f"   [!] No se pudo verificar con la IA (se exige la cita literal de cada escena): {str(e)[:160]}")
+        log.warning(f"No se pudo verificar con la IA (se exige la cita literal de cada escena): {str(e)[:160]}")
         return None
     total = len(datos["escenas"])
     malas, notas = {}, {}
@@ -56,13 +59,13 @@ async def verificar_guion(datos, contexto, videos):
 
 
 def etiqueta_plan(plan):
-    texto = f"{plan['personaje']} · {plan['formato']}" + (" · 🎮" if plan.get("tematica") == "videojuegos" else "")
+    texto = f"{plan['personaje']} · {plan['formato']}" + (" · videojuegos" if plan.get("tematica") == "videojuegos" else "")
     if plan.get("rival"):
         texto += f" vs {plan['rival']}"
     if plan.get("secuela_de"):
         texto += f" · Parte {plan['parte']}"
     if plan.get("tendencia"):
-        texto += f" · 🔥 de moda x{plan['tendencia']}"
+        texto += f" · de moda x{plan['tendencia']}"
     if plan.get("exploracion"):
         texto += " · exploración"
     return texto
@@ -86,8 +89,8 @@ def numeros_permitidos(datos, contexto, plan):
 
 
 def cifras_fuera(texto, permitidos):
-    """Números de un texto que no aparecen en los DATOS de Wikipedia. gpt-oss se inventa ventas, años y récords
-    aunque se le prohíba (comprobado con Master Chief: '81 millones', '100 mil visitantes'...)."""
+    """Números de un texto que no aparecen en los DATOS de Wikipedia (el modelo se inventa ventas, años y récords
+    aunque se le prohíba)."""
     return _numeros(sin_asteriscos(texto)) - permitidos
 
 
@@ -180,7 +183,7 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
             malas.setdefault(n, motivo)
         notas = veredicto[1]
     if malas:
-        print("   [!] Sin respaldo en Wikipedia: " + "; ".join(f"escena {n}: {m}" for n, m in sorted(malas.items())) + ".")
+        log.warning("Sin respaldo en Wikipedia: " + "; ".join(f"escena {n}: {m}" for n, m in sorted(malas.items())) + ".")
 
     # --- gancho: el candidato respaldado con mejor nota (a igualdad, el original)
     candidatos = []
@@ -193,10 +196,10 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
     if candidatos:
         nota, menos_i, texto = max(candidatos)
         if menos_i != 0:
-            print(f"   🎣 Gancho elegido (nota {nota}/10, mejor que el original): {sin_asteriscos(texto)}")
+            log.info(f"Gancho elegido (nota {nota}/10, mejor que el original): {sin_asteriscos(texto)}")
             escenas[0]["texto"] = texto
         elif veredicto is not None:
-            print(f"   🎣 Gancho: nota {nota}/10.")
+            log.info(f"Gancho: nota {nota}/10.")
         datos["nota_gancho"] = nota
         malas.pop(1, None)
     else:
@@ -215,8 +218,8 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
         for n in reversed(intermedias):
             escenas.pop(n - 1)
             malas.pop(n)
-        print(f"   ✂️ Quito {'la escena' if len(intermedias) == 1 else 'las escenas'} "
-              f"{', '.join(map(str, intermedias))}: el resto está comprobado en Wikipedia.")
+        log.info(f"Quito {'la escena' if len(intermedias) == 1 else 'las escenas'} "
+       f"{', '.join(map(str, intermedias))}: el resto está comprobado en Wikipedia.")
 
     # --- título y rótulo con cifras que no están en los DATOS: se rehacen a partir del gancho ya comprobado
     gancho = sin_asteriscos(escenas[0]["texto"])
@@ -243,18 +246,18 @@ async def generar_guion(plan, videos, contexto):
     mensajes = base
     mejor = None  # guion ya comprobado pero con el gancho flojo: se usa si el siguiente intento no lo mejora
     for intento in range(1, INTENTOS_GUION + 1):
-        print(f"\n🧠 GENERANDO GUION [{etiqueta_plan(plan)}] — intento {intento}/{INTENTOS_GUION}")
+        log.info(f"Generando guion [{etiqueta_plan(plan)}] — intento {intento}/{INTENTOS_GUION}")
         try:
             respuesta, _ = await pedir_a_groq(mensajes, [MODELO_GUION])
             imprimir_uso(respuesta)
             contenido = respuesta.choices[0].message.content
             datos = normalizar_guion(extraer_json(contenido), plan)
         except Exception as e:
-            print(f"   [!] Error en la llamada de guion: {str(e)[:300]}")
+            log.warning(f"Error en la llamada de guion: {str(e)[:300]}")
             await asyncio.sleep(3 * intento)
             continue
         if not datos:
-            print("   [!] El guion llegó incompleto; reintentando.")
+            log.warning("El guion llegó incompleto; reintentando.")
             mensajes = base
             continue
         avisos = await revisar_guion(datos, plan, contexto, trios_datos, videos)
@@ -264,7 +267,7 @@ async def generar_guion(plan, videos, contexto):
                 mejor = datos
             if nota >= NOTA_GANCHO_FLOJO or intento == INTENTOS_GUION:
                 break
-            print(f"   [!] Gancho flojo (nota {nota}/10): pido otro guion con un gancho más fuerte.")
+            log.warning(f"Gancho flojo (nota {nota}/10): pido otro guion con un gancho más fuerte.")
             avisos = [f"El guion es correcto, pero el gancho es flojo (nota {nota} de 10): casi todos deslizarían. "
                       f"Busca en los DATOS un hecho más extremo o sorprendente para abrir (si hace falta, cambia de "
                       f"historia) y escríbelo en una frase concreta, con el nombre del personaje o juego."]
@@ -274,5 +277,5 @@ async def generar_guion(plan, videos, contexto):
         ]
     if mejor:
         return rematar_guion(mejor, plan)
-    print("   [!] Ningún guion pasó la comprobación de datos: no se publica nada inventado.")
+    log.warning("Ningún guion pasó la comprobación de datos: no se publica nada inventado.")
     return None

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Búsqueda, puntuación, recorte y tratamiento de imágenes (Bing vía DDGS, IA de respaldo e imagen de emergencia)."""
 
+import logging
 import asyncio
 import hashlib
 import re
@@ -21,6 +22,8 @@ from bot.catalogo.personajes import NICHO, PERSONAJES
 from bot.config import FUENTE_H, FUENTE_W, rng
 from bot.utils import limpiar_texto, normalizar_texto, recortar
 from bot.video.tipografia import fuente
+
+log = logging.getLogger(__name__)
 
 
 BUENAS = ["official", "artwork", "illustration", "comic art", "comic", "poster", "promotional", "promo",
@@ -262,15 +265,15 @@ _cache_busquedas = {}
 
 async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usados, urls_usadas, es_apertura=False,
                                  tematica="comics"):
-    print(f"   🔎 Imagen: {recortar(consulta, 60)}")
-    # Antes 15 fuera del gancho: pasaban fotos de stock sin el personaje ni la escena (una mujer con chaqueta en un
-    # vídeo de Spider-Man). Con 30 hace falta el nombre o varias palabras de la búsqueda; si no, IA o reutilizar.
+    log.debug(f"Imagen: {recortar(consulta, 60)}")
+    # Fuera del gancho hace falta el nombre o varias palabras de la búsqueda (con menos pasaban fotos de stock
+    # sin el personaje); si ninguna llega, se genera con IA o se reutiliza otra.
     minimo_score = 45 if es_apertura else 30
     candidatos, vistas = [], set()
     try:
         buscador = DDGS()
     except Exception as e:
-        print(f"   [!] DDGS no disponible: {e}")
+        log.warning(f"DDGS no disponible: {e}")
         return False
 
     for q in crear_consultas_busqueda(personaje, consulta, es_apertura, tematica):
@@ -316,7 +319,7 @@ async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usado
                 continue
             hashes_usados.add(hash_actual)
             urls_usadas.add(url)
-            print(f"   ✅ Imagen aceptada (score {score})")
+            log.debug(f"Imagen aceptada (score {score})")
             return True
         except Exception:
             continue
@@ -337,7 +340,7 @@ async def generar_imagen_ia(personaje, consulta, ruta_destino, hashes_usados, te
         ]
     for intento, prompt in enumerate(prompts, start=1):
         try:
-            print(f"   [IA] Generando imagen (intento {intento}/{len(prompts)})")
+            log.debug(f"IA: Generando imagen (intento {intento}/{len(prompts)})")
             url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt)
                    + f"?width={FUENTE_W}&height={FUENTE_H}&nologo=true&model=flux&seed={rng.randint(1, 999999)}")
             respuesta = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=40)
@@ -350,7 +353,7 @@ async def generar_imagen_ia(personaje, consulta, ruta_destino, hashes_usados, te
             hash_actual = hash_imagen(ruta_destino)
             if hash_actual and hash_actual not in hashes_usados:
                 hashes_usados.add(hash_actual)
-                print("   ✅ Imagen IA aceptada.")
+                log.info("Imagen IA aceptada.")
                 return True
         except Exception:
             await asyncio.sleep(2)
@@ -363,7 +366,7 @@ def reutilizar_imagen(previas, ruta_destino):
         return False
     try:
         Image.open(rng.choice(previas)).convert("RGB").save(ruta_destino, "JPEG", quality=92)
-        print("   ♻️ Reutilizando una imagen anterior del vídeo.")
+        log.debug("Reutilizando una imagen anterior del vídeo.")
         return True
     except Exception:
         return False

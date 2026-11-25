@@ -24,19 +24,16 @@ DIR_VIDEOS = "videos"   # vídeos renderizados
 
 GROQ_API_KEY = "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"
 MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
-# En Groq cada modelo tiene su propio límite (8.000 tokens/minuto). Si el principal está saturado, la verificación
-# se hace con este: es más pequeño pero compara bien una frase con su cita (comprobado el 13-nov-2026).
-# (qwen/qwen3.8-27b se descartó: inventa más y solo deja 1.000 tokens de salida por minuto.)
+# Reserva para la verificación cuando el principal agota su límite de tokens por minuto (en Groq cada
+# modelo tiene el suyo). Comparativa de modelos en docs/decisiones.md.
 MODELO_RESERVA = "openai/gpt-oss-20b"
-# gpt-oss "piensa" antes de responder y esos tokens se cobran como salida. "low" basta: con "medium" gasta 3.000
-# tokens más por guion y, obligándole a copiar la cita de cada escena, no escribe mejor (pruebas del 13-nov-2026).
+# Los tokens de razonamiento se cobran como salida: "medium" gasta ~3.000 más por guion sin escribir mejor.
 ESFUERZO_RAZONAMIENTO = os.getenv("ESFUERZO_RAZONAMIENTO", "low")
 MAX_TOKENS_GUION = 2800
 INTENTOS_GUION = 3   # intentos de guion por tema
 INTENTOS_TEMA = 3    # temas que se prueban antes de rendirse (cabe de sobra en los 30 min del workflow)
-# Verificación de hechos: 2.ª llamada que comprueba escena a escena que lo contado está en los datos de Wikipedia
-# y, de paso, puntúa los ganchos candidatos. Hace falta: sin ella gpt-oss se inventa historias enteras aunque se
-# le prohíba (7-nov-2026: "Iron Man se convirtió en una tostadora gigante", sin cifras ni nombres que lo delataran).
+# Segunda llamada que comprueba escena a escena que lo contado está en los datos y puntúa los ganchos.
+# Sin ella el modelo se inventa historias enteras aunque el prompt lo prohíba.
 VERIFICAR_HECHOS = True
 MAX_TOKENS_VERIFICACION = 1100
 
@@ -50,22 +47,16 @@ SCOPES_YOUTUBE = [
 
 # Nombre del canal para la descripción. Al publicar se lee el nombre real de YouTube; esto es solo por si falla.
 NOMBRE_CANAL = "BrucePingüin"
-# Súbela cada vez que cambie el montaje o el guion: se guarda en el historial y así --stats compara la retención
-# de cada versión. v1 = vídeos antiguos; v2 = karaoke + golpes + más cortes + final en bucle;
-# v3 = voz mexicana + mascota robot + onomatopeyas + corte con zoom + ganchos concretos + verificación de hechos;
-# v4 = voz Giuseppe + mascota pingüino + series con número + horario de tarde-noche en Latinoamérica;
-# v5 = temas por demanda y tendencias reales + guion con citas y varios ganchos + tarjeta VS + encuesta final
-#      + imágenes filtradas y con el mismo tratamiento de color + publicación programada + variantes que se prueban solas.
+# Se guarda en el historial para que --stats compare la retención entre versiones. Súbela al cambiar el
+# montaje o el guion (qué cambió en cada una: docs/decisiones.md).
 VERSION_MONTAJE = "v5"
-# Voz multilingüe (lee el español con naturalidad y da las marcas de cada palabra para el karaoke). La eligió el
-# usuario por sonar más natural. Habla más rápido que Álvaro: a +10 % lleva el mismo ritmo que los vídeos de antes.
-# (El 94 % del público es de Latinoamérica: si se cambia, mejor una voz es-MX que una es-ES.)
+# Voz multilingüe: lee bien el español y da la marca de tiempo de cada palabra (la necesita el karaoke).
+# El 94 % del público es latinoamericano: si se cambia, mejor una voz es-MX que una es-ES.
 VOZ_TTS = "it-IT-GiuseppeMultilingualNeural"
 VELOCIDAD_TTS = 10          # % más rápido que la voz normal (ritmo de Short)
-# Ritmo como una persona: el gancho entra con más energía y el final (pregunta) va algo más pausado
+# el gancho va algo más rápido y la pregunta final algo más pausada
 AJUSTE_VELOCIDAD_GANCHO, AJUSTE_VELOCIDAD_FINAL = +4, -5
-# Tratamiento de la voz con FFmpeg (gratis, en local): ecualizador de locutor, menos 's' chillonas y compresión
-# para que suene presente y constante como la de un YouTuber. No cambia la duración: el karaoke sigue cuadrando.
+# Filtros de FFmpeg para la voz (EQ, de-esser y compresión). No cambian la duración, así que el karaoke cuadra.
 TRATAR_VOZ = True
 CADENA_VOZ = ",".join([
     "highpass=f=75",                                         # fuera retumbes
@@ -85,30 +76,29 @@ TOTAL_ESCENAS = 7                    # escenas que se piden por defecto (la vari
 MIN_ESCENAS = 5                      # con menos escenas comprobadas no se publica
 MOSTRAR_ROTULO = True                # titular arriba solo al principio del vídeo (luego deja ver las imágenes)
 DURACION_ROTULO, FUNDIDO_ROTULO = 3.5, 0.4   # segundos en pantalla y fundido de salida
-# Final en bucle: tras la pregunta final se añade una coletilla que, al repetirse el Short, enlaza con el gancho
-# ("...¿Tú qué harías? Y es que" → "Hulk se comió a Wolverine"). Groq no la escribía bien, por eso va en local.
+# Final en bucle: tras la pregunta se añade una coletilla que enlaza con el gancho cuando el Short se repite
+# ("...¿Tú qué harías? Y es que" → "Hulk se comió a Wolverine"). Va en local: la IA no la escribía bien.
 BUCLE = True
 PUENTES_BUCLE = ["Y es que", "Porque", "Y ojo, porque", "Y recuerda que"]
-SEG_POR_IMAGEN = 1.8                 # una imagen nueva cada ~1,8 s (antes 2 por escena: 3-4 s cada una)
+SEG_POR_IMAGEN = 1.8  # una imagen nueva cada ~1,8 s
 MAX_IMAGENES_ESCENA = 4
 Y_ROTULO, ALTO_ROTULO = 95, 230
-# Cambio de escena: corte seco con un zoom que vuelve rápido (antes la imagen entraba deslizando y dejaba ver
-# negro). También en la primera imagen: el vídeo se mueve desde el fotograma 0, que es cuando la gente decide.
+# Cambio de escena: corte seco con un zoom que vuelve rápido. También en la primera imagen: el vídeo ya se
+# mueve en el fotograma 0, que es cuando la gente decide si desliza.
 ZOOM_CORTE, DUR_ZOOM_CORTE = 0.14, 0.22
 # Silencio que se deja tras la última palabra de cada escena (las escenas van pegadas, sin aire muerto)
 COLA_VOZ, COLA_VOZ_FINAL = 0.12, 0.08
 
 PROB_VIDEOJUEGOS = 0.35    # % de vídeos de videojuegos (el resto, cómics). Con datos, las visitas lo ajustan solas
 MIN_VIDEOS_TEMATICA = 4    # vídeos con datos de cada temática antes de que las visitas muevan ese %
-PROB_NICHO = 0.10          # personajes desconocidos (antes 25%: son los vídeos que menos visitas traen)
+PROB_NICHO = 0.10  # personajes poco conocidos: son los que menos visitas traen
 PROB_EXPLORACION = 0.15    # % de vídeos que ignoran las estadísticas para seguir probando cosas nuevas
 PROB_SECUELA = 0.20        # prob. de hacer "Parte 2" cuando un vídeo reciente ha funcionado muy bien
 COOLDOWN_PERSONAJE = 9     # vídeos que tienen que pasar antes de repetir protagonista (3 días)
 HORAS_MIN_STATS = 36       # un vídeo más joven todavía no tiene visitas representativas
 MIN_VIDEOS_STATS = 8       # mínimo de vídeos con datos antes de empezar a sesgar la elección
-# Enganche = % de reproducciones que no deslizan en los primeros segundos (engagedViews / views de YouTube Analytics).
-# En los 115 vídeos del canal es lo que más predice las visitas (correlación 0,49; el % visto no predice nada: 0,03):
-# cada +0,10 de enganche trae x1,28 visitas. Por eso al aprender cuenta como log-visitas con esta pendiente.
+# Enganche = % de reproducciones que no deslizan al empezar (engagedViews / views). Es lo que mejor predice
+# las visitas del canal, así que al aprender pesa como log-visitas con esta pendiente (docs/decisiones.md).
 PESO_ENGANCHE = 2.5
 
 # ---- Variantes que el bot prueba solo (como un test A/B continuo) ----
@@ -116,7 +106,7 @@ PESO_ENGANCHE = 2.5
 # reales, las que rinden más salen más a menudo. Los números son el peso de partida.
 ESCENAS_POR_LARGO = {"corto": 6, "medio": 7, "largo": 8}
 VARIANTES = {
-    # Los 115 primeros vídeos: a más palabras, más visitas (correlación 0,38). Los de 55-75 palabras son los peores.
+    # en el canal, los guiones más largos traen más visitas: los cortos parten con menos peso
     "largo": {"corto": 0.8, "medio": 2.0, "largo": 1.6},
     # Final del vídeo: encuesta con las dos opciones en pantalla, encuesta + aviso de suscribirse, o nada.
     "cta": {"encuesta": 1.5, "encuesta_sub": 1.5, "nada": 0.6},
@@ -126,9 +116,8 @@ VARIANTES = {
 
 # ---- Demanda y tendencias (visitas reales de Wikipedia: gratis y sin clave) ----
 # Popularidad = visitas/día del artículo en es.wikipedia + una parte de las de en.wikipedia.
-# Tendencia = visitas de los últimos 4 días frente a la mediana de las 7 semanas anteriores: cuando sale un tráiler,
-# un juego o una película, el tema se dispara y el bot se sube a la ola el mismo día (antes había que actualizar a
-# mano la lista TENDENCIA cada mes). El 13-nov-2026: GTA VI x4,4 (sale el día 19), Doctor Doom x1,7 (Avengers).
+# Tendencia = visitas de los últimos 4 días frente a la mediana de las 7 semanas anteriores: cuando sale un
+# tráiler, un juego o una película, el tema se dispara y el bot lo aprovecha ese mismo día.
 DEMANDA = True
 HORAS_DEMANDA = 20            # se refresca como mucho una vez al día (unas 50 peticiones a Wikipedia)
 PESO_EN_DEMANDA = 0.15        # cuánto cuenta una visita de en.wikipedia frente a una de es.wikipedia
@@ -140,9 +129,8 @@ DESCUBRIR_JUEGOS = True       # añade solo al catálogo los videojuegos que ent
 DIAS_JUEGO_DESCUBIERTO = 10   # días que sigue en el catálogo un juego descubierto desde la última vez que se vio
 
 # ---- Publicación programada (ver bot/calendario.py) ----
-# GitHub arranca los cron con 3-9 h de retraso y a veces se salta alguno (nov-2026: días con 2 vídeos y días con 4).
-# El vídeo se sube en privado con hora de publicación y YouTube lo hace público a la hora exacta: mediodía, tarde y
-# noche de México (UTC-6, sin cambio de hora), que es la tarde-noche de Argentina y Chile. Nunca dos a la vez.
+# Los cron de GitHub llegan con horas de retraso, así que el vídeo se sube en privado con hora de publicación
+# y YouTube lo hace público a la hora exacta: mediodía, tarde y noche en México (UTC-6, sin cambio de hora).
 PROGRAMAR_PUBLICACION = True
 HORAS_PUBLICACION_UTC = ("18:30", "23:00", "02:30")   # 12:30, 17:00 y 20:30 en Ciudad de México
 MARGEN_PUBLICACION_MIN = 20                            # minutos mínimos entre la subida y la publicación

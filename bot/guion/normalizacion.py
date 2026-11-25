@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """Limpieza y normalización del guion que devuelve la IA (título, resaltados, opciones, bucle final)."""
 
+import logging
 import re
 
 from bot.catalogo.consultas import nombre_es, nucleo_nombre, tematica_de, universo_de
 from bot.config import BUCLE, MAX_IMAGENES_ESCENA, MIN_ESCENAS, PUENTES_BUCLE, rng, TOTAL_ESCENAS
 from bot.utils import limpiar_texto, normalizar_texto, recortar, sin_asteriscos
+
+log = logging.getLogger(__name__)
 
 
 def asegurar_nombre_en_titulo(titulo, personaje):
@@ -98,7 +101,7 @@ def normalizar_guion(datos, plan):
 
     palabras = sum(len(e["texto"].split()) for e in limpias)
     if palabras > 135:
-        print(f"   [!] Guion largo ({palabras} palabras): el vídeo durará más de ~45 s.")
+        log.warning(f"Guion largo ({palabras} palabras): el vídeo durará más de ~45 s.")
 
     return {
         "personaje": personaje,

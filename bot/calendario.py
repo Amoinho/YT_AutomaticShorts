@@ -13,12 +13,15 @@ Uso en el workflow: python -m bot.calendario [--forzar]   (escribe toca=true/fal
 Solo usa la librería estándar: se ejecuta antes del pip install.
 """
 
+import logging
 import os
 import sys
 from datetime import datetime, timedelta, timezone
 
 from bot.config import HORAS_PUBLICACION_UTC, HORIZONTE_PUBLICACION_H, MARGEN_PUBLICACION_MIN
 from bot.historial import leer_historial
+
+log = logging.getLogger(__name__)
 
 TOLERANCIA_HUECO_MIN = 60  # un vídeo programado a menos de 1 h de una hora de publicación la ocupa
 
@@ -61,15 +64,16 @@ def proxima_hora_libre(videos, ahora=None):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stdout)
     forzar = "--forzar" in sys.argv
     hora = proxima_hora_libre(leer_historial())
     toca = forzar or hora is not None
     if forzar:
-        print("▶️ Ejecución manual forzada: se genera un vídeo.")
+        log.info("Ejecución manual forzada: se genera un vídeo.")
     elif hora:
-        print(f"📅 Hueco libre a las {hora:%Y-%m-%d %H:%M} UTC: se genera un vídeo para esa hora.")
+        log.info(f"Hueco libre a las {hora:%Y-%m-%d %H:%M} UTC: se genera un vídeo para esa hora.")
     else:
-        print(f"✅ Las horas de publicación de las próximas {HORIZONTE_PUBLICACION_H} h ya tienen vídeo. Nada que hacer.")
+        log.info(f"Las horas de publicación de las próximas {HORIZONTE_PUBLICACION_H} h ya tienen vídeo. Nada que hacer.")
     salida = os.getenv("GITHUB_OUTPUT")
     if salida:
         with open(salida, "a", encoding="utf-8") as f:

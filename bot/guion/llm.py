@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
 """Cliente de Groq: llamadas con salida JSON estricta, reintentos por límite de tokens y modelo de reserva."""
 
+import logging
 import asyncio
 import json
 import re
 
 from bot.config import ESFUERZO_RAZONAMIENTO, GROQ_API_KEY, MAX_TOKENS_GUION, MODELO_GUION
 from bot.guion.prompts import ESQUEMA_GUION
+
+log = logging.getLogger(__name__)
 
 
 _cliente_groq = None
@@ -65,7 +68,7 @@ async def pedir_a_groq(mensajes, modelos, **kwargs):
                 hay_reserva = k < len(modelos) - 1
                 if espera is None or espera > 75 or (hay_reserva and espera > 10):
                     break
-                print(f"   ⏳ Límite de tokens por minuto de Groq: espero {espera:.0f} s.")
+                log.info(f"Límite de tokens por minuto de Groq: espero {espera:.0f} s.")
                 await asyncio.sleep(espera + 1.0)
     raise ultimo_error
 
@@ -77,7 +80,7 @@ def imprimir_uso(respuesta):
     detalles = getattr(uso, "completion_tokens_details", None)
     razonamiento = getattr(detalles, "reasoning_tokens", None) if detalles else None
     extra = f" (razonamiento {razonamiento})" if razonamiento else ""
-    print(f"   📊 Tokens: entrada {uso.prompt_tokens} · salida {uso.completion_tokens}{extra} · total {uso.total_tokens}")
+    log.info(f"Tokens: entrada {uso.prompt_tokens} · salida {uso.completion_tokens}{extra} · total {uso.total_tokens}")
 
 
 def extraer_json(texto):

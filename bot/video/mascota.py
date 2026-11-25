@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Mascota animada del canal (sprites en assets/mascota, se dibujan con scripts/crear_mascota.py)."""
 
+import logging
 import math
 import os
 from functools import lru_cache
@@ -11,15 +12,16 @@ from moviepy import VideoClip
 
 from bot.config import ANCHO, DIR_MASCOTA, FPS
 
+log = logging.getLogger(__name__)
 
-# Mascota del canal: un pingüino gamer (tupé de punta, auriculares y sudadera con rayo), en una
-# burbuja de hielo arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote justo al acabar el gancho
-# (cuando más gente se va), mueve la boca con la voz, parpadea, se sorprende y da un saltito en cada golpe y pone
-# ojos felices en la pregunta final. Capas en mascota/*.png (se dibujan con crear_mascota.py).
+
+# Pingüino en una burbuja arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote al acabar
+# el gancho, mueve el pico con la voz, parpadea, reacciona a los golpes y sonríe en la pregunta final.
+# Capas en assets/mascota/ (las dibuja scripts/crear_mascota.py).
 MASCOTA = True
 MASCOTA_DIAMETRO = 200
 MASCOTA_POS = (ANCHO - MASCOTA_DIAMETRO - 26, 128)
-# Tamaño de la mascota dentro de la burbuja y cuánto baja (igual que ESCALA_EN_BURBUJA/Y_EN_BURBUJA de crear_mascota.py)
+# tamaño dentro de la burbuja y cuánto baja (igual que ESCALA_EN_BURBUJA/Y_EN_BURBUJA de scripts/crear_mascota.py)
 ESCALA_MASCOTA, Y_MASCOTA = 1.0, 0.07
 ESTADOS_OJOS_MASCOTA = ("normal", "cerrados", "sorpresa", "felices")
 
@@ -37,7 +39,7 @@ def sprites_mascota():
         capas_ojos = {e: cargar(f"ojos_{e}.png") for e in ESTADOS_OJOS_MASCOTA}
         capas_boca = [cargar(f"boca_{n}.png") for n in range(4)]
     except Exception as e:
-        print(f"   [!] Mascota desactivada: faltan sus imágenes ({e}). Créalas con: python crear_mascota.py")
+        log.warning(f"Mascota desactivada: faltan sus imágenes ({e}). Créalas con: python scripts/crear_mascota.py")
         return None
     lado = int(MASCOTA_DIAMETRO * ESCALA_MASCOTA)
     poses = {}

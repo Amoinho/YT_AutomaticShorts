@@ -30,8 +30,8 @@ def videos_con_stats(videos):
 def puntuacion_video(v, media_enganche, suelo=0):
     """Log-visitas + el enganche respecto a la media del canal (convertido a log-visitas con PESO_ENGANCHE).
     El enganche depende del gancho y del tema, no de la suerte del día, así que separa antes lo bueno de lo malo.
-    'suelo': un vídeo que YouTube no llegó a repartir (16 visitas el 11-nov) no es culpa del tema; sin suelo
-    hundía él solo a su personaje y a su formato."""
+    'suelo': si YouTube no llega a repartir un vídeo (se queda en unas pocas visitas) no es culpa del tema; sin
+    suelo, ese vídeo hundiría él solo a su personaje y a su formato."""
     p = math.log1p(max(v["views"], suelo))
     if media_enganche is not None and isinstance(v.get("enganche"), (int, float)):
         p += PESO_ENGANCHE * (v["enganche"] - media_enganche)
@@ -61,20 +61,20 @@ def multiplicadores(videos, campo):
 def imprimir_resumen(videos, detallado=False):
     datos = videos_con_stats(videos)
     if not datos:
-        print("   ℹ️ Aún no hay visitas registradas: el bot elegirá temas por popularidad general.")
+        print("Aún no hay visitas registradas: el bot elegirá temas por popularidad general.")
         return
     vistas = sorted(v["views"] for v in datos)
-    print(f"   📊 {len(datos)} vídeos con datos · mediana {fmt(statistics.median(vistas))} visitas · récord {fmt(vistas[-1])}")
+    print(f"{len(datos)} vídeos con datos · mediana {fmt(statistics.median(vistas))} visitas · récord {fmt(vistas[-1])}")
     for v in sorted(datos, key=lambda x: x["views"], reverse=True)[: (10 if detallado else 3)]:
-        print(f"      🔥 {fmt(v['views']):>9} · {v.get('formato', '?'):<13} · {recortar(v.get('titulo') or v.get('personaje'), 60)}")
+        print(f"  {fmt(v['views']):>9} · {v.get('formato', '?'):<13} · {recortar(v.get('titulo') or v.get('personaje'), 60)}")
     con_ret = [v for v in datos if isinstance(v.get("pct_visto"), (int, float))]
     con_eng = [v for v in datos if isinstance(v.get("enganche"), (int, float))]
     if con_eng:
-        print(f"   👆 Enganche: el {100 * statistics.median(v['enganche'] for v in con_eng):.0f} % no desliza al empezar "
-              f"({len(con_eng)} vídeos). Es lo que más predice las visitas: el gancho y el primer segundo.")
+        print(f"Enganche: el {100 * statistics.median(v['enganche'] for v in con_eng):.0f} % no desliza al empezar "
+       f"({len(con_eng)} vídeos). Es lo que más predice las visitas: el gancho y el primer segundo.")
     if con_ret:
-        print(f"   ⏱️ Retención: de media se ve el {statistics.median(v['pct_visto'] for v in con_ret):.0f} % del vídeo "
-              f"({len(con_ret)} vídeos con datos)")
+        print(f"Retención: de media se ve el {statistics.median(v['pct_visto'] for v in con_ret):.0f} % del vídeo "
+       f"({len(con_ret)} vídeos con datos)")
     if not detallado:
         return
 
@@ -83,58 +83,58 @@ def imprimir_resumen(videos, detallado=False):
         return f"{100 * statistics.median(e):.0f} % enganche" if e else "enganche ?"
 
     if con_ret:
-        print("   Retención por vídeo (enganche · % visto · % que sigue a los 3 s · curva cada 10 %):")
+        print("Retención por vídeo (enganche · % visto · % que sigue a los 3 s · curva cada 10 %):")
         for v in sorted(con_ret, key=lambda x: -(x.get("enganche") or 0))[:12]:
             eng = f"{100 * v['enganche']:>3.0f} %" if isinstance(v.get("enganche"), (int, float)) else "  ? "
             r3 = f"{v['ret_3s']:>3} %" if isinstance(v.get("ret_3s"), (int, float)) else "  ? "
             curva = " ".join(str(x) for x in (v.get("curva") or []))
-            print(f"      {eng} · {v['pct_visto']:>5.1f} % · {r3} · "
+            print(f"  {eng} · {v['pct_visto']:>5.1f} % · {r3} · "
                   f"{recortar(v.get('titulo') or v.get('personaje'), 40):<40} {curva}")
     por_version = defaultdict(list)
     for v in datos:
         por_version[v.get("montaje") or "v1"].append(v)
     if len(por_version) > 1:
-        print("   Comparación por versión del montaje (mediana):")
+        print("Comparación por versión del montaje (mediana):")
         for ver, l in sorted(por_version.items()):
             ret = [x["pct_visto"] for x in l if isinstance(x.get("pct_visto"), (int, float))]
-            print(f"      {ver}: {fmt(statistics.median(x['views'] for x in l))} visitas · {enganche_txt(l)} · "
-                  f"{(f'{statistics.median(ret):.0f} % visto') if ret else '% visto ?'}  ({len(l)} vídeos)")
+            print(f"  {ver}: {fmt(statistics.median(x['views'] for x in l))} visitas · {enganche_txt(l)} · "
+         f"{(f'{statistics.median(ret):.0f} % visto') if ret else '% visto ?'} ({len(l)} vídeos)")
     por_tematica = defaultdict(list)
     for v in datos:
         por_tematica[v.get("tematica") or "comics"].append(v["views"])
     if len(por_tematica) > 1:
-        print("   Mediana de visitas por temática:")
+        print("Mediana de visitas por temática:")
         for t, l in sorted(por_tematica.items(), key=lambda kv: -statistics.median(kv[1])):
-            print(f"      {t:<13} {fmt(statistics.median(l)):>9}  ({len(l)} vídeos)")
+            print(f"  {t:<13} {fmt(statistics.median(l)):>9}  ({len(l)} vídeos)")
     por_formato = defaultdict(list)
     for v in datos:
         por_formato[v.get("formato", "?")].append(v)
-    print("   Mediana por formato:")
+    print("Mediana por formato:")
     for f, l in sorted(por_formato.items(), key=lambda kv: -statistics.median(x["views"] for x in kv[1])):
-        print(f"      {f:<15} {fmt(statistics.median(x['views'] for x in l)):>9} visitas · {enganche_txt(l)}  ({len(l)} vídeos)")
+        print(f"  {f:<15} {fmt(statistics.median(x['views'] for x in l)):>9} visitas · {enganche_txt(l)}  ({len(l)} vídeos)")
     mult = multiplicadores(videos, "personaje")
     if mult:
         mejores = sorted(mult.items(), key=lambda kv: -kv[1])[:8]
-        print("   Personajes que el bot priorizará: " + ", ".join(f"{k} x{m:.1f}" for k, m in mejores))
+        print("Personajes que el bot priorizará: " + ", ".join(f"{k} x{m:.1f}" for k, m in mejores))
     for grupo in VARIANTES:  # el test A/B continuo: qué opción de cada variante rinde más
         por_opcion = defaultdict(list)
         for v in datos:
             if v.get(f"var_{grupo}"):
                 por_opcion[v[f"var_{grupo}"]].append(v)
         if len(por_opcion) > 1:
-            print(f"   Variante «{grupo}»: " + " · ".join(
-                f"{o} {fmt(statistics.median(x['views'] for x in l))} visitas, {enganche_txt(l)} ({len(l)})"
-                for o, l in sorted(por_opcion.items(), key=lambda kv: -statistics.median(x["views"] for x in kv[1]))))
+            print(f"Variante «{grupo}»: " + " · ".join(
+        f"{o} {fmt(statistics.median(x['views'] for x in l))} visitas, {enganche_txt(l)} ({len(l)})"
+        for o, l in sorted(por_opcion.items(), key=lambda kv: -statistics.median(x["views"] for x in kv[1]))))
     de_moda = [v for v in datos if v.get("tendencia")]
     if de_moda and len(de_moda) < len(datos):
         resto = [v for v in datos if not v.get("tendencia")]
-        print(f"   Temas de moda: {fmt(statistics.median(v['views'] for v in de_moda))} visitas de mediana "
-              f"({len(de_moda)} vídeos) frente a {fmt(statistics.median(v['views'] for v in resto))} del resto.")
+        print(f"Temas de moda: {fmt(statistics.median(v['views'] for v in de_moda))} visitas de mediana "
+       f"({len(de_moda)} vídeos) frente a {fmt(statistics.median(v['views'] for v in resto))} del resto.")
     con_subs = [v for v in datos if isinstance(v.get("subs"), (int, float))]
     if con_subs:
-        print("   Vídeos que más suscriptores trajeron: " + " · ".join(
-            f"{recortar(v.get('titulo') or v.get('personaje'), 34)} (+{v['subs']})"
-            for v in sorted(con_subs, key=lambda x: -x["subs"])[:4]))
+        print("Vídeos que más suscriptores trajeron: " + " · ".join(
+      f"{recortar(v.get('titulo') or v.get('personaje'), 34)} (+{v['subs']})"
+      for v in sorted(con_subs, key=lambda x: -x["subs"])[:4]))
 
 
 def eleccion_ponderada(pesos):

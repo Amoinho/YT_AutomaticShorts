@@ -2,10 +2,8 @@
 """Formatos de vídeo de cómics (curiosidades, versus, origen...), series con número y secciones de Wikipedia por formato."""
 
 
-# Pesos revisados con los 157 vídeos del canal (nov. 2026): los duelos y "¿qué pasaría si...?" son lo que más gente
-# retiene en el primer segundo (54-65 %) y los personajes de nicho también enganchan ("Este es X, capaz de…": 54-56 %);
-# las "historias oscuras" contadas de forma vaga son lo que más se desliza (30-32 %). Las visitas reales siguen
-# ajustándolos solas. "guia" = el enfoque (qué buscar en los DATOS), no un guion paso a paso.
+# Peso inicial de cada formato; luego lo ajustan las visitas reales (datos en docs/decisiones.md).
+# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso.
 FORMATOS = {
     "what_if": {
         "peso": 3.5,
@@ -67,7 +65,7 @@ FORMATOS = {
                 "peligroso: cuándo los usó y qué consiguió con ellos.",
     },
     "absurdo": {
-        "peso": 1.0,  # sin historia absurda en los DATOS, la IA se la inventa (Iron Man "tostadora"): poco peso
+        "peso": 1.0,  # poco peso: si los DATOS no traen nada absurdo, la IA se lo inventa
         "nombre": "Momento absurdo pero canon",
         "guia": "Lo más ridículo o surrealista que le ha pasado de verdad a {p} en un cómic oficial y que aparezca "
                 "en los DATOS; si no traen nada así, cuenta los hechos más raros que sí aparezcan.",
@@ -76,16 +74,15 @@ FORMATOS = {
 
 FORMATO_NICHO = {
     "nombre": "Personaje de culto con poderes alucinantes",
-    # Estos ganchos retienen al 54-56 %: se mantiene la fórmula "Este es X, el … capaz de …"
+    # el gancho "Este es X, el … capaz de …" es de los que más retienen
     "guia": "Preséntalo desde cero a alguien que no lo conoce. Gancho: «Este es {p}, el [héroe o villano] de "
             "[su editorial] capaz de [su poder o hazaña más loca]». Después: de dónde salió, cómo funcionan sus "
             "poderes y lo más bestia que ha hecho según los DATOS. Pregunta final: «¿Merece su propia película: "
             "sí o no?».",
 }
 
-# Series con número ("¿Quién gana? #12"): crean hábito y la gente se suscribe para no perderse el siguiente.
-# Cada formato pertenece a una serie; el número sale del historial (el mayor EPISODIO de esa serie + 1) y va en el
-# título, en una insignia en pantalla y en la descripción.
+# Series con número ("¿Quién gana? #12"): cada formato pertenece a una serie y el episodio es el último
+# del historial + 1. Sale en el título, en una insignia en pantalla y en la descripción.
 SERIES = True
 SERIE_DE_FORMATO = {
     "versus": "¿Quién gana?", "pelea_real": "¿Quién gana?",

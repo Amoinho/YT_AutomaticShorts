@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Montaje completo del Short: voces, imágenes, subtítulos, efectos, música y render final."""
 
+import logging
 import asyncio
 import os
 import re
@@ -32,13 +33,15 @@ from bot.video.subtitulos import (
     palabras_subtitulo, tiempos_palabras,
 )
 
+log = logging.getLogger(__name__)
+
 
 async def montar_video(datos):
     t0 = time.time()
     personaje, escenas = datos["personaje"], datos["escenas"]
     tematica = datos.get("tematica") or tematica_de(personaje)
 
-    print("\n🎙️ Generando las voces (en paralelo)...")
+    log.info("Generando las voces (en paralelo)...")
     rutas_audio = [f"cache/audio_{i}.mp3" for i in range(len(escenas))]
     marcas_todas = await asyncio.gather(*[
         generar_voz_con_tiempos(limpiar_texto_para_voz(e["texto"]), ruta, velocidad_escena(i, len(escenas)))
@@ -58,7 +61,7 @@ async def montar_video(datos):
     for i, escena in enumerate(escenas):
         es_apertura = i == 0
         es_ultima = i == len(escenas) - 1
-        print(f"\n--- ESCENA {i + 1}/{len(escenas)} ---")
+        log.info(f"Escena {i + 1}/{len(escenas)}")
         voz, duracion, inicio_voz = cargar_voz(rutas_audio[i], marcas_todas[i], ultima=es_ultima)
 
         chunks = dividir_en_chunks_dinamicos(escena["texto"])
@@ -87,7 +90,7 @@ async def montar_video(datos):
             rutas_imgs.append(ruta)
 
         tramos = repartir_cortes(duracion, len(rutas_imgs), [t for t, _ in tiempos])
-        print(f"   🎞️ {len(tramos)} imágenes: cortes en {', '.join(f'{a:.1f}s' for a, _ in tramos[1:]) or '-'}")
+        log.debug(f"{len(tramos)} imágenes: cortes en {', '.join(f'{a:.1f}s' for a, _ in tramos[1:]) or '-'}")
         fondo = CompositeVideoClip([
             crear_clip_visual(ruta, b - a, aplicar_trans=(k == 0),
                               movimiento="zoom_in" if (es_apertura and k == 0) else None).with_start(a)
@@ -109,7 +112,7 @@ async def montar_video(datos):
         golpes = filtrar_golpes(golpes, duracion, es_apertura) if GOLPES else []
         if golpes:
             fondo = aplicar_golpes(fondo, golpes)
-            print(f"   💥 Golpes en: {', '.join(f'{g:.1f}s' for g in golpes)}")
+            log.debug(f"Golpes en: {', '.join(f'{g:.1f}s' for g in golpes)}")
 
         # Los golpes solo mueven el fondo: subtítulos y rótulo quedan quietos y se leen bien
         elementos = [fondo]
@@ -129,7 +132,7 @@ async def montar_video(datos):
                 cy = rng.uniform(ZONA_ONOMATOPEYA[2], ZONA_ONOMATOPEYA[3])
                 elementos.append(crear_clip_lineas(min(DUR_LINEAS, dur_ono)).with_start(g))
                 elementos.append(clip_ono.with_start(g).with_position((int(cx - clip_ono.w / 2), int(cy - clip_ono.h / 2))))
-                print(f"   💬 {texto_ono} en {g:.1f}s")
+                log.debug(f"{texto_ono} en {g:.1f}s")
 
         if MASCOTA and not es_apertura:  # entra al acabar el gancho
             envolvente = envolvente_voz(rutas_audio[i], inicio_voz, duracion)
@@ -163,7 +166,7 @@ async def montar_video(datos):
                      .with_audio(CompositeAudioClip(audios).with_duration(duracion)))
         t_global += duracion
 
-    print("\n🎬 ENSAMBLANDO VÍDEO...")
+    log.info("Ensamblando el vídeo...")
     video = concatenate_videoclips(clips, method="chain")
     musica, credito = preparar_musica(video.duration)
     if musica is not None:
@@ -173,18 +176,18 @@ async def montar_video(datos):
         if pico > 0.85:
             video = video.with_audio(video.audio.with_volume_scaled(0.85 / pico))
     except Exception as e:
-        print(f"   [!] No se pudo medir el volumen final: {e}")
+        log.warning(f"No se pudo medir el volumen final: {e}")
 
     slug = re.sub(r"[^A-Za-z0-9]+", "_", normalizar_texto(personaje)).strip("_") or "short"
     ruta_final = f"{DIR_VIDEOS}/{slug}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
-    print(f"\n🎬 RENDERIZANDO ({video.duration:.1f} s)...")
+    log.info(f"Renderizando ({video.duration:.1f} s de vídeo)...")
     t_render = time.time()
     video.write_videofile(ruta_final, fps=FPS, codec="libx264", audio_codec="aac", preset="veryfast",
                           threads=os.cpu_count() or 2, ffmpeg_params=["-crf", "20"])
-    print(f"   ⏱️ Render: {time.time() - t_render:.0f} s")
+    log.info(f"Render: {time.time() - t_render:.0f} s")
     try:
         video.close()
     except Exception:
         pass
-    print(f"   ⏱️ Vídeo montado en {time.time() - t0:.0f} s → {ruta_final}")
+    log.info(f"Vídeo montado en {time.time() - t0:.0f} s: {ruta_final}")
     return ruta_final, credito

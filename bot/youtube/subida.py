@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """Subida del Short a YouTube: título, descripción, etiquetas y publicación (al momento o programada)."""
 
+import logging
 import re
 
 from bot.catalogo.consultas import nombre_es, tematica_de
 from bot.config import NOMBRE_CANAL
 from bot.utils import sin_asteriscos
+
+log = logging.getLogger(__name__)
 
 
 def pregunta_final(datos):
@@ -19,7 +22,7 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None, publicar_en=
     try:
         from googleapiclient.http import MediaFileUpload
     except ImportError:
-        print("   [!] Faltan las librerías de YouTube.")
+        log.warning("Faltan las librerías de YouTube.")
         return False, None
 
     personaje, universo = datos["personaje"], datos.get("universo") or "Marvel"
@@ -61,7 +64,7 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None, publicar_en=
         estado.update(privacyStatus="private", publishAt=publicar_en.strftime("%Y-%m-%dT%H:%M:%S.000Z"))
 
     try:
-        print(f"   [+] Subiendo a YouTube ({NOMBRE_CANAL})...")
+        log.info(f"Subiendo a YouTube ({NOMBRE_CANAL})...")
         request = youtube.videos().insert(
             part="snippet,status",
             body={
@@ -80,11 +83,10 @@ def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None, publicar_en=
         response = request.execute(num_retries=3)
         video_id = response.get("id")
         if publicar_en:
-            print(f"📅 ¡SUBIDO! Se publica el {publicar_en:%Y-%m-%d a las %H:%M} UTC.")
+            log.info(f"Subido y programado para el {publicar_en:%Y-%m-%d a las %H:%M} UTC: https://youtube.com/shorts/{video_id}")
         else:
-            print("🎉 ¡PUBLICADO EN YOUTUBE!")
-        print(f"https://youtube.com/shorts/{video_id}")
+            log.info(f"Publicado en YouTube: https://youtube.com/shorts/{video_id}")
         return True, video_id
     except Exception as e:
-        print(f"   [!] Error subiendo a YouTube: {e}")
+        log.warning(f"Error subiendo a YouTube: {e}")
         return False, None

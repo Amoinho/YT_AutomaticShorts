@@ -27,6 +27,6 @@ credentials = flow.run_local_server(port=0, prompt="consent")
 with open(RUTA_TOKEN, "wb") as f:
     pickle.dump(credentials, f)
 
-print(f"✅ ARCHIVO '{RUTA_TOKEN}' CREADO CON ÉXITO.")
+print(f"Token guardado en {RUTA_TOKEN}.")
 print("Ahora súbelo al repositorio para que lo use GitHub Actions:")
 print(f'   git add {RUTA_TOKEN} && git commit -m "Nuevo token de YouTube" && git push')

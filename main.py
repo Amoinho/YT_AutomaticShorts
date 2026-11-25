@@ -15,6 +15,7 @@ Uso:
     python main.py --tematica videojuegos           Fuerza la temática (comics o videojuegos) de este vídeo
     python main.py --tema "Batman" --formato versus Fuerza el tema y/o el formato (para pruebas)"""
 
+import logging
 import argparse
 import asyncio
 import json
@@ -44,10 +45,13 @@ from bot.video.montaje import montar_video
 from bot.youtube.cliente import actualizar_estadisticas, actualizar_retencion, crear_servicio_youtube
 from bot.youtube.subida import subir_a_youtube
 
+log = logging.getLogger("main")
+
 
 def leer_argumentos():
     parser = argparse.ArgumentParser(description=f"Bot de Shorts {NOMBRE_CANAL}")
-    parser.add_argument("--ya", action="store_true", help="publica al momento en vez de programarlo")
+    parser.add_argument("-v", "--verbose", action="store_true", help="muestra también el detalle (imágenes, cortes...)")
+    parser.add_argument("--ya",action="store_true", help="publica al momento en vez de programarlo")
     parser.add_argument("--no-subir", action="store_true", help="genera el vídeo pero no lo publica ni toca el historial")
     parser.add_argument("--solo-guion", action="store_true", help="solo genera el guion (cache/ultimo_guion.json)")
     parser.add_argument("--guion", help="monta un guion JSON ya generado (no gasta tokens)")
@@ -72,26 +76,28 @@ def cargar_guion_local(ruta):
 
 
 async def main():
-    for flujo in (sys.stdout, sys.stderr):  # que los emojis/acentos no rompan la consola de Windows
+    for flujo in (sys.stdout, sys.stderr):  # que los acentos no rompan la consola de Windows
         try:
             flujo.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
     args = leer_argumentos()
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, stream=sys.stdout,
+                        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S")
+    for ruidoso in ("httpx", "googleapiclient", "urllib3", "primp", "ddgs"):  # librerías con logs internos
+        logging.getLogger(ruidoso).setLevel(logging.WARNING)
     ruta_guion = os.path.abspath(args.guion) if args.guion else None
     os.chdir(BASE_DIR)
     for carpeta in ("historial", DIR_CACHE, DIR_VIDEOS, DIR_MUSICA, DIR_SFX):
         os.makedirs(carpeta, exist_ok=True)
     inicio = time.time()
 
-    print("========================================")
-    print(f"🚀 BOT {NOMBRE_CANAL.upper()}")
-    print("========================================")
+    log.info(f"Bot de Shorts {NOMBRE_CANAL}")
 
     videos = leer_historial()
     stats = cargar_stats()
     aplicar_stats(videos, stats)
-    print(f"\n1. Historial: {len(videos)} vídeos ({sum(1 for v in videos if id_valido(v.get('video_id')))} con enlace de YouTube)")
+    log.info(f"Historial: {len(videos)} vídeos ({sum(1 for v in videos if id_valido(v.get('video_id')))} con enlace de YouTube)")
 
     publicar = not (args.no_subir or args.solo_guion)
     # Hora a la que saldrá el vídeo: la primera hora de publicación libre (antes de gastar tokens ni render)
@@ -99,14 +105,14 @@ async def main():
     if publicar and PROGRAMAR_PUBLICACION and not args.ya:
         publicar_en = proxima_hora_libre(videos)
         if publicar_en is None:
-            print("✅ Las próximas horas de publicación ya tienen vídeo programado. Usa --ya para publicar igualmente.")
+            log.info("Las próximas horas de publicación ya tienen vídeo programado. Usa --ya para publicar igualmente.")
             return 0
-        print(f"   📅 Se programará para el {publicar_en:%Y-%m-%d a las %H:%M} UTC")
+        log.info(f"Se programará para el {publicar_en:%Y-%m-%d a las %H:%M} UTC")
     youtube = None
     if publicar or args.stats:
         youtube = crear_servicio_youtube(permitir_navegador=True)
         if publicar and youtube is None:
-            print("❌ Sin acceso a YouTube: se cancela antes de gastar tokens y minutos de render.")
+            log.error("Sin acceso a YouTube: se cancela antes de gastar tokens y minutos de render.")
             return 1
     if youtube is not None or (args.stats and YOUTUBE_API_KEY):
         cambio = actualizar_estadisticas(videos, stats, youtube)
@@ -128,13 +134,11 @@ async def main():
     if ruta_guion:
         datos, plan = cargar_guion_local(ruta_guion)
         if not datos:
-            print(f"❌ El guion {ruta_guion} no es válido.")
+            log.error(f"El guion {ruta_guion} no es válido.")
             return 1
     else:
-        # Si un tema no sale sin inventar datos, se prueba con otro. Del segundo en adelante, con formato de
-        # curiosidades: la introducción y la historia del artículo siempre lo cubren. Los formatos que piden algo
-        # concreto (versión alternativa, debilidad...) fallan cuando el fragmento de Wikipedia no lo trae y la IA
-        # tira de memoria (8-nov: Superman what_if y Darkseid debilidad tumbaron dos ejecuciones seguidas).
+        # Si un tema no sale sin inventar datos se prueba otro, ya en formato de curiosidades: la introducción
+        # del artículo siempre lo cubre, y los formatos concretos (debilidad, what if...) a menudo no.
         for intento_tema in range(INTENTOS_TEMA):
             plan = planificar_video(videos, args.tematica, demanda, forzar_tema=args.tema, forzar_formato=args.formato)
             if intento_tema > 0 and plan.get("formato") != "nicho" and not args.formato:
@@ -145,37 +149,37 @@ async def main():
             if datos:
                 break
             if intento_tema < INTENTOS_TEMA - 1:
-                print("\n🔁 Pruebo con otro tema, en formato de curiosidades (Wikipedia siempre lo cubre).")
+                log.info("Pruebo con otro tema, en formato de curiosidades (Wikipedia siempre lo cubre).")
                 await asyncio.sleep(30)  # que se recupere el límite de tokens por minuto de Groq
         if not datos:
-            print("❌ No se pudo generar un guion válido.")
+            log.error("No se pudo generar un guion válido.")
             return 1
 
     datos = asignar_serie(datos, plan, videos)
     with open(RUTA_ULTIMO_GUION, "w", encoding="utf-8") as f:
         json.dump({**datos, "_plan": plan}, f, ensure_ascii=False, indent=2)
 
-    print("\n✅ GUION LISTO")
-    print(f"   Personaje: {datos['personaje']}  ·  Formato: {plan.get('formato')}")
-    print(f"   Título:    {datos['titulo_youtube']}")
-    print(f"   Rótulo:    {datos['titulo_pantalla']}")
+    log.info("Guion listo")
+    log.info(f"Personaje: {datos['personaje']} · Formato: {plan.get('formato')}")
+    log.info(f"Título: {datos['titulo_youtube']}")
+    log.info(f"Rótulo: {datos['titulo_pantalla']}")
     for n, e in enumerate(datos["escenas"], start=1):
-        print(f"   {n}. {sin_asteriscos(e['texto'])}")
+        log.info(f"  {n}. {sin_asteriscos(e['texto'])}")
     if args.solo_guion:
-        print(f"\nℹ️ Guion guardado en {RUTA_ULTIMO_GUION}. Móntalo con: python main.py --guion {RUTA_ULTIMO_GUION} --no-subir")
+        log.info(f"Guion guardado en {RUTA_ULTIMO_GUION}. Móntalo con: python main.py --guion {RUTA_ULTIMO_GUION} --no-subir")
         return 0
 
     ruta_final, credito = await montar_video(datos)
 
     if not publicar:
-        print(f"\nℹ️ Modo prueba: vídeo en {ruta_final} (no se publica ni se guarda en el historial).")
+        log.info(f"Modo prueba: vídeo en {ruta_final} (no se publica ni se guarda en el historial).")
         return 0
 
     publicado, video_id = subir_a_youtube(youtube, ruta_final, datos, plan, credito, publicar_en)
     if not publicado:
         return 1
     guardar_en_historial(datos, plan, video_id, publica=publicar_en)
-    print(f"✅ Historial actualizado. Tiempo total: {time.time() - inicio:.0f} s")
+    log.info(f"Historial actualizado. Tiempo total: {time.time() - inicio:.0f} s")
     return 0
 
 

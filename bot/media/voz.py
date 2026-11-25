@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Voz con Edge-TTS (pronunciación, ritmo y tratamiento con FFmpeg) y sincronización exacta de los subtítulos."""
 
+import logging
 import asyncio
 import inspect
 import math
@@ -16,6 +17,8 @@ from bot.config import (
     VELOCIDAD_TTS, VOZ_TTS,
 )
 from bot.utils import limpiar_texto, normalizar_texto
+
+log = logging.getLogger(__name__)
 
 
 FONETICA = {
@@ -112,7 +115,7 @@ def tratar_voz(ruta_audio):
                         "-ar", "24000", "-b:a", "160k", tmp], check=True, timeout=60)
         os.replace(tmp, ruta_audio)
     except Exception as e:
-        print(f"   [!] No se pudo tratar la voz (se usa la original): {e}")
+        log.warning(f"No se pudo tratar la voz (se usa la original): {e}")
 
 
 async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio, velocidad=None):
@@ -190,7 +193,7 @@ def envolvente_voz(ruta_audio, inicio, duracion):
                                check=True, capture_output=True, timeout=60).stdout
         muestras = np.frombuffer(crudo, dtype=np.int16).astype(np.float32) / 32768.0
     except Exception as e:
-        print(f"   [!] No se pudo medir la voz para la mascota: {str(e)[:120]}")
+        log.warning(f"No se pudo medir la voz para la mascota: {str(e)[:120]}")
         return np.zeros(n, dtype=np.float32)
     paso = 16000 // FPS
     muestras = np.pad(muestras, (0, max(0, n * paso - muestras.size)))[:n * paso]

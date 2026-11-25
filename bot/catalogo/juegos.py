@@ -3,9 +3,8 @@
 
 
 # tema (nombre que mejor encuentra imágenes) -> (franquicia, tier, nombre en español si cambia,
-#                                              artículo de Wikipedia, ¿tiene historia/lore?)
-# Todos los artículos se comprobaron en Wikipedia el 2026-11-06. El último campo es "tiene una historia OSCURA
-# documentada": si es False no se hace el formato de lore (con Kirby o Bowser la IA se inventaba la historia).
+#                                              artículo de Wikipedia, ¿tiene historia documentada?)
+# Sin historia documentada no se hace el formato de lore: la IA se la inventaba.
 JUEGOS = {
     # ---- tier S: lo que más se busca ----
     "Minecraft": ("Minecraft", "S", None, "Minecraft", False),
@@ -68,7 +67,6 @@ JUEGOS = {
     "Mortal Kombat": ("Mortal Kombat", "B", None, "Mortal Kombat (1992 video game)", True),
     "League of Legends": ("League of Legends", "B", None, "League of Legends", False),
     "Clash Royale": ("Clash Royale", "B", None, "Clash Royale", False),
-    # ---- ampliación del 2026-11-13: artículos comprobados en Wikipedia ese día (existen y son de videojuegos) ----
     # sagas y juegos con mucho público en Latinoamérica
     "GTA Vice City": ("Grand Theft Auto", "A", None, "Grand Theft Auto: Vice City", True),
     "GTA IV": ("Grand Theft Auto", "B", "GTA 4", "Grand Theft Auto IV", True),
@@ -242,12 +240,11 @@ JUEGOS = {
     "Monster Hunter Wilds": ("Monster Hunter", "B", None, "Monster Hunter Wilds", False),
 }
 
-# Empujón manual (opcional): las tendencias se detectan solas (ver DEMANDA). Solo para forzar algo a mano.
+# Empujón manual opcional: las tendencias ya se detectan solas (investigacion/demanda.py)
 TENDENCIA_JUEGOS = set()
 
-# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso: antes se pedía "escena 3: quién
-# lo creó; escena 4: qué cambió…" y, cuando Wikipedia no traía ese paso, la IA se lo inventaba para rellenar.
-# vj_record (cifras y premios) se quitó el 13-nov-2026: era lo que más se deslizaba (27-28 % de enganche).
+# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso: con pasos fijos, si
+# Wikipedia no traía alguno, la IA se lo inventaba para rellenar.
 FORMATOS_JUEGOS = {
     "vj_curiosidades": {
         "peso": 3.0,

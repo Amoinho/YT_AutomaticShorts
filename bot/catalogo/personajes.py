@@ -220,8 +220,7 @@ RIVALES_FAMOSOS = {
     "Shazam": ["Black Adam", "Thor", "Superman"],
 }
 
-# Empujón manual (opcional). Ya NO hace falta actualizarlo: las tendencias se detectan solas con las visitas de
-# Wikipedia (ver DEMANDA). Úsalo solo si quieres forzar un personaje que el detector todavía no ve.
+# Empujón manual opcional: las tendencias ya se detectan solas (investigacion/demanda.py)
 TENDENCIA = set()
 
 # Personajes "de culto" para el formato de nicho: poco conocidos pero con poderes o historias alucinantes,

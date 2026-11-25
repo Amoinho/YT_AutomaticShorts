@@ -1382,3 +1382,23 @@ ESCENA: Con su anillo, crea construcciones de luz dura que pueden bloquear cualq
 ESCENA: Parallax también tiene fuerza sobrehumana, capaz de aplastar metales y romper escudos.
 ESCENA: Verdad final: ¿Linterna Verde o Iron Man? Porque
 ----------------------------------------
+FECHA: 2026-11-25 13:43:21
+ID_GUION: a128722b28f54ad732f1169de827c320f365ea78012b4a9a4d683b7df6e82466
+VIDEO_ID: vH_mFuUI9wE
+PERSONAJE: Cyclops
+FORMATO: pelea_real
+TEMATICA: comics
+TITULO: Cyclops mató a Xavier bajo el poder del Fénix
+FUENTE: X-Men comics (Marvel)
+WIKI: Cyclops (Marvel Comics) — Fictional character biography
+MONTAJE: v5
+VARIANTES: largo=medio; cta=encuesta; bucle=si
+SERIE: ¿Quién gana?
+EPISODIO: 8
+RESUMEN: Cyclops queda en coma, es entrenado por Xavier, lidera contra Magneto, su cuerpo es tomado por Apocalypse, mata a Xavier poseído por el Fénix y sufre la muerte de Jean contra Xorn.
+ESCENA: Este es Cyclops, quien mató a Xavier bajo el Fénix.
+ESCENA: Todo empezó cuando la nave Shi'ar atacó su avión, dejándolo en coma y sin control.
+ESCENA: Después, Xavier lo entrenó, convirtiéndolo en líder y lo enfrentó contra Magneto.
+ESCENA: Más tarde, poseído por el Fénix, disparó su rayo y acabó con el Profesor Xavier.
+ESCENA: ¿Quién ganaría la revancha, Cyclops o Apocalypse en una nueva batalla? Y es que
+----------------------------------------

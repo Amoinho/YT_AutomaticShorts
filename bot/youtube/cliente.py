@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Credenciales de YouTube y descarga de visitas y retención (Data API + Analytics API)."""
 
+import json
 import logging
 import os
 import time
@@ -12,41 +13,50 @@ from bot.historial import edad_horas, id_valido
 log = logging.getLogger(__name__)
 
 
+def _guardar_token(creds):
+    """En local guarda el token renovado; en Actions el token vive en un Secret y no se escribe a disco."""
+    if os.getenv("YOUTUBE_TOKEN"):
+        return
+    os.makedirs(os.path.dirname(RUTA_TOKEN_YOUTUBE), exist_ok=True)
+    with open(RUTA_TOKEN_YOUTUBE, "w", encoding="utf-8") as f:
+        f.write(creds.to_json())
+
+
 def obtener_credenciales_youtube(permitir_navegador):
     try:
-        import pickle
         from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError:
         log.warning("Faltan las librerías de Google (pip install -r requirements.txt).")
         return None
 
     creds = None
-    if os.path.exists(RUTA_TOKEN_YOUTUBE):
-        try:
-            with open(RUTA_TOKEN_YOUTUBE, "rb") as f:
-                creds = pickle.load(f)
-        except Exception as e:
-            log.warning(f"token_youtube.pickle ilegible: {e}")
+    try:
+        if os.getenv("YOUTUBE_TOKEN"):
+            creds = Credentials.from_authorized_user_info(json.loads(os.environ["YOUTUBE_TOKEN"]), SCOPES_YOUTUBE)
+        elif os.path.exists(RUTA_TOKEN_YOUTUBE):
+            creds = Credentials.from_authorized_user_file(RUTA_TOKEN_YOUTUBE, SCOPES_YOUTUBE)
+    except (ValueError, json.JSONDecodeError) as e:
+        log.warning(f"Token de YouTube ilegible: {e}")
 
     if creds and creds.valid:
         return creds
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
-            with open(RUTA_TOKEN_YOUTUBE, "wb") as f:
-                pickle.dump(creds, f)
+            _guardar_token(creds)
             return creds
         except Exception as e:
             log.warning(f"No se pudo renovar el token de YouTube: {e}")
 
     if not permitir_navegador or os.getenv("GITHUB_ACTIONS") or not os.path.exists(RUTA_CLIENT_SECRETS):
-        log.warning("No hay un token de YouTube válido. Ejecuta scripts/obtener_token.py en tu PC y actualiza el token en GitHub.")
+        log.warning("No hay un token de YouTube válido. Ejecuta scripts/obtener_token.py en tu PC y actualiza "
+                    "el Secret YOUTUBE_TOKEN en GitHub.")
         return None
     flow = InstalledAppFlow.from_client_secrets_file(RUTA_CLIENT_SECRETS, SCOPES_YOUTUBE)
     creds = flow.run_local_server(port=0)
-    with open(RUTA_TOKEN_YOUTUBE, "wb") as f:
-        pickle.dump(creds, f)
+    _guardar_token(creds)
     return creds
 
 
@@ -106,7 +116,7 @@ def actualizar_estadisticas(videos, stats, youtube):
             texto = str(e)
             if nombre == "token" and ("insufficient" in texto.lower() or "403" in texto):
                 log.info("El token de YouTube solo tiene permiso de subida. Para que el bot aprenda de tus visitas, "
- "ejecuta scripts/obtener_token.py otra vez y sube el token_youtube.pickle nuevo al repositorio.")
+                     "ejecuta scripts/obtener_token.py otra vez y actualiza el Secret YOUTUBE_TOKEN en GitHub.")
             else:
                 log.warning(f"No se pudieron leer las visitas ({nombre}): {texto[:160]}")
             continue
@@ -154,8 +164,8 @@ def actualizar_retencion(videos, stats):
         if "accessnotconfigured" in texto or "has not been used" in texto or "is disabled" in texto:
             log.info("Activa la 'YouTube Analytics API' en Google Cloud Console (mismo proyecto que client_secrets.json).")
         elif "insufficient" in texto or "scope" in texto or "forbidden" in texto:
-            log.info("Sin permiso de YouTube Analytics: ejecuta scripts/obtener_token.py otra vez y sube el "
- "token_youtube.pickle nuevo al repositorio para que el bot mida la retención.")
+            log.info("Sin permiso de YouTube Analytics: ejecuta scripts/obtener_token.py otra vez y actualiza "
+                     "el Secret YOUTUBE_TOKEN en GitHub para que el bot mida la retención.")
         else:
             log.warning(f"No se pudo leer la retención: {str(e)[:160]}")
         return False

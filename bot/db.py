@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Conexión a PostgreSQL (Neon) y migraciones del esquema.
 
-La URL se busca en este orden: variable de entorno DATABASE_URL, archivo .env y credenciales/database_url.txt.
+La URL llega en la variable de entorno DATABASE_URL (ver bot/config.py).
 Se abre una conexión nueva por operación: el bot pasa minutos renderizando sin tocar la base de datos y Neon
 suspende el compute tras 5 min sin uso, lo que cerraría una conexión que se mantuviera abierta.
 """
@@ -15,29 +15,18 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from bot.config import BASE_DIR, DIR_CREDENCIALES
+from bot.config import BASE_DIR, DATABASE_URL
 
 log = logging.getLogger(__name__)
 
 DIR_MIGRACIONES = os.path.join(BASE_DIR, "migraciones")
-RUTA_DATABASE_URL = os.path.join(DIR_CREDENCIALES, "database_url.txt")
 INTENTOS_CONEXION = 3
 
 
 def url_base_datos():
-    url = os.getenv("DATABASE_URL")
-    if url:
-        return url
-    ruta_env = os.path.join(BASE_DIR, ".env")
-    if os.path.exists(ruta_env):
-        with open(ruta_env, encoding="utf-8") as f:
-            for linea in f:
-                if linea.startswith("DATABASE_URL="):
-                    return linea.split("=", 1)[1].strip().strip('"')
-    if os.path.exists(RUTA_DATABASE_URL):
-        with open(RUTA_DATABASE_URL, encoding="utf-8") as f:
-            return f.read().strip()
-    raise RuntimeError("No hay DATABASE_URL (variable de entorno, .env o credenciales/database_url.txt)")
+    if not DATABASE_URL:
+        raise RuntimeError("Falta DATABASE_URL (ponla en .env o en los Secrets de GitHub).")
+    return DATABASE_URL
 
 
 _migrado = False

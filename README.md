@@ -46,11 +46,12 @@ python main.py --stats          # update and show channel stats
 python main.py                  # make and schedule the next video
 ```
 
-You need a Groq API key, a YouTube OAuth token (`python scripts/obtener_token.py`) and a `DATABASE_URL`.
+Copy `.env.example` to `.env` and fill in your Groq API key and `DATABASE_URL`, then create the YouTube OAuth token
+with `python scripts/obtener_token.py`. No secrets live in the code: on GitHub Actions they come from the repository's
+Actions secrets (`GROQ_API_KEY`, `DATABASE_URL`, `YOUTUBE_TOKEN`).
 
 ## Next steps
 
-- Move credentials to GitHub Actions secrets.
 - Add `pytest` tests for the scheduler and the fact-checking.
 - A small dashboard to explore the stats.
 

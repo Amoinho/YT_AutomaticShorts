@@ -7,10 +7,13 @@ __pycache__/
 /cache/
 /videos/
 
-# Datos sensibles: nunca en git
-credenciales/cookies.txt
-credenciales/token_youtube_b64.txt
+# Claves y tokens: nunca en git (ver .env.example)
+credenciales/
 .env
+
+# Configuración local de Claude Code y del MCP de Neon
+.claude/
+.mcp.json
 
 # Muestras de voz para comparar (no van al repo)
 pruebas_voz/

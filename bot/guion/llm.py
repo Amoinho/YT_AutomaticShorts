@@ -19,7 +19,7 @@ def cliente_groq():
     global _cliente_groq
     if _cliente_groq is None:
         if not GROQ_API_KEY:
-            raise RuntimeError("Falta GROQ_API_KEY: pégala al principio de tiktokauto_friki.py.")
+            raise RuntimeError("Falta GROQ_API_KEY (ponla en .env o en los Secrets de GitHub).")
         from groq import Groq
         _cliente_groq = Groq(api_key=GROQ_API_KEY, max_retries=1)
     return _cliente_groq

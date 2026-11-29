@@ -43,6 +43,7 @@ jobs:
         id: calendario
         env:
           PYTHONIOENCODING: utf-8
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           pip install --quiet "psycopg[binary]>=3.2"
           python -m bot.calendario ${{ inputs.publicar_ya && '--forzar' || '' }}
@@ -54,12 +55,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Las claves van en bot/config.py y credenciales/ (repo privado: sin secrets, de momento)
+      # Las claves vienen de Settings > Secrets and variables > Actions (nunca del repositorio)
       - name: Comprobar credenciales
         if: steps.calendario.outputs.toca == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
         run: |
-          for f in credenciales/token_youtube.pickle credenciales/database_url.txt; do
-            if [ ! -f "$f" ]; then echo "Falta $f en el repositorio"; exit 1; fi
+          for v in GROQ_API_KEY DATABASE_URL YOUTUBE_TOKEN; do
+            if [ -z "${!v}" ]; then echo "Falta el secret $v"; exit 1; fi
           done
           echo "Credenciales listas"
 
@@ -68,4 +73,8 @@ jobs:
         if: steps.calendario.outputs.toca == 'true'
         env:
           PYTHONUNBUFFERED: "1"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python main.py ${{ inputs.publicar_ya && '--ya' || '' }}

@@ -15,14 +15,37 @@ DIR_MASCOTA = os.path.join(DIR_ASSETS, "mascota")
 DIR_MUSICA = os.path.join(DIR_ASSETS, "musica")       # música libre de derechos (se elige una al azar)
 DIR_SFX = os.path.join(DIR_ASSETS, "sfx")             # efectos de sonido (whooshes e impactos)
 DIR_CREDENCIALES = os.path.join(BASE_DIR, "credenciales")
-RUTA_TOKEN_YOUTUBE = os.path.join(DIR_CREDENCIALES, "token_youtube.pickle")
 RUTA_CLIENT_SECRETS = os.path.join(DIR_CREDENCIALES, "client_secrets.json")
 DIR_CACHE = "cache"     # temporales de cada ejecución (audios, imágenes, PNG de subtítulos)
 DIR_VIDEOS = "videos"   # vídeos renderizados
 
+
+# ---- Claves ----
+# Ninguna clave va en el código: se leen de variables de entorno. En GitHub Actions vienen de los Secrets del
+# repositorio; en local, del archivo .env de la raíz (está en .gitignore; plantilla en .env.example).
+def _cargar_env(ruta=os.path.join(BASE_DIR, ".env")):
+    if not os.path.exists(ruta):
+        return
+    with open(ruta, encoding="utf-8") as f:
+        for linea in f:
+            linea = linea.strip()
+            if linea and not linea.startswith("#") and "=" in linea:
+                clave, valor = linea.split("=", 1)
+                os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+
+
+_cargar_env()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+# Opcional: clave de la YouTube Data API para leer visitas aunque el token falle
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+# Token OAuth de YouTube (JSON). En Actions llega en la variable YOUTUBE_TOKEN; en local se lee de este archivo,
+# que crea scripts/obtener_token.py.
+RUTA_TOKEN_YOUTUBE = os.path.join(DIR_CREDENCIALES, "token_youtube.json")
+
 # ---- IA (Groq) ----
 
-GROQ_API_KEY = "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"
 MODELO_GUION = os.getenv("MODELO_GUION", "openai/gpt-oss-120b")
 # Reserva para la verificación cuando el principal agota su límite de tokens por minuto (en Groq cada
 # modelo tiene el suyo). Comparativa de modelos en docs/decisiones.md.
@@ -37,8 +60,6 @@ INTENTOS_TEMA = 3    # temas que se prueban antes de rendirse (cabe de sobra en 
 VERIFICAR_HECHOS = True
 MAX_TOKENS_VERIFICACION = 1100
 
-# Opcional: clave de la YouTube Data API para leer visitas aunque el token falle. Pégala aquí si la tienes.
-YOUTUBE_API_KEY = ""
 SCOPES_YOUTUBE = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",  # para leer visitas y aprender qué funciona

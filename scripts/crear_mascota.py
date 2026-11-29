@@ -1,17 +1,7 @@
-# -*- coding: utf-8 -*-
-"""
-Dibuja la mascota del canal: un pingüino gamer (tupé de punta, auriculares y sudadera con rayo) en capas PNG.
+"""Dibuja la mascota (un pingüino gamer) en capas PNG de 512x512 en assets/mascota/.
 
-  assets/mascota/base.png               cuerpo, cabeza, cara blanca, aletas y mofletes (sin ojos ni pico)
-  assets/mascota/ojos_<estado>.png      normal, cerrados (parpadeo), sorpresa (en los golpes), felices (pregunta final)
-  assets/mascota/boca_<n>.png           el pico: 0 = cerrado ... 3 = muy abierto (sigue el volumen de la voz)
-  assets/mascota/burbuja_fondo.png      fondo redondo (hielo) donde aparece en el vídeo
-  assets/mascota/burbuja_aro.png        aro amarillo de la burbuja
-  assets/mascota/preview.png            todas las combinaciones, para verla de un vistazo
-
-Todas las capas tienen el mismo lienzo (512x512) y la misma posición: el bot solo las superpone.
-Se ejecuta una vez (python scripts/crear_mascota.py). Para cambiar de mascota basta con sustituir estos PNG por otros del
-mismo tamaño (por ejemplo, de un ilustrador) que respeten las posiciones de ojos y boca.
+Capas: base, ojos_<estado>, boca_<0-3>, burbuja_fondo y burbuja_aro, más preview.png.
+Uso: python scripts/crear_mascota.py
 """
 
 import math
@@ -46,7 +36,7 @@ GROSOR = 18                           # contorno de cómic
 CABEZA = (236, 214, 788, 706)
 OJO_IZQ, OJO_DER, Y_OJOS = 420, 604, 452
 Y_BOCA = 566
-# Encuadre dentro de la burbuja: tiene que coincidir con ESCALA_MASCOTA e Y_MASCOTA de tiktokauto_friki.py
+# tiene que coincidir con ESCALA_MASCOTA e Y_MASCOTA de bot/video/mascota.py
 ESCALA_EN_BURBUJA, Y_EN_BURBUJA = 1.0, 0.07
 
 

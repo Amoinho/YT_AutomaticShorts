@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Datos reales de Wikipedia: el guion se basa en hechos, no en la memoria de la IA.
-
-Localiza el artículo de cada tema y extrae los fragmentos relevantes para el formato elegido."""
+"""Fragmentos de Wikipedia para que el guion se base en hechos y no en la memoria de la IA."""
 
 import logging
 import re
@@ -22,11 +19,10 @@ log = logging.getLogger(__name__)
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKI_API_ES = "https://es.wikipedia.org/w/api.php"
-# Wikipedia pide que los bots se identifiquen. Opcional: pon en WIKI_CONTACTO la URL de tu canal (menos bloqueos 429).
+# Wikipedia pide que los bots se identifiquen (con contacto hay menos 429)
 WIKI_CONTACTO = ""
 WIKI_HEADERS = {"User-Agent": f"ShortsDivulgacionBot/1.0 ({WIKI_CONTACTO or 'Shorts sobre comics y videojuegos'}) python-requests"}
-# Caracteres de Wikipedia por guion (~1.750 tokens): suficiente para que la IA elija lo más impactante, y
-# cabe en el límite de Groq (prompt ~3.800 + respuesta 2.800 < 8.000 tokens/minuto).
+# ~1.750 tokens: con la respuesta cabe en el límite de 8.000 tokens/minuto de Groq
 MAX_CONTEXTO = 7000
 
 
@@ -55,7 +51,7 @@ WIKI_TITULOS = {
     "Spider-Man 2099": "Spider-Man 2099", "Spider-Man Noir": "Spider-Man Noir",
 }
 PALABRAS_PELEA = ("fight", "fought", "battle", "defeat", "kill", "duel", "clash", "beat")
-# Párrafos donde "pasan cosas": de ahí salen los guiones que la gente ve hasta el final (no de la ficha técnica)
+# párrafos donde "pasan cosas"
 PALABRAS_DRAMA = ("kill", "died", "death", "dead", "destroy", "murder", "betray", "secret", "reveal", "transform",
                   "resurrect", "sacrific", "corrupt", "possess", "infect", "zombie", "insane", "torture", "revenge",
                   "defeat", "devour", "enslave", "apocalyp", "accident", "cancel", "banned", "lawsuit", "glitch",
@@ -72,7 +68,7 @@ def _wiki(params, intentos=5, api=None):
                 espera = float(respuesta.headers.get("Retry-After", ""))
             except ValueError:
                 espera = 4.0 * (intento + 1)
-            time.sleep(min(30.0, max(2.0, espera) + 1.0))  # lo que pide Wikipedia (ha llegado a pedir 27 s)
+            time.sleep(min(30.0, max(2.0, espera) + 1.0))  # ha llegado a pedir 27 s
             continue
         respuesta.raise_for_status()
         return respuesta.json()
@@ -138,9 +134,7 @@ def _secciones(texto):
 
 
 def _fragmentos(texto, claves=None, ignoradas=SECCIONES_IGNORADAS):
-    """Secciones (a cualquier nivel) cuyo título contiene alguna clave, con sus subsecciones.
-    Sin claves: todas (en 'Alternative versions of X' cada sección es una versión distinta).
-    Las subsecciones cortas se agrupan para que no se pierdan."""
+    """Secciones cuyo título contiene alguna clave (todas si no hay claves)."""
     secciones = _secciones(texto)
     fragmentos, i = [], 0
     while i < len(secciones):
@@ -179,8 +173,7 @@ def _recorte_inicio(texto, maximo):
 
 
 def _recorte_aleatorio(cuerpo, maximo):
-    """Ventana de párrafos seguidos (el mismo artículo da vídeos distintos). Empieza más a menudo donde pasan
-    cosas —muertes, traiciones, secretos, cancelaciones— que en los párrafos de trámite."""
+    """Ventana de párrafos seguidos; empieza más a menudo donde pasan cosas."""
     parrafos = [p.strip() for p in cuerpo.split("\n") if len(p.strip()) > 60] or [cuerpo]
     total = sum(len(p) for p in parrafos)
     if total <= maximo:
@@ -200,8 +193,7 @@ def _recorte_aleatorio(cuerpo, maximo):
 
 
 def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
-    """Fragmento de Wikipedia para el guion. Devuelve (texto, etiqueta), (None, None) si no hay datos,
-    o (None, "sin_alternativas") si se pidió un universo alternativo que no está documentado."""
+    """Devuelve (texto, etiqueta); (None, None) sin datos o (None, "sin_alternativas")."""
     try:
         if personaje in JUEGOS:
             principal = JUEGOS[personaje][3]
@@ -257,16 +249,14 @@ def contexto_real(personaje, formato, videos, maximo=MAX_CONTEXTO):
     frescos = [f for f in fragmentos if normalizar_texto(f[0]) not in usados] or fragmentos
 
     def peso(fragmento):
-        # Las secciones largas suelen ser las versiones/historias más famosas (= más visitas),
-        # y las que tienen más "drama" dan mejores guiones que las de trámite
+        # las secciones largas suelen ser las historias más famosas
         texto_f = fragmento[1].lower()
         w = len(fragmento[1]) ** 0.6 * (1 + 0.4 * min(8, sum(texto_f.count(p) for p in PALABRAS_DRAMA)))
         if formato == "pelea_real":
             w *= 1 + sum(texto_f.count(p) for p in PALABRAS_PELEA)
         return w
 
-    # Varios fragmentos: la IA elige lo más impactante y, si una historia es corta, tiene otras para hacer un
-    # "top" en vez de rellenar con inventos. La introducción va siempre.
+    # varios fragmentos, para que pueda hacer un "top" en vez de rellenar con inventos
     intro = _recorte_inicio(_secciones(_extracto(principal))[0][2], min(600, maximo // 4))
     presupuesto = maximo - len(intro)
     restantes, elegidos, usado = list(frescos), [], 0

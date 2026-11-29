@@ -1,9 +1,7 @@
-# -*- coding: utf-8 -*-
-"""Formatos de vídeo de cómics (curiosidades, versus, origen...), series con número y secciones de Wikipedia por formato."""
+"""Formatos de vídeo de cómics y series con número."""
 
 
-# Peso inicial de cada formato; luego lo ajustan las visitas reales (datos en docs/decisiones.md).
-# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso.
+# peso inicial de cada formato; luego lo ajustan las visitas
 FORMATOS = {
     "what_if": {
         "peso": 3.5,
@@ -65,7 +63,7 @@ FORMATOS = {
                 "peligroso: cuándo los usó y qué consiguió con ellos.",
     },
     "absurdo": {
-        "peso": 1.0,  # poco peso: si los DATOS no traen nada absurdo, la IA se lo inventa
+        "peso": 1.0,  # si los DATOS no traen nada absurdo, la IA se lo inventa
         "nombre": "Momento absurdo pero canon",
         "guia": "Lo más ridículo o surrealista que le ha pasado de verdad a {p} en un cómic oficial y que aparezca "
                 "en los DATOS; si no traen nada así, cuenta los hechos más raros que sí aparezcan.",
@@ -74,15 +72,13 @@ FORMATOS = {
 
 FORMATO_NICHO = {
     "nombre": "Personaje de culto con poderes alucinantes",
-    # el gancho "Este es X, el … capaz de …" es de los que más retienen
     "guia": "Preséntalo desde cero a alguien que no lo conoce. Gancho: «Este es {p}, el [héroe o villano] de "
             "[su editorial] capaz de [su poder o hazaña más loca]». Después: de dónde salió, cómo funcionan sus "
             "poderes y lo más bestia que ha hecho según los DATOS. Pregunta final: «¿Merece su propia película: "
             "sí o no?».",
 }
 
-# Series con número ("¿Quién gana? #12"): cada formato pertenece a una serie y el episodio es el último
-# del historial + 1. Sale en el título, en una insignia en pantalla y en la descripción.
+# Series con número ("¿Quién gana? #12")
 SERIES = True
 SERIE_DE_FORMATO = {
     "versus": "¿Quién gana?", "pelea_real": "¿Quién gana?",

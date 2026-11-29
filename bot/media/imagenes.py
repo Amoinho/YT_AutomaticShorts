@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Búsqueda, puntuación, recorte y tratamiento de imágenes (Bing vía DDGS, IA de respaldo e imagen de emergencia)."""
+"""Búsqueda, puntuación y recorte de imágenes."""
 
 import logging
 import asyncio
@@ -187,7 +186,6 @@ def puntuacion_imagen(resultado, personaje, consulta, tematica="comics"):
     buenas, malas = (BUENAS_JUEGOS, MALAS_JUEGOS) if tematica == "videojuegos" else (BUENAS, MALAS)
     score = 65 if any(n and n in texto for n in nombres) else 0
 
-    # Coincidencias con la búsqueda concreta (así también puntúan las imágenes del rival o de la escena)
     palabras_nombre = {w for n in nombres for w in n.split()}
     claves = {w for w in normalizar_texto(consulta).split()
               if len(w) >= 3 and w not in PALABRAS_VACIAS_BUSQUEDA and w not in palabras_nombre}
@@ -196,7 +194,7 @@ def puntuacion_imagen(resultado, personaje, consulta, tematica="comics"):
     score += 7 * sum(1 for p in buenas if p in texto)
     score -= 30 * sum(1 for p in malas if f" {p} " in con_espacios)
     if tematica != "videojuegos":
-        # Sale otro personaje que no está en la búsqueda (la boda de Mystique en un vídeo de Spider-Man): mala señal
+        # sale otro personaje que no se ha buscado: mala señal
         buscado = f" {normalizar_texto(consulta)} {' '.join(nombres)} "
         if any(f" {n} " in con_espacios and f" {n} " not in buscado for n in nombres_personajes()):
             score -= 35
@@ -237,7 +235,7 @@ def crear_consultas_busqueda(personaje, consulta, es_apertura, tematica="comics"
     if tematica == "videojuegos":
         lista = consultas_juego(personaje, c, es_apertura)
     elif es_apertura:
-        # El primer fotograma decide si la gente desliza: portadas de cómic = imagen potente y fiel al personaje
+        # en el gancho, mejor portadas de cómic
         if c:
             lista.append(re.sub(r"(?i)\s+comics?(\s+(art|panel|cover))?$", "", c) + " comic cover")
         lista += [f'"{p_busqueda}" comic cover', c, f'"{p_busqueda}" official character art',
@@ -266,8 +264,7 @@ _cache_busquedas = {}
 async def buscar_imagen_dinamica(personaje, consulta, ruta_destino, hashes_usados, urls_usadas, es_apertura=False,
                                  tematica="comics"):
     log.debug(f"Imagen: {recortar(consulta, 60)}")
-    # Fuera del gancho hace falta el nombre o varias palabras de la búsqueda (con menos pasaban fotos de stock
-    # sin el personaje); si ninguna llega, se genera con IA o se reutiliza otra.
+    # fuera del gancho hace falta el nombre o varias palabras de la búsqueda
     minimo_score = 45 if es_apertura else 30
     candidatos, vistas = [], set()
     try:

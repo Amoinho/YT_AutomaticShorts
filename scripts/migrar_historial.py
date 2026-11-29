@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Pasa el historial antiguo (TXT + JSON de historial/) a PostgreSQL y comprueba que no se pierde nada.
 
 Uso: python scripts/migrar_historial.py [--forzar]

@@ -1,19 +1,14 @@
-# -*- coding: utf-8 -*-
-"""BRUCEPINGÜIN · Bot de YouTube Shorts automáticos sobre cómics (Marvel, DC y más) y videojuegos.
-
-Punto de entrada. Orquesta el flujo completo:
-    historial + visitas reales + tendencias de Wikipedia -> tema y formato -> datos reales (Wikipedia)
-    -> guion (Groq) -> verificación -> voz, imágenes y montaje -> subida a YouTube programada (bot/calendario.py).
+"""Bot de YouTube Shorts sobre cómics y videojuegos.
 
 Uso:
-    python main.py                  Genera un Short y lo programa en la siguiente hora de publicación libre
-    python main.py --ya             Lo publica al momento (sin programar)
-    python main.py --no-subir       Genera el vídeo sin publicarlo (no toca el historial)
-    python main.py --solo-guion     Solo genera el guion (cache/ultimo_guion.json)
-    python main.py --guion F.json   Monta un guion ya generado (0 tokens)
-    python main.py --stats          Actualiza y muestra qué temas, formatos, variantes y tendencias funcionan
-    python main.py --tematica videojuegos           Fuerza la temática (comics o videojuegos) de este vídeo
-    python main.py --tema "Batman" --formato versus Fuerza el tema y/o el formato (para pruebas)"""
+    python main.py                  genera un Short y lo programa en la próxima hora libre
+    python main.py --ya             lo publica al momento
+    python main.py --no-subir       genera el vídeo sin subirlo
+    python main.py --solo-guion     solo el guion (cache/ultimo_guion.json)
+    python main.py --guion F.json   monta un guion ya generado
+    python main.py --stats          actualiza y muestra las estadísticas
+    python main.py --tematica videojuegos
+    python main.py --tema "Batman" --formato versus"""
 
 import logging
 import argparse
@@ -100,7 +95,7 @@ async def main():
     log.info(f"Historial: {len(videos)} vídeos ({sum(1 for v in videos if id_valido(v.get('video_id')))} con enlace de YouTube)")
 
     publicar = not (args.no_subir or args.solo_guion)
-    # Hora a la que saldrá el vídeo: la primera hora de publicación libre (antes de gastar tokens ni render)
+    # antes de gastar tokens
     publicar_en = None
     if publicar and PROGRAMAR_PUBLICACION and not args.ya and not args.stats:
         publicar_en = proxima_hora_libre(videos)
@@ -122,7 +117,6 @@ async def main():
             aplicar_stats(videos, stats)
     imprimir_resumen(videos, detallado=args.stats)
 
-    # Demanda y tendencias de Wikipedia: qué busca la gente hoy (se mide como mucho una vez al día).
     demanda = None
     if args.stats or not ruta_guion:
         demanda = actualizar_demanda()
@@ -136,8 +130,7 @@ async def main():
             log.error(f"El guion {ruta_guion} no es válido.")
             return 1
     else:
-        # Si un tema no sale sin inventar datos se prueba otro, ya en formato de curiosidades: la introducción
-        # del artículo siempre lo cubre, y los formatos concretos (debilidad, what if...) a menudo no.
+        # si un tema no sale sin inventar, se prueba otro en formato curiosidades (la intro siempre da para eso)
         for intento_tema in range(INTENTOS_TEMA):
             plan = planificar_video(videos, args.tematica, demanda, forzar_tema=args.tema, forzar_formato=args.formato)
             if intento_tema > 0 and plan.get("formato") != "nicho" and not args.formato:

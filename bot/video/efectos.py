@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Efectos visuales: cámara dinámica, golpes en palabras clave, onomatopeyas de cómic, líneas de velocidad e insignia de serie."""
+"""Efectos visuales del montaje."""
 
 import math
 from functools import lru_cache
@@ -28,8 +27,7 @@ ZONA_ONOMATOPEYA = (200, 470, 470, 620)   # dónde cae su centro (x mín, x máx
 
 
 def repartir_cortes(duracion, n, inicios_subtitulos, iman=0.35):
-    """Divide la escena en n tramos iguales y pega cada corte al subtítulo más cercano (cortar justo cuando
-    entra una palabra nueva se nota más rítmico). Devuelve [(inicio, fin), ...]."""
+    """Divide la escena en n tramos y pega cada corte al subtítulo más cercano."""
     cortes = []
     for k in range(1, n):
         t = duracion * k / n
@@ -54,8 +52,7 @@ def filtrar_golpes(tiempos, duracion, es_apertura):
 
 
 def aplicar_golpes(clip, golpes):
-    """Zoom de golpe que vuelve suave, temblor que se apaga y destello blanco breve en cada golpe.
-    Fuera de los golpes devuelve el fotograma tal cual (no frena el render)."""
+    """Zoom, temblor y destello en cada golpe."""
     def efecto(get_frame, t):
         frame = get_frame(t)
         pasados = [t - g for g in golpes if 0 <= t - g < DUR_GOLPE]
@@ -85,8 +82,7 @@ MOVIMIENTOS = ["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "pan_do
 
 
 def crear_clip_visual(ruta_imagen, duracion, aplicar_trans, movimiento=None):
-    """Imagen con movimiento de cámara (zoom o paneo). Con aplicar_trans entra con un zoom que vuelve rápido:
-    el corte se nota con fuerza y, a diferencia del deslizamiento de antes, nunca enseña bordes negros."""
+    """Imagen con zoom o paneo; con aplicar_trans entra con un zoom rápido."""
     img = Image.open(ruta_imagen).convert("RGB")
     if img.size != (FUENTE_W, FUENTE_H):
         img = img.resize((FUENTE_W, FUENTE_H), Image.Resampling.LANCZOS)

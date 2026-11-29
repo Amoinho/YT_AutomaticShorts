@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Montaje completo del Short: voces, imágenes, subtítulos, efectos, música y render final."""
+"""Montaje del Short."""
 
 import logging
 import asyncio
@@ -67,8 +66,7 @@ async def montar_video(datos):
         chunks = dividir_en_chunks_dinamicos(escena["texto"])
         tiempos = calcular_tiempos_subtitulos(chunks, marcas_todas[i], duracion)
 
-        # Una imagen cada ~SEG_POR_IMAGEN. Las 2 primeras son obligatorias (búsqueda → IA → reutilizar);
-        # las extra solo si la búsqueda encuentra algo nuevo: si no, ese tramo se funde con el anterior.
+        # las 2 primeras imágenes son obligatorias; las demás solo si la búsqueda encuentra algo nuevo
         consultas = escena["imagenes"]
         n_imgs = max(2, min(MAX_IMAGENES_ESCENA, round(duracion / SEG_POR_IMAGEN)))
         rutas_imgs = []

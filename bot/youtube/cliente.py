@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Credenciales de YouTube y descarga de visitas y retención (Data API + Analytics API)."""
+"""Credenciales de YouTube, visitas y retención."""
 
 import json
 import logging
@@ -14,7 +13,7 @@ log = logging.getLogger(__name__)
 
 
 def _guardar_token(creds):
-    """En local guarda el token renovado; en Actions el token vive en un Secret y no se escribe a disco."""
+    """En Actions el token viene de un Secret y no se guarda."""
     if os.getenv("YOUTUBE_TOKEN"):
         return
     os.makedirs(os.path.dirname(RUTA_TOKEN_YOUTUBE), exist_ok=True)
@@ -92,7 +91,7 @@ def leer_estadisticas_api(servicio, ids):
 
 
 def actualizar_estadisticas(videos, stats, youtube):
-    """Descarga las visitas reales (1 unidad de cuota por cada 50 vídeos). Devuelve True si cambió algo."""
+    """Descarga las visitas. Devuelve True si cambió algo."""
     ahora = time.time()
     ids = [v["video_id"] for v in videos
            if id_valido(v.get("video_id")) and ahora - stats.get(v["video_id"], {}).get("ts", 0) > 6 * 3600]
@@ -136,10 +135,8 @@ def _consulta_analytics(servicio, **kwargs):
 
 
 def actualizar_retencion(videos, stats):
-    """Retención real (YouTube Analytics): enganche (engagedViews / views = los que no deslizan al empezar),
-    % medio visto, segundos medios y curva de audiencia.
-    YouTube tarda ~2-3 días en tener estos datos: solo se piden para vídeos de más de 48 h, una vez al día,
-    y se dejan de pedir a los 21 días (ya no cambian). Devuelve True si cambió algo."""
+    """Enganche, % visto y curva de retención (YouTube Analytics).
+    Solo para vídeos de entre 2 y 21 días, una vez al día. Devuelve True si cambió algo."""
     if _creds_youtube is None:
         return False
     ahora = time.time()

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Música de fondo y efectos de sonido (assets/musica y assets/sfx)."""
 
 import logging

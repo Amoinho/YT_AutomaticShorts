@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
-"""Conexión a PostgreSQL (Neon) y migraciones del esquema.
+"""Conexión a PostgreSQL (Neon) y migraciones.
 
-La URL llega en la variable de entorno DATABASE_URL (ver bot/config.py).
-Se abre una conexión nueva por operación: el bot pasa minutos renderizando sin tocar la base de datos y Neon
-suspende el compute tras 5 min sin uso, lo que cerraría una conexión que se mantuviera abierta.
+Se abre una conexión por operación: Neon suspende el compute tras 5 min sin uso y un render tarda más.
 """
 
 import logging
@@ -34,14 +31,13 @@ _migrado = False
 
 @contextmanager
 def conexion():
-    """Conexión con filas como diccionarios; todo lo que se haga dentro va en una transacción (commit al salir,
-    rollback si hay una excepción). La primera vez en cada ejecución aplica las migraciones pendientes."""
+    """Todo lo de dentro va en una transacción. La primera vez aplica las migraciones pendientes."""
     global _migrado
     for intento in range(1, INTENTOS_CONEXION + 1):
         try:
             conn = psycopg.connect(url_base_datos(), connect_timeout=20, row_factory=dict_row, autocommit=True)
             break
-        except psycopg.OperationalError as e:  # el compute puede estar arrancando tras estar suspendido
+        except psycopg.OperationalError as e:  # Neon tarda un poco en despertar
             if intento == INTENTOS_CONEXION:
                 raise
             log.warning(f"No se pudo conectar a la base de datos (intento {intento}): {e}")
@@ -57,7 +53,7 @@ def conexion():
 
 
 def aplicar_migraciones(conn):
-    """Ejecuta, en orden y cada una en su transacción, los .sql de migraciones/ que aún no se hayan aplicado."""
+    """Aplica los .sql de migraciones/ que falten, cada uno en su transacción."""
     conn.execute("""CREATE TABLE IF NOT EXISTS esquema_migraciones (
                         version TEXT PRIMARY KEY, aplicada TIMESTAMPTZ NOT NULL DEFAULT now())""")
     aplicadas = {r["version"] for r in conn.execute("SELECT version FROM esquema_migraciones")}

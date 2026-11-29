@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Subida del Short a YouTube: título, descripción, etiquetas y publicación (al momento o programada)."""
+"""Subida a YouTube."""
 
 import logging
 import re
@@ -17,8 +16,7 @@ def pregunta_final(datos):
 
 
 def subir_a_youtube(youtube, ruta_video, datos, plan, credito=None, publicar_en=None):
-    """Sube el vídeo. Con publicar_en (datetime UTC) se sube en privado y YouTube lo hace público a esa hora;
-    sin él, se publica al momento. Devuelve (éxito, video_id)."""
+    """Con publicar_en se sube en privado y YouTube lo publica a esa hora. Devuelve (ok, video_id)."""
     try:
         from googleapiclient.http import MediaFileUpload
     except ImportError:

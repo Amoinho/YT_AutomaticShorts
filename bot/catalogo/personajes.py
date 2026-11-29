@@ -1,13 +1,11 @@
-# -*- coding: utf-8 -*-
-"""Catálogo de personajes de cómic: tier de popularidad, rivales famosos y personajes de nicho."""
+"""Personajes de cómic, rivales y personajes de nicho."""
 
 
 PESO_TIER = {"S": 6.0, "A": 2.5, "B": 1.0}
 BOOST_TENDENCIA = 1.6
 
 # nombre en inglés (es el que mejor encuentra imágenes) -> (universo, tier, nombre en español si cambia)
-# Tier S = lo que más se busca · A = muy conocidos · B = conocidos. El tier solo se usa mientras no haya visitas
-# de Wikipedia de ese tema (ver DEMANDA); después manda la demanda real, y las visitas del canal lo ajustan.
+# S = lo más buscado, A = muy conocido, B = conocido. Solo cuenta hasta tener visitas de Wikipedia
 PERSONAJES = {
     # ---------------- MARVEL ----------------
     "Spider-Man": ("Marvel", "S", None),
@@ -165,7 +163,7 @@ PERSONAJES = {
     "John Stewart": ("DC", "B", None),
     "Guy Gardner": ("DC", "B", None),
     "Rorschach": ("DC", "B", None),
-    # ---------------- OTROS UNIVERSOS (superhéroes de moda fuera de Marvel y DC) ----------------
+    # ---------------- OTROS ----------------
     "Homelander": ("The Boys", "A", None),
     "Billy Butcher": ("The Boys", "B", None),
     "Soldier Boy": ("The Boys", "B", None),
@@ -175,8 +173,7 @@ PERSONAJES = {
     "Hellboy": ("Dark Horse", "B", None),
 }
 
-# Duelos que la gente discute de verdad (los "¿quién gana?" que más comentarios traen). Con estos se forman antes
-# los vídeos de duelo; si ya se usaron todos los de un personaje, el rival se elige por universo y popularidad.
+# Duelos que la gente discute de verdad. Si se agotan, el rival se elige por universo
 RIVALES_FAMOSOS = {
     "Batman": ["Iron Man", "Captain America", "Black Panther", "Moon Knight", "Wolverine", "Deathstroke", "Spider-Man"],
     "Superman": ["Thor", "Hulk", "Sentry", "Homelander", "Omni-Man", "Thanos", "Doomsday", "Black Adam"],
@@ -220,11 +217,10 @@ RIVALES_FAMOSOS = {
     "Shazam": ["Black Adam", "Thor", "Superman"],
 }
 
-# Empujón manual opcional: las tendencias ya se detectan solas (investigacion/demanda.py)
+# para forzar temas a mano
 TENDENCIA = set()
 
-# Personajes "de culto" para el formato de nicho: poco conocidos pero con poderes o historias alucinantes,
-# y con artículo en Wikipedia (así el guion se basa en hechos reales). Se usan una sola vez cada uno.
+# Personajes de culto para el formato nicho (con artículo en Wikipedia)
 NICHO = {
     "Squirrel Girl": "Marvel", "Doop": "Marvel", "Madcap": "Marvel", "Mojo": "Marvel",
     "Ego the Living Planet": "Marvel", "Fin Fang Foom": "Marvel", "Man-Thing": "Marvel",

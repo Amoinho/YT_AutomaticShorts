@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Demanda y tendencias: qué busca la gente hoy según las visitas de Wikipedia.
-
-Todo con la API pública de Wikipedia (gratis, sin clave). Se calcula una vez al día y se guarda en
-historial/demanda.json (o en cache/ en las pruebas en local)."""
+"""Demanda y tendencias a partir de las visitas de Wikipedia (API pública, sin clave)."""
 
 import logging
 import re
@@ -39,9 +35,7 @@ NS_WIKI = ("Wikipedia:", "Especial:", "Archivo:", "Anexo:", "Categoría:", "Port
 
 
 def _wiki_paginas(titulos, props, api=None, hasta=None, **extra):
-    """Varias páginas por petición (lotes de 50 títulos, siguiendo los 'continue' de la API).
-    Devuelve {título pedido: página}; el título final tras las redirecciones queda en página["title"].
-    'hasta' = time.time() límite: si se pasa, lanza TimeoutError (que no se coma los minutos del workflow)."""
+    """Varias páginas por petición, en lotes de 50. Lanza TimeoutError si se pasa de `hasta`."""
     resultado = {}
     titulos = list(dict.fromkeys(t for t in titulos if t))
     for i in range(0, len(titulos), 50):
@@ -109,8 +103,7 @@ def _aplicar_descubiertos(demanda):
 
 
 def _descubrir_juegos(demanda, hasta):
-    """Videojuegos entre los artículos más vistos de es.wikipedia (ayer y anteayer) que no están en el catálogo:
-    lanzamientos y juegos de los que todo el mundo habla. Se quedan DIAS_JUEGO_DESCUBIERTO días."""
+    """Videojuegos de lo más visto en es.wikipedia que no están en el catálogo."""
     vistas, dias = defaultdict(int), 0
     for atras in range(1, 6):
         dia = datetime.now(timezone.utc) - timedelta(days=atras)
@@ -152,12 +145,10 @@ def _descubrir_juegos(demanda, hasta):
 
 
 def actualizar_demanda(forzar=False):
-    """Visitas de Wikipedia de cada tema del catálogo -> demanda y tendencia. Una vez al día (HORAS_DEMANDA).
-    · A diario: visitas de en.wikipedia de todo el catálogo (8 peticiones) -> tendencia de cada tema.
-    · Por tandas (1/5 del catálogo cada día): visitas de es.wikipedia, que es el público del canal pero cuesta 8
-      peticiones por cada 50 artículos. La popularidad cambia despacio; la tendencia sale del inglés, que es diaria.
-    Se guarda en la base de datos (tabla estado, clave 'demanda').
-    Si Wikipedia falla, se sigue con lo último guardado (o con los tiers S/A/B si no hay nada)."""
+    """Visitas de Wikipedia de cada tema -> demanda y tendencia. Como mucho una vez al día.
+
+    La tendencia sale de en.wikipedia (todo el catálogo cada día) y la popularidad de es.wikipedia, por tandas.
+    Si Wikipedia falla se sigue con lo último guardado."""
     if not DEMANDA:
         return {}
     demanda = leer_estado("demanda", {})
@@ -173,7 +164,7 @@ def actualizar_demanda(forzar=False):
                 _descubrir_juegos(demanda, hasta)
             except Exception as e:
                 log.warning(f"No se pudieron buscar juegos nuevos: {str(e)[:100]}")
-        # 1) artículo en inglés de cada personaje de cómic (se resuelve una vez y se guarda; 40 por pasada)
+        # 1) artículo en inglés de cada personaje (se guarda; 40 por pasada)
         articulos = demanda.setdefault("articulos", {})
         pendientes = [p for p in PERSONAJES if not articulos.get(p)][:40]
         if pendientes:
@@ -196,7 +187,7 @@ def actualizar_demanda(forzar=False):
             enlace = (en.get(titulo_en, {}).get("langlinks") or [{}])[0].get("title")
             if enlace:
                 titulos_es[tema] = enlace
-        # 3) visitas en es.wikipedia, por tandas: los temas que aún no la tienen y la quinta parte que toca hoy
+        # 3) visitas en es.wikipedia, por tandas
         visitas_es = demanda.setdefault("visitas_es", {})
         hoy = int(time.time() // 86400)
         toca = [t for i, t in enumerate(sorted(titulos_es)) if t in en_de and (t not in visitas_es or i % 5 == hoy % 5)]
@@ -216,7 +207,7 @@ def actualizar_demanda(forzar=False):
                 continue
             base_en, reciente_en = v_en
             ratio = (reciente_en + 150.0) / (base_en + 150.0)  # +150: que un artículo pequeño no "se dispare" por ruido
-            # sin visitas en español todavía: se estiman con lo que suele ser (≈ una octava parte de las de inglés)
+            # sin visitas en español aún: ~1/8 de las de inglés
             base_es = visitas_es.get(tema, 0.12 * base_en)
             base = base_es + PESO_EN_DEMANDA * base_en
             temas[tema] = {"base": round(base, 1), "reciente": round(base * ratio, 1), "ratio": round(ratio, 2)}

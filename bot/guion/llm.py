@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Cliente de Groq: llamadas con salida JSON estricta, reintentos por límite de tokens y modelo de reserva."""
+"""Cliente de Groq."""
 
 import logging
 import asyncio
@@ -42,8 +41,7 @@ def llamar_groq(mensajes, modelo=None, esquema=None, nombre="guion_short", max_t
 
 
 def espera_por_limite(error):
-    """Segundos que Groq pide esperar en un error 429 («Please try again in 7.66s»). None si no es un límite
-    por minuto (otro error, o una petición demasiado grande, que esperando no se arregla)."""
+    """Segundos que pide Groq en un 429 de tokens por minuto, o None si es otro error."""
     texto = str(error)
     if ("429" not in texto and "rate limit" not in texto.lower()) or "too large" in texto.lower():
         return None
@@ -54,9 +52,8 @@ def espera_por_limite(error):
 
 
 async def pedir_a_groq(mensajes, modelos, **kwargs):
-    """Llama al primer modelo de la lista. Si está saturado (8.000 tokens/minuto), pasa al siguiente —cada modelo
-    tiene su propio límite— o, si no queda otro, espera lo que pide Groq (hasta 75 s) y repite.
-    Devuelve (respuesta, modelo usado)."""
+    """Prueba los modelos en orden; si todos están saturados, espera lo que pide Groq.
+    Devuelve (respuesta, modelo)."""
     ultimo_error = None
     for k, modelo in enumerate(modelos):
         for _ in range(3):

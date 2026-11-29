@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Fuentes (Anton para subtítulos, Bangers para onomatopeyas) y colores del montaje."""
 
 import os

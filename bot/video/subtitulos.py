@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Subtítulos dinámicos de 1-2 palabras con karaoke y rótulo superior."""
 
 import re
@@ -70,8 +69,7 @@ def cargar_fuente(texto, max_width=570, es_apertura=False):
 
 
 def crear_subtitulo_rich_text(texto_crudo, indice, es_apertura=False, activa=None):
-    """Dibuja el subtítulo. 'activa' = índice de la palabra que se está diciendo (karaoke): lleva caja detrás.
-    La maquetación no depende de 'activa', así que las palabras no se mueven al cambiar de una a otra."""
+    """Dibuja el subtítulo con una caja detrás de la palabra 'activa' (karaoke)."""
     max_ancho_seguro = 570
     font = cargar_fuente(texto_crudo.replace("*", ""), max_width=max_ancho_seguro, es_apertura=es_apertura)
     tokens = [{"text": w.replace("*", "").upper(), "color": AMARILLO if "*" in w else BLANCO}
@@ -122,8 +120,7 @@ def palabras_subtitulo(chunk):
 
 
 def tiempos_palabras(palabras, t_inicio, t_dur, marcas):
-    """Segundo (dentro de la escena) en que empieza cada palabra del subtítulo. Usa las marcas de Edge-TTS
-    si cuadran con el número de palabras; si no (números, siglas...), reparte por longitud."""
+    """Inicio de cada palabra: las marcas de Edge-TTS si cuadran; si no, reparte por longitud."""
     if not palabras:
         return []
     t_fin = t_inicio + t_dur
@@ -139,8 +136,7 @@ def tiempos_palabras(palabras, t_inicio, t_dur, marcas):
 
 
 def crear_clip_subtitulo(estados, duracion, dur_pop=0.12):
-    """Subtítulo con efecto 'pop' al aparecer. 'estados' = ruta PNG o lista de (ruta PNG, segundo en que empieza),
-    una por palabra activa (karaoke). Los fotogramas se precalculan para que el render no se frene."""
+    """Subtítulo con efecto pop. `estados` es una ruta PNG o una lista de (ruta, inicio)."""
     if isinstance(estados, str):
         estados = [(estados, 0.0)]
     imagenes = [(Image.open(r).convert("RGBA"), t) for r, t in estados]

@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Elección del tema, formato y variantes de cada vídeo.
-
-Combina la popularidad del catálogo, las tendencias de Wikipedia y las visitas reales del canal
-(puntuación por vídeo y multiplicadores por personaje/formato), con una parte de exploración."""
+"""Elección del tema, formato y variantes de cada vídeo."""
 
 import math
 import re
@@ -28,10 +24,8 @@ def videos_con_stats(videos):
 
 
 def puntuacion_video(v, media_enganche, suelo=0):
-    """Log-visitas + el enganche respecto a la media del canal (convertido a log-visitas con PESO_ENGANCHE).
-    El enganche depende del gancho y del tema, no de la suerte del día, así que separa antes lo bueno de lo malo.
-    'suelo': si YouTube no llega a repartir un vídeo (se queda en unas pocas visitas) no es culpa del tema; sin
-    suelo, ese vídeo hundiría él solo a su personaje y a su formato."""
+    """Log-visitas más el enganche respecto a la media del canal.
+    `suelo` evita que un vídeo que YouTube no llegó a repartir hunda a su personaje."""
     p = math.log1p(max(v["views"], suelo))
     if media_enganche is not None and isinstance(v.get("enganche"), (int, float)):
         p += PESO_ENGANCHE * (v["enganche"] - media_enganche)
@@ -39,8 +33,7 @@ def puntuacion_video(v, media_enganche, suelo=0):
 
 
 def multiplicadores(videos, campo):
-    """Cuánto rinde cada personaje/formato/variante respecto a la media del canal (media suavizada de
-    puntuacion_video). x1.0 = normal, x2.0 = suele sacar ~el doble. Con pocos datos se queda cerca de 1."""
+    """Rendimiento de cada personaje/formato/variante frente a la media (x1.0 = normal)."""
     datos = videos_con_stats(videos)
     if len(datos) < MIN_VIDEOS_STATS:
         return {}
@@ -116,7 +109,7 @@ def imprimir_resumen(videos, detallado=False):
     if mult:
         mejores = sorted(mult.items(), key=lambda kv: -kv[1])[:8]
         print("Personajes que el bot priorizará: " + ", ".join(f"{k} x{m:.1f}" for k, m in mejores))
-    for grupo in VARIANTES:  # el test A/B continuo: qué opción de cada variante rinde más
+    for grupo in VARIANTES:
         por_opcion = defaultdict(list)
         for v in datos:
             if v.get(f"var_{grupo}"):
@@ -209,8 +202,7 @@ def peso_tema(tema, tier, demanda, empujon_manual=()):
 
 
 def tema_de_moda(videos, demanda, tematica=None):
-    """Sortea un tema de moda (más peso cuanto mayor es el pico y más gente lo busca). No repite el de los últimos
-    COOLDOWN_TENDENCIA vídeos ni uno que ya lleve 4 de los últimos 12: subirse a la ola, no quemarla."""
+    """Sortea un tema de moda sin repetir los últimos ni quemarlo."""
     recientes = {clave_personaje(v.get("personaje")) for v in videos[-COOLDOWN_TENDENCIA:]}
     ultimos = [clave_personaje(v.get("personaje")) for v in videos[-12:]]
     temas = (demanda or {}).get("temas") or {}
@@ -317,7 +309,7 @@ def planificar_video(videos, forzar_tematica=None, demanda=None, forzar_tema=Non
             plan["rival"] = elegir_rival(plan["personaje"], videos)
         return plan
 
-    # Lo que está de moda ahora mismo (tráiler, estreno, lanzamiento): la gente ya lo está buscando
+    # temas de moda (tráiler, estreno...)
     if DEMANDA and not explorar and rng.random() < PROB_TENDENCIA:
         tema = tema_de_moda(videos, demanda, forzar_tematica)
         if tema:

@@ -1,16 +1,9 @@
-# -*- coding: utf-8 -*-
-"""Calendario de publicación: 3 Shorts al día a horas fijas, aunque GitHub Actions arranque tarde.
+"""Decide si hace falta un vídeo: busca la próxima hora de publicación libre.
 
-GitHub retrasa los cron de 3 a 9 horas y a veces se salta alguno, así que la hora del cron no sirve para decidir
-cuándo sale el vídeo. En su lugar, el workflow se lanza cada pocas horas y en cada ejecución:
-  1. Se mira si alguna hora de publicación (HORAS_PUBLICACION_UTC) de las próximas HORIZONTE_PUBLICACION_H horas
-     sigue libre en el historial (línea PUBLICA de cada vídeo).
-  2. Si hay hueco, se genera un vídeo y se sube programado a esa hora: YouTube lo hace público a la hora exacta.
-  3. Si no, el workflow termina en unos segundos, sin instalar dependencias.
-Si una ejecución falla o GitHub se la salta, la siguiente rellena el hueco.
+Los cron de GitHub llegan con horas de retraso o no llegan, así que el workflow se lanza cada 3 h y aquí se
+mira si queda alguna hora de las próximas 24 h sin vídeo. Escribe toca=true/false en $GITHUB_OUTPUT.
 
-Uso en el workflow: python -m bot.calendario [--forzar]   (escribe toca=true/false en $GITHUB_OUTPUT)
-Solo usa la librería estándar: se ejecuta antes del pip install.
+Uso: python -m bot.calendario [--forzar]
 """
 
 import logging

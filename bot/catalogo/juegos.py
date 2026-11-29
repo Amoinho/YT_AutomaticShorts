@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Catálogo de videojuegos, sus formatos de vídeo y las secciones de Wikipedia que interesan de cada uno."""
+"""Catálogo de videojuegos y sus formatos."""
 
 
 # tema (nombre que mejor encuentra imágenes) -> (franquicia, tier, nombre en español si cambia,
@@ -136,7 +135,7 @@ JUEGOS = {
     "Chrono Trigger": ("Chrono Trigger", "B", None, "Chrono Trigger", False),
     "Kingdom Hearts": ("Kingdom Hearts", "B", None, "Kingdom Hearts (video game)", False),
     "Max Payne": ("Max Payne", "B", None, "Max Payne (video game)", True),
-    # consolas e historia del videojuego (dan muy buenas historias de desarrollo y polémicas)
+    # consolas e historia del videojuego
     "PlayStation 2": ("PlayStation", "A", None, "PlayStation 2", False),
     "PlayStation 1": ("PlayStation", "B", None, "PlayStation (console)", False),
     "Nintendo 64": ("Nintendo", "B", None, "Nintendo 64", False),
@@ -206,7 +205,7 @@ JUEGOS = {
     "Terraria": ("Terraria", "B", None, "Terraria", False),
     "Balatro": ("Balatro", "B", None, "Balatro", False),
     "Garry's Mod": ("Garry's Mod", "B", None, "Garry's Mod", False),
-    # superhéroes en videojuegos (une las dos temáticas del canal)
+    # superhéroes
     "Marvel's Spider-Man": ("Marvel's Spider-Man", "A", None, "Marvel's Spider-Man (video game)", True),
     "Marvel's Spider-Man 2": ("Marvel's Spider-Man", "B", None, "Marvel's Spider-Man 2", True),
     "Batman: Arkham City": ("Batman: Arkham", "B", None, "Batman: Arkham City", True),
@@ -240,11 +239,9 @@ JUEGOS = {
     "Monster Hunter Wilds": ("Monster Hunter", "B", None, "Monster Hunter Wilds", False),
 }
 
-# Empujón manual opcional: las tendencias ya se detectan solas (investigacion/demanda.py)
+# para forzar temas a mano
 TENDENCIA_JUEGOS = set()
 
-# "guia" = el enfoque del vídeo (qué buscar en los DATOS), no un guion paso a paso: con pasos fijos, si
-# Wikipedia no traía alguno, la IA se lo inventaba para rellenar.
 FORMATOS_JUEGOS = {
     "vj_curiosidades": {
         "peso": 3.0,

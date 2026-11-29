@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Consultas sobre el catálogo: alias, nombre en español, universo, temática y núcleo del nombre de un personaje."""
+"""Búsquedas en el catálogo (alias, nombre en español, universo...)."""
 
 from functools import lru_cache
 
@@ -79,7 +78,7 @@ def es_personaje_ambiguo(personaje):
 
 PALABRAS_GENERICAS = {"the", "el", "la", "los", "de", "del", "al", "que", "doctor", "captain", "capitan",
                       "capitana", "mister", "mr", "professor", "profesor", "man", "who"}
-# Palabras que por sí solas no identifican al personaje ("green", "cazador"...): exigen el nombre completo
+# palabras que solas no identifican a nadie ("green", "cazador"...)
 PALABRAS_DEBILES = {"green", "red", "black", "blue", "silver", "white", "dark", "two", "dos", "scarlet", "ghost",
                     "human", "moon", "winter", "iron", "star", "ant", "she", "marvel", "cosa", "soldado", "beast",
                     "boy", "poison", "reverse", "laughs", "rie", "hunter", "cazador", "conqueror", "conquistador"}

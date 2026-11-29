@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Utilidades genéricas de texto (normalizar, limpiar, recortar, formatear números)."""
+"""Funciones de texto."""
 
 import re
 

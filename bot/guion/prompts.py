@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Prompts y esquemas JSON del guionista y del verificador, y construcción del prompt de cada vídeo."""
+"""Prompts y esquemas JSON."""
 
 from bot.catalogo.consultas import clave_personaje, info_formato, nombre_es, nombre_para_prompt, universo_de
 from bot.catalogo.juegos import JUEGOS
@@ -8,10 +7,9 @@ from bot.historial import edad_horas
 from bot.utils import recortar, sin_asteriscos
 
 
-# Mensaje de sistema, el mismo para cómics y videojuegos. Lo importante:
-#  · "cita": la IA copia primero la frase exacta de Wikipedia y después escribe la escena (si no, rellena).
-#  · el gancho es el clímax contado por adelantado, y se escriben 3 para elegir.
-#  · nada de ficha técnica (números de cómic, fechas, premios): son los vídeos que más se deslizan.
+# Mismo mensaje de sistema para cómics y videojuegos.
+# La "cita" va antes que el texto: si no, la IA rellena con inventos.
+# Nada de ficha técnica (fechas, premios...): son los vídeos que más se deslizan.
 PROMPT_SISTEMA = """Eres el guionista de {canal}, un canal de YouTube Shorts en español sobre cómics y videojuegos. Tu público es latinoamericano, de 16 a 35 años, ve el vídeo en el móvil y desliza en un segundo si no le interesa. Tu trabajo: que no deslice y que llegue al final.
 
 ESCRIBES un guion de {n} escenas (frases para leer en voz alta) y de {pmin} a {pmax} palabras en total, hecho SOLO con hechos de los DATOS.
@@ -49,8 +47,7 @@ METADATOS:
 - descripcion_youtube: 1 o 2 frases con las palabras que la gente busca.
 - resumen: máximo 20 palabras con los hechos concretos que cuentas."""
 
-# Ganchos reales del canal con su enganche (% que no deslizó). Se usan mientras el historial tenga pocos datos;
-# después ejemplos_ganchos() pone los mejores y los peores del propio historial, así el guion aprende solo.
+# Ganchos reales del canal con su enganche, hasta que haya datos suficientes (ver ejemplos_ganchos)
 GANCHOS_REFERENCIA = [
     (65, "¿Qué pasaría si Drax luchara contra Lobo, el cazarrecompensas más temible?"),
     (58, "Luigi fue el primer personaje que saltó más alto que Mario."),
@@ -62,14 +59,12 @@ GANCHOS_REFERENCIA = [
     (17, "Link dejó su icónico verde en Breath of the Wild."),
 ]
 
-# Orden pensado: primero la fuente real (ancla los hechos), luego cada escena con su cita ANTES del texto,
-# y al final los ganchos alternativos y el título, cuando ya sabe qué historia cuenta.
+# el orden importa: la cita antes que el texto y los ganchos alternativos al final
 ESQUEMA_GUION = {
     "type": "object",
     "properties": {
         "fuente": {"type": "string"},
-        # Sin minItems/maxItems: Groq no los impone al generar, solo valida después y devuelve error 400
-        # (= otra llamada pagada). El número de escenas e imágenes se ajusta en local en normalizar_guion().
+        # sin minItems/maxItems: Groq los valida después de generar y devuelve un 400 (llamada pagada)
         "escenas": {
             "type": "array",
             "items": {
@@ -129,9 +124,7 @@ def titulos_recientes(videos, excluir=None, maximo=8):
 
 
 def ejemplos_ganchos(videos, n=4):
-    """Los ganchos del propio canal que más y que menos gente retuvieron, con su enganche real (% que no deslizó).
-    Van en el prompt del guionista y en el del juez de ganchos: el canal aprende solo qué frases funcionan con SU
-    público. Con pocos datos se usan los de GANCHOS_REFERENCIA."""
+    """Los ganchos del canal que más y menos retuvieron, para el prompt. Con pocos datos, GANCHOS_REFERENCIA."""
     reales = {}
     for v in videos:
         if (isinstance(v.get("enganche"), (int, float)) and v.get("escenas") and (v.get("views") or 0) >= 200

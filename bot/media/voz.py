@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Voz con Edge-TTS (pronunciación, ritmo y tratamiento con FFmpeg) y sincronización exacta de los subtítulos."""
+"""Voz con Edge-TTS y marcas de tiempo para los subtítulos."""
 
 import logging
 import asyncio
@@ -157,9 +156,8 @@ async def generar_voz_con_tiempos(texto_limpio_audio, ruta_audio, velocidad=None
 
 
 def cargar_voz(ruta_audio, marcas, ultima=False):
-    """Carga la voz sin el silencio inicial (~0,1 s en cada escena) ni el final, y normaliza el volumen: las escenas
-    quedan pegadas, sin aire muerto entre frase y frase. Las marcas de las palabras se desplazan lo mismo que se
-    recorta (se modifican en la propia lista). Devuelve (audio, duración, segundo del mp3 donde empieza)."""
+    """Carga la voz sin los silencios del principio y del final y normaliza el volumen.
+    Desplaza las marcas de las palabras lo mismo que se recorta. Devuelve (audio, duración, inicio)."""
     audio = AudioFileClip(ruta_audio)
     dur_audio = audio.duration
     inicio = max(0.0, min(marcas[0]["start"] - 0.04, 0.4)) if marcas else 0.0
@@ -182,8 +180,7 @@ def cargar_voz(ruta_audio, marcas, ultima=False):
 
 
 def envolvente_voz(ruta_audio, inicio, duracion):
-    """Volumen de la voz en cada fotograma (0 = silencio, 1 = fuerte) para mover la boca de la mascota.
-    Se decodifica el mp3 con el FFmpeg que trae MoviePy; si falla, la mascota se queda con la boca cerrada."""
+    """Volumen de la voz por fotograma (0-1), para mover la boca de la mascota."""
     n = max(1, int(math.ceil(duracion * FPS)) + 1)
     try:
         import subprocess

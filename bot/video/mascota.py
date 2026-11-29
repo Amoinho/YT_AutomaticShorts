@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Mascota animada del canal (sprites en assets/mascota, se dibujan con scripts/crear_mascota.py)."""
 
 import logging
@@ -15,13 +14,11 @@ from bot.config import ANCHO, DIR_MASCOTA, FPS
 log = logging.getLogger(__name__)
 
 
-# Pingüino en una burbuja arriba a la derecha (lejos de los botones de YouTube). Entra con un rebote al acabar
-# el gancho, mueve el pico con la voz, parpadea, reacciona a los golpes y sonríe en la pregunta final.
-# Capas en assets/mascota/ (las dibuja scripts/crear_mascota.py).
+# Pingüino en una burbuja arriba a la derecha, lejos de los botones de YouTube
 MASCOTA = True
 MASCOTA_DIAMETRO = 200
 MASCOTA_POS = (ANCHO - MASCOTA_DIAMETRO - 26, 128)
-# tamaño dentro de la burbuja y cuánto baja (igual que ESCALA_EN_BURBUJA/Y_EN_BURBUJA de scripts/crear_mascota.py)
+# igual que ESCALA_EN_BURBUJA/Y_EN_BURBUJA de scripts/crear_mascota.py
 ESCALA_MASCOTA, Y_MASCOTA = 1.0, 0.07
 ESTADOS_OJOS_MASCOTA = ("normal", "cerrados", "sorpresa", "felices")
 
@@ -84,8 +81,7 @@ def fotograma_mascota(sprites, ojos, boca, dy, escala):
 
 
 def crear_clip_mascota(duracion, envolvente, golpes, t_global, parpadeos, entrada=False, final=False):
-    """Clip de la mascota para una escena: boca según el volumen de la voz (cambia cada 2 fotogramas, como en los
-    dibujos animados), parpadeos, ojos de sorpresa y saltito en los golpes, ojos felices en la pregunta final."""
+    """Boca según el volumen de la voz, parpadeos y reacciones a los golpes."""
     sprites = sprites_mascota()
     if sprites is None:
         return None

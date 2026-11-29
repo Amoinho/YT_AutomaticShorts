@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Historial de vídeos publicados y sus estadísticas, guardados en PostgreSQL (ver migraciones/ y bot/db.py).
-
-leer_historial() y cargar_stats() devuelven las mismas estructuras que cuando esto vivía en un TXT y un JSON
-(listas y diccionarios con fechas en texto), así que el resto del bot no depende de dónde se guarden."""
+"""Historial de vídeos y estadísticas (PostgreSQL)."""
 
 import hashlib
 import re
@@ -26,7 +22,7 @@ def id_valido(video_id):
 
 
 def _fila_a_video(fila):
-    """Fila de SQL -> diccionario con el formato de siempre (solo los campos con valor; fechas y números en texto)."""
+    """Fila -> diccionario del vídeo, solo con los campos que tienen valor."""
     v = {"video_id": fila["youtube_id"], "fecha": f"{fila['fecha']:%Y-%m-%d %H:%M:%S}"}
     if v["video_id"] is None:
         del v["video_id"]
@@ -55,7 +51,7 @@ def leer_historial():
 
 
 def guardar_en_historial(datos, plan, video_id, publica=None):
-    """Guarda el vídeo y sus escenas en una sola transacción: o queda todo o no queda nada."""
+    """Guarda el vídeo y sus escenas en una transacción."""
     fecha = datetime.now().replace(microsecond=0)
     id_guion = hashlib.sha256(f"{datos['personaje']}_{datos['titulo_youtube']}_{fecha:%Y-%m-%d %H:%M:%S}"
                               .encode("utf-8")).hexdigest()
@@ -76,9 +72,7 @@ def guardar_en_historial(datos, plan, video_id, publica=None):
 
 
 def asignar_serie(datos, plan, videos):
-    """Serie y número del vídeo según su formato ("¿Quién gana? #12"). El número es el mayor EPISODIO de esa serie
-    en el historial + 1. Va en la insignia en pantalla y en la descripción; en el título ya no (v5): le quitaba
-    sitio a lo que hace que alguien lo abra y los vídeos con serie en el título no sacaron más visitas."""
+    """Serie y número de episodio según el formato ("¿Quién gana? #12")."""
     serie = SERIE_DE_FORMATO.get(plan.get("formato")) if SERIES else None
     datos["titulo_youtube"] = re.sub(r"\s*\|[^|]*#\d+\s*$", "", datos["titulo_youtube"])  # por si el guion traía una
     if not serie:
@@ -90,7 +84,7 @@ def asignar_serie(datos, plan, videos):
 
 
 def cargar_stats():
-    """{youtube_id: {views, likes, ..., ts, ret_ts}}: ts y ret_ts en segundos desde 1970, como en el JSON antiguo."""
+    """{youtube_id: stats}, con ts y ret_ts como timestamp."""
     with conexion() as conn:
         filas = conn.execute("SELECT * FROM estadisticas").fetchall()
     stats = {}
@@ -105,7 +99,7 @@ def cargar_stats():
 
 
 def guardar_stats(stats):
-    """Guarda la última foto de cada vídeo y, de paso, la de hoy en visitas_diarias (serie temporal)."""
+    """Actualiza estadisticas y la fila de hoy en visitas_diarias."""
     def fecha(ts):
         return datetime.fromtimestamp(ts, timezone.utc) if ts else None
 
@@ -148,8 +142,7 @@ def aplicar_stats(videos, stats):
 
 
 def edad_horas(v):
-    """Horas desde que el vídeo es público. Los programados cuentan desde su hora de publicación (PUBLICA, en UTC);
-    si todavía no ha salido, la edad es negativa y no entra en las estadísticas."""
+    """Horas desde que el vídeo es público (negativo si aún está programado)."""
     try:
         if v.get("publica"):
             publica = datetime.strptime(v["publica"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)

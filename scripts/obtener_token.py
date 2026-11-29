@@ -18,7 +18,7 @@ from bot.config import RUTA_CLIENT_SECRETS, RUTA_TOKEN_YOUTUBE, SCOPES_YOUTUBE  
 RUTA_PICKLE_ANTIGUO = os.path.join("credenciales", "token_youtube.pickle")
 
 if "--convertir" in sys.argv:
-    import pickle  # solo para leer el token antiguo, que creaste tú
+    import pickle
     with open(RUTA_PICKLE_ANTIGUO, "rb") as f:
         credentials = pickle.load(f)
 else:

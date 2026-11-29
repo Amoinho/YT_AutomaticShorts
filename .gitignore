@@ -2,21 +2,20 @@ __pycache__/
 *.pyc
 *.tmp
 
-# Archivos temporales del bot (se regeneran en cada ejecución).
-# Con "/" delante: solo las carpetas de la raíz (sin ella, "video/" ignoraba también bot/video/)
+# Temporales (con / para no ignorar bot/video/)
 /cache/
 /videos/
 
-# Claves y tokens: nunca en git (ver .env.example)
+# Claves
 credenciales/
 .env
 
-# Configuración local de Claude Code y del MCP de Neon
+# Config local
 .claude/
 .mcp.json
 
-# Muestras de voz para comparar (no van al repo)
+# Pruebas
 pruebas_voz/
 
-# Vista previa de la mascota (se regenera con scripts/crear_mascota.py; el bot no la usa)
+# Se regenera con scripts/crear_mascota.py
 assets/mascota/preview.png

@@ -1,8 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Generación del guion: pide el guion, lo verifica contra los datos y elige el mejor gancho.
-
-Comprobaciones locales (cifras que no están en los datos, citas inventadas, nombres traducidos) más
-una segunda llamada a la IA que verifica escena a escena."""
+"""Generación y verificación del guion."""
 
 import logging
 import asyncio
@@ -25,9 +21,8 @@ log = logging.getLogger(__name__)
 
 
 async def verificar_guion(datos, contexto, videos):
-    """2.ª llamada: ¿lo que cuenta cada escena está en los DATOS? + nota de cada gancho candidato.
-    Devuelve ({n.º de escena: motivo} de las no respaldadas, {índice de gancho: (respaldado, nota)}),
-    o None si no se pudo verificar (entonces solo valen las escenas cuya cita aparece literal en los DATOS)."""
+    """Segunda llamada: comprueba cada escena contra los DATOS y puntúa los ganchos.
+    Devuelve ({escena: motivo}, {gancho: (respaldado, nota)}) o None si no se pudo verificar."""
     if not VERIFICAR_HECHOS or not contexto:
         return None
     escenas = "\n".join(f"{n}. {sin_asteriscos(e['texto'])}\n   CITA: {e.get('cita') or '(ninguna)'}"
@@ -54,7 +49,7 @@ async def verificar_guion(datos, contexto, videos):
             nota = x.get("nota") if isinstance(x.get("nota"), int) else 0
             notas[x["n"] - 1] = (x.get("respaldado") is not False, max(0, min(10, nota)))
     if modelo != MODELO_GUION and not datos["escenas"][-1].get("cita"):
-        malas.pop(total, None)  # el modelo de reserva marca la pregunta final como "sin respaldo": no afirma nada
+        malas.pop(total, None)  # la pregunta final no afirma nada aunque el modelo pequeño la marque
     return malas, notas
 
 
@@ -72,8 +67,7 @@ def etiqueta_plan(plan):
 
 
 def _numeros(texto):
-    """Cifras de un texto sin separadores: '1.500', '1,500' y '1 500' -> '1500'; '81 million' -> '81'.
-    (Groq escribe los miles con espacio, como en español: sin esto '9 860' se leía como '9' y '860'.)"""
+    """'1.500', '1,500' y '1 500' -> '1500'."""
     cifras = re.findall(r"\d{1,3}(?:[   .,]\d{3})+(?!\d)|\d[\d.,]*\d|\d", str(texto or ""))
     return {re.sub(r"[   .,]", "", n).lstrip("0") or "0" for n in cifras}
 
@@ -89,8 +83,7 @@ def numeros_permitidos(datos, contexto, plan):
 
 
 def cifras_fuera(texto, permitidos):
-    """Números de un texto que no aparecen en los DATOS de Wikipedia (el modelo se inventa ventas, años y récords
-    aunque se le prohíba)."""
+    """Números del texto que no están en los DATOS."""
     return _numeros(sin_asteriscos(texto)) - permitidos
 
 
@@ -99,8 +92,7 @@ def _trios(tokens):
 
 
 def cita_en_datos(cita, trios_datos):
-    """¿La cita (4 palabras o más) está en los DATOS? Vale si al menos el 60 % de sus tríos de palabras seguidas
-    aparecen tal cual: la IA a veces cambia una palabra o un tiempo verbal al copiar («sacrifice» → «sacrifices»)."""
+    """¿Está la cita en los DATOS? Basta con el 60 % de los tríos de palabras (la IA cambia alguna al copiar)."""
     tokens = normalizar_texto(cita).split()
     if len(tokens) < 4:
         return False
@@ -114,7 +106,7 @@ _NOMBRE_PROPIO = re.compile(r"\b([A-ZÁÉÍÓÚ][a-záéíóúñ]+)\s+([A-ZÁÉ�
 TITULOS_TRADUCIDOS = {"capitan", "capitana", "princesa", "principe", "doctor", "doctora", "senor", "senora", "rey",
                       "reina", "mister", "miss", "sir", "lord", "lady", "general", "coronel", "sargento", "agente",
                       "profesor", "profesora", "hermano", "hermana", "tio", "tia", "don", "dona", "san", "santa",
-                      # lugares que se traducen: "Nueva York" por "New York" no es un nombre mal copiado
+                      # "Nueva York" por "New York" no es un error
                       "nueva", "nuevo", "gran", "isla", "islas", "monte", "puerto", "cabo", "lago", "rio", "ciudad",
                       "costa", "bahia", "norte", "sur", "oeste", "torre", "estrella", "planeta", "imperio"}
 
@@ -128,9 +120,7 @@ ARTICULOS_ES = {"el", "la", "los", "las", "un", "una", "del", "al", "en", "con",
 
 
 def nombres_cambiados(datos, contexto):
-    """Nombre + apellido del guion cuyo apellido sí está en los DATOS pero con otro nombre:
-    'Hideo Miyazaki' cuando Wikipedia dice 'Hidetaka Miyazaki' (gpt-oss lo hacía a menudo).
-    Devuelve {n.º de escena: aviso}."""
+    """'Hideo Miyazaki' cuando Wikipedia dice 'Hidetaka Miyazaki'. Devuelve {escena: aviso}."""
     if not contexto:
         return {}
     en_datos = defaultdict(set)
@@ -140,7 +130,7 @@ def nombres_cambiados(datos, contexto):
     errores = {}
     for n, e in enumerate(datos["escenas"], start=1):
         for nombre, apellido in _NOMBRE_PROPIO.findall(sin_asteriscos(e["texto"])):
-            # "The Carroll" o "However Ito" no son nombres: "El Carroll" es el artículo traducido, no un error
+            # "The Carroll" o "However Ito" no son nombres
             reales = {r for r in en_datos.get(apellido, set()) if normalizar_texto(r) not in ARTICULOS_EN}
             if (not reales or nombre in reales or len(nombre) < 3 or normalizar_texto(nombre) in TITULOS_TRADUCIDOS
                     or normalizar_texto(nombre) in ARTICULOS_ES):
@@ -158,13 +148,12 @@ NOTA_GANCHO_FLOJO = 5  # por debajo, se pide otro guion con un gancho mejor (si 
 
 
 async def revisar_guion(datos, plan, contexto, trios_datos, videos):
-    """Comprueba el guion contra los DATOS y lo arregla en local cuando se puede (sin gastar otra llamada):
-    elige el mejor gancho respaldado, quita las escenas intermedias sin respaldo y deja la pregunta final sola si
-    su remate no está en los DATOS. Devuelve la lista de avisos para pedir una reescritura (vacía = guion válido)."""
+    """Arregla en local lo que se pueda: gancho, escenas sin respaldo y pregunta final.
+    Devuelve los avisos para pedir otra versión (vacía si el guion vale)."""
     escenas = datos["escenas"]
     total = len(escenas)
     permitidos = numeros_permitidos(datos, contexto, plan)
-    malas = {}  # n.º de escena (desde 1) -> motivo
+    malas = {}
     for n, e in enumerate(escenas, start=1):
         fuera = cifras_fuera(e["texto"], permitidos)
         if fuera:
@@ -185,7 +174,7 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
     if malas:
         log.warning("Sin respaldo en Wikipedia: " + "; ".join(f"escena {n}: {m}" for n, m in sorted(malas.items())) + ".")
 
-    # --- gancho: el candidato respaldado con mejor nota (a igualdad, el original)
+    # gancho: el respaldado con mejor nota
     candidatos = []
     for i, g in enumerate(datos["ganchos"]):
         respaldado, nota = notas.get(i, (i == 0, 5))
@@ -205,14 +194,14 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
     else:
         malas.setdefault(1, "el gancho no está respaldado por los DATOS")
 
-    # --- pregunta final: si su remate no está en los DATOS, se queda solo la pregunta (no afirma nada)
+    # si el remate de la pregunta no está en los DATOS, se deja solo la pregunta
     if total in malas:
         preguntas = re.findall(r"¿[^¿?]+\?", escenas[-1]["texto"])
         if preguntas:
             escenas[-1].update(texto=preguntas[-1], cita="")
             malas.pop(total)
 
-    # --- escenas intermedias sin respaldo: se quitan si aún queda un vídeo completo
+    # fuera las escenas intermedias sin respaldo
     intermedias = sorted(n for n in malas if 1 < n < total)
     if intermedias and total - len(intermedias) >= MIN_ESCENAS:
         for n in reversed(intermedias):
@@ -221,7 +210,7 @@ async def revisar_guion(datos, plan, contexto, trios_datos, videos):
         log.info(f"Quito {'la escena' if len(intermedias) == 1 else 'las escenas'} "
        f"{', '.join(map(str, intermedias))}: el resto está comprobado en Wikipedia.")
 
-    # --- título y rótulo con cifras que no están en los DATOS: se rehacen a partir del gancho ya comprobado
+    # título y rótulo con cifras inventadas: se rehacen desde el gancho
     gancho = sin_asteriscos(escenas[0]["texto"])
     for campo in ("titulo_youtube", "titulo_pantalla"):
         if any(not (x.isdigit() and int(x) <= 10) for x in cifras_fuera(datos.get(campo), permitidos)):

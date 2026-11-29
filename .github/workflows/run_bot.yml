@@ -2,10 +2,8 @@ name: Generar y publicar Short Friki (CuriosGeekeras)
 
 on:
   schedule:
-    # 3 vídeos al día, publicados a hora fija por YouTube: 18:30, 23:00 y 02:30 UTC (12:30, 17:00 y 20:30 en México).
-    # GitHub retrasa los cron 3-9 h y a veces se salta alguno, así que el cron NO marca la hora de publicación:
-    # se lanza cada 3 h y bot/calendario.py decide si hace falta un vídeo (hay una hora libre en las próximas 24 h).
-    # Si no hace falta, termina en ~30 s. Si una ejecución falla o no llega, la siguiente cubre el hueco.
+    # Los cron de GitHub llegan tarde, así que no marcan la hora de publicación: cada 3 h
+    # bot/calendario.py mira si queda alguna hora libre y el vídeo se programa en YouTube.
     - cron: "47 */3 * * *"
 
   workflow_dispatch:
@@ -16,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read   # el bot ya no escribe en el repo: el historial vive en PostgreSQL (Neon)
+  contents: read
 
 concurrency:
   group: youtube-bot-friki
@@ -25,7 +23,7 @@ concurrency:
 jobs:
   generar-video:
     runs-on: ubuntu-latest
-    # Si algo se cuelga, que no se coma los minutos del mes (un vídeo normal tarda ~5-8 min)
+    # un vídeo tarda ~5-8 min
     timeout-minutes: 30
 
     steps:
@@ -38,7 +36,6 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      # El calendario lee el historial de la base de datos: solo necesita el driver de Postgres
       - name: ¿Hace falta un vídeo?
         id: calendario
         env:
@@ -48,14 +45,12 @@ jobs:
           pip install --quiet "psycopg[binary]>=3.2"
           python -m bot.calendario ${{ inputs.publicar_ya && '--forzar' || '' }}
 
-      # Ya no hace falta apt-get: MoviePy trae su propio FFmpeg y las fuentes van en assets/fuentes/
       - name: Instalar dependencias
         if: steps.calendario.outputs.toca == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # Las claves vienen de Settings > Secrets and variables > Actions (nunca del repositorio)
       - name: Comprobar credenciales
         if: steps.calendario.outputs.toca == 'true'
         env:
@@ -68,7 +63,6 @@ jobs:
           done
           echo "Credenciales listas"
 
-      # Guarda el vídeo, las estadísticas y la demanda directamente en la base de datos
       - name: Generar y publicar Short
         if: steps.calendario.outputs.toca == 'true'
         env:

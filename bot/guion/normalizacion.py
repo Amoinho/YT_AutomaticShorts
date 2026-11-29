@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-"""Limpieza y normalización del guion que devuelve la IA (título, resaltados, opciones, bucle final)."""
+"""Limpieza del guion que devuelve la IA."""
 
 import logging
 import re
@@ -52,7 +51,7 @@ def opciones_de_pregunta(texto):
 
 
 def normalizar_guion(datos, plan):
-    """Valida y arregla el JSON en local (evita repetir llamadas a la IA por fallos menores)."""
+    """Arregla en local lo que se pueda para no repetir la llamada."""
     if not isinstance(datos, dict):
         return None
     escenas = datos.get("escenas")
@@ -81,7 +80,7 @@ def normalizar_guion(datos, plan):
         limpias.append({"texto": texto, "cita": limpiar_texto(e.get("cita")),
                         "imagenes": consultas[:MAX_IMAGENES_ESCENA]})
 
-    # Ganchos candidatos: la escena 1 y sus formulaciones alternativas (el verificador elige el mejor)
+    # ganchos candidatos: la escena 1 y sus alternativas
     ganchos = [limpias[0]["texto"]]
     for g in list(datos.get("ganchos_alternativos") or []) + list((datos.get("ganchos") or [])[1:]):
         g = limitar_resaltados(re.sub(r"\s*\([^)]*\)", "", limpiar_texto(g)))

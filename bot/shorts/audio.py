@@ -15,7 +15,7 @@ from bot.shorts.ffmpeg import ejecutar, leer_audio
 log = logging.getLogger(__name__)
 
 FREC = 44100
-VOL_MUSICA, VOL_MUSICA_CON_VOZ = 0.17, 0.075
+VOL_MUSICA, VOL_MUSICA_CON_VOZ = 0.11, 0.05
 RMS_VOZ, RMS_MUSICA = 0.13, 0.12
 
 
@@ -46,8 +46,30 @@ def _de_archivo(claves, dur, defecto):
     return defecto()
 
 
-@lru_cache(maxsize=16)
+def _variante(nombre):
+    """Uno de los sonidos de assets/sfx/<nombre>/ al azar, o None si no hay."""
+    carpeta = os.path.join(DIR_SFX, nombre)
+    archivos = sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []
+    if not archivos:
+        return None
+    maximo = {"tic": 0.15, "pop": 0.3, "barrido": 0.7}.get(nombre, 1.2)
+    a = leer_audio(os.path.join(carpeta, rng.choice(archivos)), FREC)
+    fuerte = np.flatnonzero(np.abs(a) > 0.02 * np.abs(a).max())
+    a = a[fuerte[0]:][:int(maximo * FREC)] * (0.9 / np.abs(a).max())   # sin silencio delante: tiene que caer a tiempo
+    fin = min(len(a), int(0.03 * FREC))
+    a[-fin:] *= np.linspace(1, 0, fin, dtype=np.float32)
+    return a
+
+
+@lru_cache(maxsize=16)   # el mismo sonido durante todo el vídeo; cambia de un vídeo a otro
 def efecto(nombre):
+    if nombre in ("tic", "acierto", "pop", "barrido"):
+        try:
+            a = _variante(nombre)
+            if a is not None:
+                return a
+        except Exception as e:
+            log.warning(f"Efecto «{nombre}» sintetizado: {str(e)[:100]}")
     if nombre == "tic":
         return _tono(1250, 0.07, 60, (1, 0.4))
     if nombre == "acierto":
@@ -106,8 +128,15 @@ def credito_musica(ruta):
     return f"🎵 Música: {nombre}"
 
 
-def _musica(duracion):
-    archivos = [os.path.join(DIR_MUSICA, n) for n in sorted(os.listdir(DIR_MUSICA)) if n.lower().endswith((".mp3", ".wav", ".ogg"))]
+def _canciones(carpeta):
+    if not os.path.isdir(carpeta):
+        return []
+    return [os.path.join(carpeta, n) for n in sorted(os.listdir(carpeta)) if n.lower().endswith((".mp3", ".wav", ".ogg"))]
+
+
+def _musica(duracion, estilo):
+    """Una canción de assets/musica/<estilo>/; si no hay, de las sueltas."""
+    archivos = _canciones(os.path.join(DIR_MUSICA, estilo)) or _canciones(DIR_MUSICA)
     if not archivos:
         return None, None
     ruta = rng.choice(archivos)
@@ -121,7 +150,7 @@ def _musica(duracion):
     return a.astype(np.float32), credito_musica(ruta)
 
 
-def mezclar(escenas, audios_voz, ruta):
+def mezclar(escenas, audios_voz, ruta, estilo="listas"):
     """Escribe la pista completa en `ruta` (WAV). Devuelve el crédito de la música."""
     total = sum(e.duracion for e in escenas)
     n = int(total * FREC)
@@ -140,7 +169,7 @@ def mezclar(escenas, audios_voz, ruta):
             poner(sfx, efecto(nombre), t + seg, volumen)
         t += e.duracion
     mezcla = voz + sfx * 0.55
-    musica, credito = _musica(total)
+    musica, credito = _musica(total, estilo)
     if musica is not None:
         # la música baja cuando habla la voz
         bloque = FREC // 20

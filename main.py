@@ -23,7 +23,7 @@ from bot.historial import (
 )
 from bot.planificacion import imprimir_resumen
 from bot.shorts import render
-from bot.shorts.ajustes import DIR_TRABAJO, INTENTOS_FORMATO
+from bot.shorts.ajustes import DIR_TRABAJO, FAMILIA, INTENTOS_FORMATO, MUSICA
 from bot.shorts.formatos import CONSTRUCTORES, Contexto, SinMaterial
 from bot.shorts.plan import elegir_formato, elegir_variantes, propios
 from bot.youtube.cliente import actualizar_estadisticas, actualizar_retencion, crear_servicio_youtube
@@ -75,7 +75,7 @@ def crear_video(videos, publicar_en=None, forzado=None):
             for texto in guion.textos:
                 log.info(f"  · {texto}")
             ruta = os.path.join(DIR_VIDEOS, f"{formato}_{datetime.now():%Y%m%d_%H%M%S}.mp4")
-            credito = render.montar(guion.escenas, ctx.carpeta, ruta)
+            credito = render.montar(guion.escenas, ctx.carpeta, ruta, MUSICA.get(FAMILIA.get(guion.formato, guion.formato), "listas"))
             render.comprobar(ruta)
             return guion, ruta, credito
         except SinMaterial as e:

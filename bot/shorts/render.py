@@ -46,13 +46,13 @@ def _dibujar(escena, ruta):
     return n
 
 
-def montar(escenas, carpeta, ruta_final):
-    """Devuelve el crédito de la música."""
+def montar(escenas, carpeta, ruta_final, estilo="listas"):
+    """`estilo`: carpeta de assets/musica. Devuelve el crédito de la música."""
     t0 = time.time()
     for e in escenas:   # duración exacta en fotogramas: si no, el audio se va descuadrando
         e.duracion = round(e.duracion * FPS) / FPS
     frases = [f for e in escenas for _, f in e.voces]
-    credito = audio.mezclar(escenas, audio.voces(frases, carpeta) if frases else {}, os.path.join(carpeta, "audio.wav"))
+    credito = audio.mezclar(escenas, audio.voces(frases, carpeta) if frases else {}, os.path.join(carpeta, "audio.wav"), estilo)
     partes = [os.path.join(carpeta, f"escena_{i}.mp4") for i in range(len(escenas))]
     with ProcessPoolExecutor(max_workers=max(2, min(6, os.cpu_count() or 2))) as ex:
         list(ex.map(_dibujar, escenas, partes))

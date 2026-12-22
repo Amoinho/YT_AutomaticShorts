@@ -19,3 +19,6 @@ pruebas_voz/
 
 # Se regenera con scripts/crear_mascota.py
 assets/mascota/preview.png
+
+# Entorno de Python local
+/.venv/

@@ -37,6 +37,8 @@ FORMATOS = {
 }
 FAMILIA = {"adivina_pixel": "adivina", "adivina_zoom": "adivina", "duelo_jugadores": "duelo", "duelo_nota": "duelo",
            "ofertas": "lista", "pc_malo": "lista", "gratis_siempre": "lista", "joyas": "lista", "gratis_epic": "lista"}
+# carpeta de assets/musica para cada familia
+MUSICA = {"adivina": "retos", "emojis": "retos", "duelo": "duelos", "lista": "listas"}
 RONDAS = 5
 JUEGOS_LISTA = 3
 # la voz se sortea en los juegos (en las listas siempre va)

@@ -3,6 +3,7 @@
 La zona de arriba (y < 130), la de abajo (y > 1500) y la derecha de la mitad inferior las tapa la interfaz de Shorts.
 """
 
+import math
 from dataclasses import dataclass, field
 from functools import lru_cache
 
@@ -57,6 +58,16 @@ class _ConClip:
     def fondo_desenfocado(self, brillo):
         mini = self.fondo().resize((68, 120), Image.Resampling.BOX).filter(ImageFilter.GaussianBlur(1.2))
         return mini.point(lambda v: v * brillo).resize((ANCHO, ALTO), Image.Resampling.BICUBIC)
+
+
+def _bruce(img, cx, suelo, alto, t, t_rev=-1.0):
+    """La mascota con los pies en `suelo`: piensa mientras corre el tiempo y salta al salir la respuesta."""
+    if t_rev < 0:
+        pieza, y, escala = d.mascota("pensando", alto), 5 * math.sin(t * 4), 1.0
+    else:
+        pieza, escala = d.mascota("celebra", alto), d.rebote(t_rev + 0.1)
+        y = -0.16 * alto * abs(math.sin(t_rev * 7)) * max(0.0, 1 - t_rev / 1.1)
+    d.pegar(img, pieza, cx, suelo - alto / 2 + y, escala)
 
 
 def _lista_rondas(img, respuestas, actual, revelada, t_rev):
@@ -122,6 +133,7 @@ class Adivina(_ConClip, Escena):
         img.paste(d.degradado(), (0, 0), d.degradado())
         d.pegar(img, d.pildora(f"NIVEL {self.n + 1} · {nivel}", 50, color), CX, self.cabecera(img) + 44)
         _lista_rondas(img, self.respuestas, self.n, revelada, t_rev)
+        _bruce(img, 880, 960, 370, t, t_rev)
         if revelada:
             d.pegar(img, d.texto(self.respuestas[self.n].upper(), 124, d.BLANCO, ancho_max=940), CX, 1300, d.rebote(t_rev))
         else:
@@ -182,6 +194,7 @@ class Duelo(Escena):
                 parte = min(1.0, t_rev / 0.5)
                 d.pegar(img, d.texto(miles(self.valores[k] * (1 - (1 - parte) ** 3)) + self.sufijo, 118, color, max_lineas=1),
                         CX, y_valor, 1.0 if t_rev < 0.5 or k != gana else 1 + 0.16 * max(0.0, 1 - (t_rev - 0.5) * 4))
+        _bruce(img, 945, self.ALTO_MITAD + 4, 215, t, t_rev - 0.5)
         if t_rev < 0:
             d.pegar(img, d.reloj(-t_rev, self.t_pregunta, d.AMARILLO, 200), CX, self.ALTO_MITAD)
         else:
@@ -224,6 +237,7 @@ class Emojis(_ConClip, Escena):
         img = Image.blend(self.fondo_desenfocado(0.9), _color_fondo(self.n), 0.62)
         d.pegar(img, d.pildora(f"NIVEL {self.n + 1} · {nivel}", 50, color), CX, self.cabecera(img) + 44)
         _lista_rondas(img, self.respuestas, self.n, t_rev >= 0, t_rev)
+        _bruce(img, 880, 915, 350, t, t_rev)
         lado = 250 if len(self.emojis) > 2 else 290
         for k, e in enumerate(self.emojis):
             # en el primer vídeo del bucle ya se ven todos: el primer fotograma tiene que enganchar
@@ -261,6 +275,7 @@ class Ficha(_ConClip, Escena):
         nombre = d.texto(self.nombre, 96, ancho_max=930)
         arriba = 1125 - nombre.height   # crece hacia arriba: con dos líneas no pisa el precio
         d.pegar(img, nombre, CX, arriba + nombre.height / 2)
+        d.pegar(img, d.mascota("sorpresa", 300), 890, arriba - 145 + 5 * math.sin(t * 4), d.rebote(t + 0.1))
         if self.puesto:
             d.pegar(img, d.pildora(f"#{self.puesto}", 96, d.AMARILLO, margen=34), CX, arriba - 70, d.rebote(t + 0.1))
         y = 1185
@@ -302,7 +317,7 @@ class Cierre(_ConClip, Escena):
     def fotograma(self, t):
         img = self.fondo_desenfocado(0.6)
         salto = abs(((t * 1.6) % 1) - 0.5) * 2
-        d.pegar(img, d.mascota(560), CX, 1010 - 26 * (1 - salto ** 2), d.rebote(t + 0.06))
+        d.pegar(img, d.mascota("senala", 600), CX, 1000 - 26 * (1 - salto ** 2), d.rebote(t + 0.06))
         d.pegar(img, d.texto(self.pregunta, 124, resaltar=self.resaltar, ancho_max=940), CX, 520, d.rebote(t + 0.05))
         d.pegar(img, d.pildora(self.llamada, 56, d.AMARILLO), CX, 1370, d.rebote(t - 0.2))
         return img

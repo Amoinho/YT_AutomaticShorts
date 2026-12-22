@@ -114,13 +114,11 @@ def emoji(e, lado):
     return Image.open(os.path.join(DIR_EMOJIS, archivo(e))).convert("RGBA").resize((lado, lado), Image.Resampling.LANCZOS)
 
 
-@lru_cache(maxsize=4)
-def mascota(lado, ojos="felices", boca="2"):
-    base = Image.open(os.path.join(DIR_MASCOTA, "base.png")).convert("RGBA")
-    for capa in (f"ojos_{ojos}.png", f"boca_{boca}.png"):
-        c = Image.open(os.path.join(DIR_MASCOTA, capa)).convert("RGBA")
-        base.alpha_composite(c.resize(base.size) if c.size != base.size else c)
-    return base.resize((lado, lado), Image.Resampling.LANCZOS)
+@lru_cache(maxsize=8)
+def mascota(pose, alto):
+    """Bruce: mando, pensando, celebra, sorpresa o senala (se dibujan con scripts/crear_poses.py)."""
+    img = Image.open(os.path.join(DIR_MASCOTA, f"pose_{pose}.png")).convert("RGBA")
+    return img.resize((round(img.width * alto / img.height), alto), Image.Resampling.LANCZOS)
 
 
 # ---- Animación ----

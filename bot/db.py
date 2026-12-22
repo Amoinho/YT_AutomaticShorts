@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 DIR_MIGRACIONES = os.path.join(BASE_DIR, "migraciones")
 INTENTOS_CONEXION = 3
+SOLO_LECTURA = False   # main.py lo activa en las pruebas: ni migraciones ni escrituras
 
 
 def url_base_datos():
@@ -43,7 +44,9 @@ def conexion():
             log.warning(f"No se pudo conectar a la base de datos (intento {intento}): {e}")
             time.sleep(3 * intento)
     try:
-        if not _migrado:
+        if SOLO_LECTURA:
+            conn.read_only = True
+        elif not _migrado:
             aplicar_migraciones(conn)
             _migrado = True
         with conn.transaction():

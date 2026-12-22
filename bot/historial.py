@@ -6,10 +6,8 @@ from datetime import datetime, timezone
 
 from psycopg.types.json import Jsonb
 
-from bot.catalogo.formatos import SERIE_DE_FORMATO, SERIES
-from bot.config import VERSION_MONTAJE
 from bot.db import conexion
-from bot.utils import sin_asteriscos
+from bot.shorts.ajustes import VERSION
 
 CAMPOS_TEXTO = ("id_guion", "personaje", "formato", "tematica", "rival", "secuela_de", "universo", "titulo", "fuente",
                 "wiki", "resumen", "montaje", "serie")
@@ -37,6 +35,7 @@ def _fila_a_video(fila):
         v["variantes"] = "; ".join(f"{k}={o}" for k, o in fila["variantes"].items())
         v.update({f"var_{k}": o for k, o in fila["variantes"].items()})
     v["escenas"] = fila["escenas"]
+    v["juegos"] = fila.get("juegos") or []   # la columna no existe hasta aplicar la migración 003
     return v
 
 
@@ -50,37 +49,29 @@ def leer_historial():
     return [_fila_a_video(f) for f in filas]
 
 
-def guardar_en_historial(datos, plan, video_id, publica=None):
-    """Guarda el vídeo y sus escenas en una transacción."""
+def guardar_en_historial(guion, video_id, publica=None):
+    """Guarda el vídeo y el texto de sus escenas en una transacción."""
     fecha = datetime.now().replace(microsecond=0)
-    id_guion = hashlib.sha256(f"{datos['personaje']}_{datos['titulo_youtube']}_{fecha:%Y-%m-%d %H:%M:%S}"
-                              .encode("utf-8")).hexdigest()
+    id_guion = hashlib.sha256(f"{guion.tema}_{guion.titulo}_{fecha:%Y-%m-%d %H:%M:%S}".encode("utf-8")).hexdigest()
     with conexion() as conn:
         fila = conn.execute("""
-            INSERT INTO videos (youtube_id, id_guion, fecha, publica, personaje, formato, tematica, rival, secuela_de,
-                                titulo, fuente, wiki, resumen, montaje, serie, episodio, tendencia, variantes)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO videos (youtube_id, id_guion, fecha, publica, personaje, formato, tematica, titulo, resumen,
+                                montaje, serie, episodio, variantes, juegos)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id""",
-            (video_id, id_guion, fecha, publica, datos["personaje"], plan.get("formato") or "desconocido",
-             plan.get("tematica") or "comics", plan.get("rival"), plan.get("secuela_de"), datos["titulo_youtube"],
-             datos.get("fuente"), plan.get("wiki"), datos.get("resumen"), VERSION_MONTAJE,
-             datos.get("serie"), datos.get("episodio"), plan.get("tendencia"), Jsonb(plan.get("variantes") or {}))
-        ).fetchone()
+            (video_id, id_guion, fecha, publica, guion.tema, guion.formato, guion.tematica, guion.titulo,
+             " · ".join(guion.textos)[:500], VERSION, guion.tema, guion.episodio, Jsonb(guion.variantes),
+             Jsonb([str(j) for j in guion.juegos]))).fetchone()
         with conn.cursor() as cur:
             cur.executemany("INSERT INTO escenas (video_id, orden, texto) VALUES (%s, %s, %s)",
-                            [(fila["id"], i, sin_asteriscos(e["texto"])) for i, e in enumerate(datos["escenas"], 1)])
+                            [(fila["id"], i, texto) for i, texto in enumerate(guion.textos, 1)])
 
 
-def asignar_serie(datos, plan, videos):
-    """Serie y número de episodio según el formato ("¿Quién gana? #12")."""
-    serie = SERIE_DE_FORMATO.get(plan.get("formato")) if SERIES else None
-    datos["titulo_youtube"] = re.sub(r"\s*\|[^|]*#\d+\s*$", "", datos["titulo_youtube"])  # por si el guion traía una
-    if not serie:
-        return datos
+def siguiente_episodio(videos, serie):
+    """Número del siguiente vídeo de una serie ("Adivina el juego" #12)."""
     previos = [int(v["episodio"]) for v in videos
                if v.get("serie") == serie and str(v.get("episodio", "")).strip().isdigit()]
-    datos.update(serie=serie, episodio=max(previos, default=0) + 1)
-    return datos
+    return max(previos, default=0) + 1
 
 
 def cargar_stats():

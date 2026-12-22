@@ -3,6 +3,51 @@
 Por qué el bot funciona como funciona, con los datos que llevaron a cada decisión. Los comentarios del código
 explican el estado actual; aquí queda el contexto y la evidencia.
 
+## Sistema v6 (dic-2026): datos y vídeo reales, sin IA generativa
+
+### Qué estaba pasando
+
+Medido el 22-dic-2026 con los 131 vídeos del canal (mediana por semana de publicación):
+
+| Semana | Visitas | Enganche | % visto |
+|---|---|---|---|
+| W48 | 1.319 | 48 % | 57 % |
+| W49 | 1.460 | 47 % | 65 % |
+| W50 | 1.353 | 47 % | 52 % |
+| W51 | 756 | 34 % | 35 % |
+| W52 (a medias) | 542 | – | – |
+
+La caída afecta a todos los formatos a la vez, así que no era cosa de los temas. Lo que se encontró:
+
+- **La voz cambiaba de idioma.** `it-IT-GiuseppeMultilingualNeural` decide el idioma en cada frase. Con 5 frases de guion,
+  Whisper detectó italiano en 3 («l'assesino dell'Arena Isabel in la versione 1602»). `es-MX-JorgeNeural` salió en español
+  en todas, salvo en una frase hecha solo de títulos en inglés.
+- **Imágenes que no encajaban.** Se buscaban por texto en internet: en el vídeo de Red Dead Redemption 2 («Arthur»)
+  salieron los dibujos animados de Arthur, un logo de GTA VI y un caballo hecho con IA con marca de agua.
+- **Guiones de relleno**: finales como «¿Muerte o resurrección? Y ojo, porque».
+
+No está demostrado cuál pesó más, ni si YouTube bajó el alcance por su cuenta.
+
+### Qué se cambió
+
+| Decisión | Motivo |
+|---|---|
+| Vídeo de los tráileres oficiales de Steam | Cada clip sale de la ficha de su juego: no puede aparecer otra cosa. Y es movimiento, no fotos con zoom. |
+| Se analiza cada tráiler antes de usarlo (`clips.py`) | Se descartan logos, fundidos, fogonazos, subtítulos y carteles; en los retos, también los trozos donde se lee el título. |
+| Sin LLM | Las frases son plantillas con datos de Steam y Epic. No hay nada que inventar ni que verificar, ni límite de tokens. |
+| Voz nativa de un solo idioma que nunca lee títulos | Los nombres en inglés son lo que descoloca el acento: salen en pantalla. |
+| Retos (adivina, duelos, emojis) y listas útiles (gratis, ofertas, PC malo) | Dan un motivo para quedarse hasta el final, comentar o compartir. |
+| Con voz o sin voz, a sorteo en los retos | Test A/B: con visitas suficientes, el bot se queda con lo que funcione. |
+| `comprobar()` antes de subir | Si el vídeo dura lo que no debe, no suena o tiene tramos en negro, no se publica y se prueba otro formato. |
+| 1080x1920 (antes 720x1280) | Dibujar los fotogramas directamente es más rápido que MoviePy. |
+
+Límites conocidos: los tráileres son de sus editoras (va sin su audio y con el crédito en la descripción, pero podrían
+reclamarlo); los juegos de Nintendo no están en Steam; los precios son en dólares y del momento en que se genera el vídeo.
+
+---
+
+Lo que sigue describe el sistema anterior (v1-v5), que `main.py` ya no usa.
+
 ## IA: modelos y coste
 
 | Decisión | Motivo |
@@ -78,3 +123,4 @@ Se guardan en el historial (`MONTAJE`) para comparar la retención entre version
 - **v4**: voz Giuseppe (multilingüe, más natural), mascota pingüino, series con número, horario de tarde-noche en Latinoamérica.
 - **v5**: temas por demanda y tendencias, guion con citas y varios ganchos, tarjeta VS, encuesta final, imágenes
   filtradas con el mismo tratamiento de color, variantes A/B.
+- **v6**: sistema nuevo (`bot/shorts`): tráileres oficiales, datos reales y retos, sin IA generativa.
